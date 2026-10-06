@@ -155,6 +155,55 @@ describe('authApi', () => {
 
       expect(user.roles).toEqual([]);
     });
+
+    // WI-02（F-R20 断点②）/ plan 2026-10-06-1836-1 Phase 1.5：服务端 LoginUserInfo 权威字段为
+    // roleInfos（无 getRoles getter，Jackson 永不输出 roles 形态）——混合元素钉死 value??roleId
+    // 优先级与 falsy 对称过滤（approver B 条件 C1a）。
+    it('normalizes user with native roleInfos shape (login path)', async () => {
+      vi.stubEnv('VITE_ENABLE_MOCK', 'false');
+      ajaxFetch.mockResolvedValue({
+        accessToken: 'tok-ri',
+        userInfo: {
+          username: 'nop',
+          nickname: 'Nopper',
+          roleInfos: [{ roleId: 'admin' }, { roleId: 'user' }],
+        },
+      });
+
+      const { loginWithPassword } = await import('./authApi');
+      const session = await loginWithPassword('nop', 'secret');
+
+      expect(session.user.roles).toEqual(['admin', 'user']);
+    });
+
+    it('normalizes mixed role element shapes with value-over-roleId precedence', async () => {
+      vi.stubEnv('VITE_ENABLE_MOCK', 'false');
+      ajaxFetch.mockResolvedValue({
+        accessToken: 'tok-mixed',
+        userInfo: {
+          username: 'mix',
+          roleInfos: [{ roleId: 'admin' }, { value: 'editor' }, {}, { roleId: '' }],
+        },
+      });
+
+      const { loginWithPassword } = await import('./authApi');
+      const session = await loginWithPassword('mix', 'secret');
+
+      expect(session.user.roles).toEqual(['admin', 'editor']);
+    });
+
+    it('returns empty roles when both roles and roleInfos are missing', async () => {
+      vi.stubEnv('VITE_ENABLE_MOCK', 'false');
+      ajaxFetch.mockResolvedValue({
+        accessToken: 'tok-none',
+        userInfo: { username: 'nobody' },
+      });
+
+      const { loginWithPassword } = await import('./authApi');
+      const session = await loginWithPassword('nobody', 'secret');
+
+      expect(session.user.roles).toEqual([]);
+    });
   });
 
   describe('real-path: loginWithPassword without userInfo', () => {

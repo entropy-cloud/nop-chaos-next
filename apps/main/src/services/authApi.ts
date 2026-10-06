@@ -19,6 +19,7 @@ interface LoginApiResponse {
 
 interface LegacyRoleInfo {
   value?: string;
+  roleId?: string;
   roleName?: string;
 }
 
@@ -31,6 +32,9 @@ interface LegacyUserInfoResponse {
   avatar?: string;
   email?: string;
   roles?: LegacyRoleInfo[];
+  // 服务端 LoginUserInfo 权威字段（无 getRoles getter，Jackson 永不输出 roles 形态）——
+  // login 原生路径（loginWithPassword selection 未做子字段别名）直接携带 roleInfos。
+  roleInfos?: LegacyRoleInfo[];
 }
 
 export interface RefreshAccessTokenResult {
@@ -42,9 +46,17 @@ export interface RefreshAccessTokenResult {
 
 function normalizeUser(payload: LegacyUserInfoResponse): User {
   const username = payload.username ?? payload.userName ?? 'unknown';
-  const roles = Array.isArray(payload.roles)
-    ? payload.roles.map((item) => item.value).filter((value): value is string => Boolean(value))
-    : [];
+  // WI-02（F-R20 断点②）：双路径收敛——fetchCurrentUser 查询别名（服务端 @selection 已翻成
+  // {value} 形态）与 login 原生形态（roleInfos{roleId} 直入）。两形态合并后仍保留 Array.isArray
+  // 守卫：双形态均缺失回退 []。{value} 形态为 mock/E2E-mock 承重，勿简化删除任一分支。
+  const rawRoles = Array.isArray(payload.roles)
+    ? payload.roles
+    : Array.isArray(payload.roleInfos)
+      ? payload.roleInfos
+      : [];
+  const roles = rawRoles
+    .map((item) => item.value ?? item.roleId)
+    .filter((value): value is string => Boolean(value));
 
   return {
     id: username,
