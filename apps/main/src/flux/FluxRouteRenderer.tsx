@@ -44,6 +44,23 @@ export function FluxRouteRenderer({ schemaPath, title }: FluxRouteRendererProps)
   const visibleSchema = hasStaleState ? null : schema;
   const visibleError = hasStaleState ? null : error;
 
+  // 路由参数注入页面作用域：hash 路由（#/Page?indexId=x）上的 query 是页面 api
+  // url 表达式（如 ?indexId=${indexId}）的唯一来源——flux 运行时只读
+  // location.search（SPA 下恒为空），不解析 hash query，必须在宿主层透传
+  const routeParams = useMemo(() => {
+    const hash = window.location.hash;
+    const qIdx = hash.indexOf('?');
+    if (qIdx < 0) return undefined;
+    const params = new URLSearchParams(hash.slice(qIdx + 1));
+    const out: Record<string, string> = {};
+    params.forEach((value, key) => {
+      out[key] = value;
+    });
+    return Object.keys(out).length > 0 ? out : undefined;
+    // schemaPath 变化意味着路由变化，重新取当前 hash 的 query
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [schemaPath]);
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -98,5 +115,13 @@ export function FluxRouteRenderer({ schemaPath, title }: FluxRouteRendererProps)
     );
   }
 
-  return <FluxSchemaRenderer schema={visibleSchema} schemaUrl={schemaPath} env={env} strictValidation={strictValidation} />;
+  return (
+    <FluxSchemaRenderer
+      schema={visibleSchema}
+      schemaUrl={schemaPath}
+      data={routeParams}
+      env={env}
+      strictValidation={strictValidation}
+    />
+  );
 }

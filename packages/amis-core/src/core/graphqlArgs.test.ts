@@ -468,6 +468,18 @@ describe('getOperationName', () => {
   it('extracts from deeply nested name', () => {
     expect(getOperationName('NopAuthUser__update')).toBe('update');
   });
+
+  it('splits custom method names on __ before matching underscore prefix', () => {
+    expect(getOperationName('NopCodeSymbol__findPage_symbols')).toBe('findPage');
+  });
+
+  it('does not misroute near-miss prefixes (findPages_custom)', () => {
+    expect(getOperationName('NopCodeX__findPages_custom')).toBe('findPages_custom');
+  });
+
+  it('exact standard ops without underscore unaffected', () => {
+    expect(getOperationName('NopAuthUser__batchDelete')).toBe('batchDelete');
+  });
 });
 
 describe('operationRegistry', () => {

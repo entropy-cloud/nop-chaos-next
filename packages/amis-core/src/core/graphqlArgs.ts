@@ -309,6 +309,12 @@ export const operationRegistry: Record<string, OperationDefinition> = {
 };
 
 export function getOperationName(action: string) {
-  const lastSeparatorIndex = action.lastIndexOf('_');
-  return lastSeparatorIndex > 0 ? action.slice(lastSeparatorIndex + 1) : action;
+  // 两段式切分：先按业务分隔符 __ 取方法名（BizObj__method），再按 _ 取首段。
+  // findPage_symbols 这类自定义方法名自带下划线，lastIndexOf('_') 会误切成
+  // 'symbols'。首段不在注册表时返回完整方法名（保持未知操作语义）。
+  // 与 apps/main/src/services/nopRpcResolver.ts 的 getStdOpName 保持同步。
+  const method = action.includes('__') ? action.slice(action.indexOf('__') + 2) : action;
+  const idx = method.indexOf('_');
+  const head = idx > 0 ? method.slice(0, idx) : method;
+  return operationRegistry[head] ? head : method;
 }

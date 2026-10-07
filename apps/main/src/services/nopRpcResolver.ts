@@ -49,8 +49,14 @@ function removeSpecialKeysAtLevel(data: unknown, isTopLevel: boolean): unknown {
 // ── 标准操作名提取 ──
 
 function getStdOpName(full: string): string {
-  const idx = full.lastIndexOf('_');
-  return idx > 0 ? full.slice(idx + 1) : full;
+  // 两段式切分：先按业务分隔符 __ 取方法名（BizObj__method），再按 _ 取首段。
+  // findPage_symbols 这类自定义方法名自带下划线，lastIndexOf('_') 会把它误切成
+  // 'symbols' 导致注册表不中、请求体原样透传（后端报 unknown-operation-arg）。
+  // 精确命中优先于前缀命中；首段不在注册表时返回完整方法名（保持透传语义）。
+  const method = full.includes('__') ? full.slice(full.indexOf('__') + 2) : full;
+  const idx = method.indexOf('_');
+  const head = idx > 0 ? method.slice(0, idx) : method;
+  return operationRegistry[head] ? head : method;
 }
 
 // ── Builder ──
@@ -209,6 +215,30 @@ const operationRegistry: Record<string, OperationDef> = {
   logout:    { arguments: [{ name: 'accessToken', type: 'String' }] },
 };
 
+// ── /r/ 直发的 crud 信封剥离 ──
+
+// flux crud loadAction 会把分页/排序/筛选的运行时信封键塞进请求体；
+// /r/ 直发自定义方法只声明业务参数，这些键到后端会报 unknown-operation-arg。
+// 注意不剥 query/limit/offset/orderBy——它们可能是合法业务参数名，
+// 且 URL 上的同名参数在合并时已覆盖信封值。
+const CRUD_ENVELOPE_KEYS: readonly string[] = [
+  'pagination',
+  'page',
+  'perPage',
+  'sort',
+  'filters',
+  'selection',
+];
+
+function stripCrudEnvelope(data: Record<string, unknown>): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (CRUD_ENVELOPE_KEYS.includes(key)) continue;
+    result[key] = value;
+  }
+  return result;
+}
+
 // ── RPC 参数构建 ──
 
 function buildRpcParams(data: Record<string, unknown>, operationName: string): Record<string, unknown> {
@@ -276,8 +306,8 @@ export function resolveNopRpcUrl(
         data = { data: cleaned };
       }
     } else {
-      // /r/ 直发路径：过滤已完成，直接使用
-      data = cleaned;
+      // /r/ 直发路径：过滤特殊键 + 剥离 crud 运行时信封，业务参数按名直传
+      data = stripCrudEnvelope(cleaned as Record<string, unknown>);
     }
   }
 

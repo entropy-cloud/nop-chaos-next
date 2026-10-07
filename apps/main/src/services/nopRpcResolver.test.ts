@@ -233,3 +233,54 @@ describe('edge', () => {
     expect(res.data).toMatchObject({ query: { offset: 0, limit: 0 } });
   });
 });
+
+describe('stdOp extraction: custom method names with underscores', () => {
+  it('@query findPage_symbols routes as findPage family (query transform applied)', () => {
+    const res = result('@query:NopCodeSymbol__findPage_symbols?indexId=nop-code-e2e', {
+      query: { filter_query: 'BizModel' },
+      pagination: { currentPage: 1, pageSize: 10 },
+      page: '1',
+      perPage: '10',
+      sort: {},
+      filters: {},
+      selection: [],
+    });
+    expect(res.url).toBe('/r/NopCodeSymbol__findPage_symbols');
+    const data = res.data as { query: { limit: number; offset: number }; pagination?: unknown };
+    // 注册表命中：信封被 argQuery 消化成 QueryBean，而不是原样透传
+    expect(data.query.limit).toBe(10);
+    expect(data.query.offset).toBe(0);
+    expect(data.pagination).toBeUndefined();
+  });
+
+  it('near-miss prefix (findPages_custom) is NOT routed as findPage', () => {
+    const res = result('@query:NopCodeX__findPages_custom', { filter_name: 'x' });
+    expect(res.data).toEqual({ filter_name: 'x' });
+  });
+});
+
+describe('route: /r/ crud envelope strip', () => {
+  it('strips pagination/page/perPage/sort/filters/selection, keeps url-bound business params', () => {
+    const res = result('/r/NopCodeSymbol__searchSymbols?indexId=nop-code-e2e&query=Biz', {
+      query: { filter_query: 'Biz' },
+      pagination: { currentPage: 1, pageSize: 10 },
+      page: '1',
+      perPage: '10',
+      sort: {},
+      filters: {},
+      selection: [],
+      indexId: '',
+    });
+    // URL 参数合并发生在剥离之前：query/indexId 以 URL 绑定值为准
+    expect(res.data).toEqual({ indexId: 'nop-code-e2e', query: 'Biz' });
+  });
+
+  it('keeps plain business payloads untouched', () => {
+    const res = result('/r/LoginApi__login', {
+      principalId: 'nop',
+      principalSecret: '123',
+      loginType: 1,
+    });
+    expect(res.data).toEqual({ principalId: 'nop', principalSecret: '123', loginType: 1 });
+  });
+});
