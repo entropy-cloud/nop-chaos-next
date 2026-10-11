@@ -199,4 +199,3 @@
 
 - `./index.md`
 - `../skills/main-bundle-dependency-governance.md`
-- `../bugs/24-main-bundle-chunk-boundary-regression.md`

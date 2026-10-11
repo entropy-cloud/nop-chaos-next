@@ -79,12 +79,13 @@ registerPageTransformer({
   },
 });
 
-// ── amis 兼容转换：nop-entropy 后端（flux render-mode 的 GenPage 产物）沿用 AMIS 语义的
-// 若干字段形态，flux 渲染器不支持或渲染退化。在宿主边界统一转换，页面 JSON 保持原样。 ──
+// ── GenPage 兼容转换：nop-entropy 后端（flux render-mode 的 GenPage 产物）沿用旧版
+// 页面 JSON 语义的若干字段形态，flux 渲染器不支持或渲染退化。在宿主边界统一转换，
+// 页面 JSON 保持原样。 ──
 
-// AMIS 展示型字段在 form 内是「label + 只读值」的表单项；flux 的这些 type 是纯内容节点
-// （text 走 ${} 模板，不吃 label/name），直接渲染会丢标签。包一层 label+value 结构。
-const AMIS_STATIC_FIELD_TYPES = new Set(['text', 'tpl', 'html', 'markdown', 'mapping', 'image']);
+// 旧版页面 JSON 的展示型字段在 form 内是「label + 只读值」的表单项；flux 的这些 type 是
+// 纯内容节点（text 走 ${} 模板，不吃 label/name），直接渲染会丢标签。包一层 label+value 结构。
+const GENPAGE_STATIC_FIELD_TYPES = new Set(['text', 'tpl', 'html', 'markdown', 'mapping', 'image']);
 
 // flux 按钮图标只认 lucide 命名（resolveLucideIconStrict），fa 图标被静默丢弃。
 const FA_ICON_TO_LUCIDE: Record<string, string> = {
@@ -154,7 +155,7 @@ function mappingToFormulaText(node: Record<string, unknown>): Record<string, unk
 }
 
 registerPageTransformer({
-  id: 'flux:amis-static-fields',
+  id: 'flux:genpage-static-fields',
   order: 40,
   transform: (schema) => {
     walkSchemaReplace(schema, (node, ancestors) => {
@@ -164,7 +165,7 @@ registerPageTransformer({
         if (mapped) node.icon = mapped;
         else delete node.icon;
       }
-      // mapping 的 map 值是 AMIS 允许的 HTML 片段（label label-success 等），flux 按纯文本渲染会吐出/吞掉标签
+      // mapping 的 map 值允许内嵌 HTML 片段（label label-success 等），flux 按纯文本渲染会吐出/吞掉标签
       if (node.type === 'mapping' && node.map && typeof node.map === 'object') {
         for (const [key, value] of Object.entries(node.map as Record<string, unknown>)) {
           if (typeof value === 'string' && value.includes('<')) {
@@ -172,12 +173,12 @@ registerPageTransformer({
           }
         }
       }
-      // 展示型字段 + name + label = AMIS 表单静态项 → 包成 label+value 复合节点。
+      // 展示型字段 + name + label = 旧版表单静态项 → 包成 label+value 复合节点。
       // 只在 form 上下文内转换：crud 列定义（type:text + name + label）形态相同，误转换会
       // 摧毁表格列。纯内容节点（text 走 text 属性）没有 name，不受影响。
       if (
         !ancestors.includes('form') ||
-        !AMIS_STATIC_FIELD_TYPES.has(String(node.type)) ||
+        !GENPAGE_STATIC_FIELD_TYPES.has(String(node.type)) ||
         typeof node.name !== 'string' ||
         typeof node.label !== 'string'
       ) {
@@ -209,9 +210,9 @@ registerPageTransformer({
   },
 });
 
-// input-tree / tree-select 的 AMIS source（远程数据源）flux 不支持（InputTreeSchema 只有
+// input-tree / tree-select 的远程 source flux 不支持（InputTreeSchema 只有
 // options / childrenSource），树会停在「未找到结果」。这里在页面加载时预取并内联为静态 options。
-// source 支持 AMIS 的字符串形（@query:X__findList/value:id,label:deptName,children?...）和
+// source 支持字符串形（@query:X__findList/value:id,label:deptName,children?...）和
 // 对象形（{url}）；选择器段 /value:<valueKey>,<labelKey>:<labelValue>,children 决定行映射键。
 function parseSourceKeys(url: string): { labelKey: string; valueKey: string } {
   const selection = url.match(/\/value:([^?]+)/)?.[1] ?? '';
@@ -247,7 +248,7 @@ function toTreeOptions(rows: unknown, labelKey: string, valueKey: string): unkno
 }
 
 registerPageTransformer({
-  id: 'flux:amis-tree-source',
+  id: 'flux:genpage-tree-source',
   order: 45,
   transform: async (schema) => {
     const loads: Promise<void>[] = [];
@@ -278,7 +279,7 @@ registerPageTransformer({
           .catch((error: unknown) => {
             // 供数失败时树退化为空选项，不阻塞整页渲染
             node.options = [];
-            console.warn('[flux:amis-tree-source] failed to load', url, error);
+            console.warn('[flux:genpage-tree-source] failed to load', url, error);
           }),
       );
     });

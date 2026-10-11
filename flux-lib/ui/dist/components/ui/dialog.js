@@ -148,7 +148,7 @@ function DialogHeader({ className, ...props }) {
         }
     };
     return (_jsxs("div", { "data-slot": "dialog-header", className: cn('relative flex shrink-0 flex-col gap-2 p-4 pb-0', 
-        // AMIS parity: the whole header is the drag surface (no dedicated
+        // legacy parity: the whole header is the drag surface (no dedicated
         // grip icon — a floating icon collides with the title in narrow
         // dialogs); `cursor-grab` is the only drag affordance. Keyboard moves
         // (arrows/Home) stay available when the header itself is focused.

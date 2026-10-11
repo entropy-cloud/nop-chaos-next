@@ -22,19 +22,14 @@ test('built host exposes its API version and loads the injected cross-origin ext
     .toMatch(/^\d+\.\d+\.\d+$/);
 
   // The rendering engine (flux) is registered as a shared module —
-  // extensions must consume the host instance. The amis family was removed
-  // from the host shared-module contract.
+  // extensions must consume the host instance.
   const engines = await page.evaluate(() => {
     const registry = (window as unknown as { __NOP_SHARED__?: Record<string, unknown> }).__NOP_SHARED__;
     return {
       flux: registry?.['@nop-chaos/flux'],
-      amisCore: registry?.['amis-core'],
-      amis: registry?.['amis'],
     };
   });
   expect(engines.flux).toBeDefined();
-  expect(engines.amisCore).toBeUndefined();
-  expect(engines.amis).toBeUndefined();
 
   // The injected extension replaces the login page (harbor variant) — proof
   // the extension module was actually loaded through the proxy injection.

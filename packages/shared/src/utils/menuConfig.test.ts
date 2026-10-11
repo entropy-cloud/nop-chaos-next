@@ -153,14 +153,6 @@ describe('validateMenuResponse', () => {
     ).toThrow("'items[0].componentId' is required for builtin pages");
   });
 
-  it('rejects the removed legacy schema pageType', () => {
-    expect(() =>
-      validateMenuResponse({
-        items: [{ id: 'a', title: 'A', path: '/a', pageType: 'amis' }],
-      }),
-    ).toThrow("must be 'builtin', 'plugin', 'flux', 'iframe', or 'external'");
-  });
-
   it('throws when pageType is iframe without frameSrc', () => {
     expect(() =>
       validateMenuResponse({

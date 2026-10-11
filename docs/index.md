@@ -110,17 +110,11 @@ Bug fix records for non-trivial issues.
 | Document                                                                                                              | Description                                        |
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | [00-bug-fix-note-writing-guide.md](./bugs/00-bug-fix-note-writing-guide.md)                                           | Bug fix note writing guide                         |
-| [12-amis-helper-css-conflict.md](./bugs/12-amis-helper-css-conflict.md)                                               | AMIS CSS conflict handling                         |
-| [23-doc-code-consistency-audit.md](./bugs/23-doc-code-consistency-audit.md)                                           | Doc-code consistency audit                         |
-| [24-main-bundle-chunk-boundary-regression.md](./bugs/24-main-bundle-chunk-boundary-regression.md)                     | Main bundle chunk boundary regression              |
-| [25-amis-file-dependency-runtime-split.md](./bugs/25-amis-file-dependency-runtime-split.md)                           | AMIS file dependency runtime split                 |
 | [26-flux-tarball-runtime-require-mismatch.md](./bugs/26-flux-tarball-runtime-require-mismatch.md)                     | Flux tarball runtime require mismatch              |
 | [27-main-i18n-initialization-menu-title-fallback.md](./bugs/27-main-i18n-initialization-menu-title-fallback.md)       | Main i18n initialization menu title fallback       |
 | [28-core-i18next-singleton-split.md](./bugs/28-core-i18next-singleton-split.md)                                       | Core i18next singleton split                       |
 | [29-flux-react-i18next-default-instance-pollution.md](./bugs/29-flux-react-i18next-default-instance-pollution.md)     | Flux react-i18next default instance pollution      |
-| [30-amis-global-css-baseline-drift.md](./bugs/30-amis-global-css-baseline-drift.md)                                   | AMIS global CSS baseline drift                     |
 | [31-e2e-mock-menu-config-missing-dynamic-route.md](./bugs/31-e2e-mock-menu-config-missing-dynamic-route.md)           | E2E mock menu config missing dynamic route         |
-| [32-plugin-bridge-unstable-snapshot-loop.md](./bugs/32-plugin-bridge-unstable-snapshot-loop.md)                       | Plugin bridge unstable snapshot render loop        |
 | [33-dialog-padding-and-drawer-select-broken.md](./bugs/33-dialog-padding-and-drawer-select-broken.md)                 | Dialog padding and drawer select broken            |
 | [34-master-detail-query-sync-effect-loop.md](./bugs/34-master-detail-query-sync-effect-loop.md)                       | Master detail query sync effect loop               |
 | [35-auth-managed-token-sync-and-shared-refresh-lock.md](./bugs/35-auth-managed-token-sync-and-shared-refresh-lock.md) | Auth managed token sync and shared refresh lock    |
@@ -128,8 +122,6 @@ Bug fix records for non-trivial issues.
 | [37-runtime-state-canonicalization-fixes.md](./bugs/37-runtime-state-canonicalization-fixes.md)                       | Runtime state canonicalization fixes               |
 | [38-ai-workbench-lifecycle-cancellation.md](./bugs/38-ai-workbench-lifecycle-cancellation.md)                         | AI Workbench lifecycle cancellation                |
 | [39-master-detail-detail-form-button-submit-loop.md](./bugs/39-master-detail-detail-form-button-submit-loop.md)       | Master detail detail confirm loop and empty dialog |
-| [40-main-tailwind-ui-content-scan-drift.md](./bugs/40-main-tailwind-ui-content-scan-drift.md)                         | Main Tailwind UI content scan drift                |
-| [41-graphql-save-mutation-missing-data-wrapper.md](./bugs/41-graphql-save-mutation-missing-data-wrapper.md)           | GraphQL save/update missing data wrapper           |
 
 ## Testing (`testing/`)
 

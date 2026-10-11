@@ -261,7 +261,7 @@ export class RpcClient {
 ```typescript
 // engine.ts
 export type EngineType = 'flux';
-export function getEngineType(): EngineType;          // 恒返回 'flux'（2026-10-11 起 host 移除 AMIS，双引擎矩阵收敛为 flux 单引擎）
+export function getEngineType(): EngineType;          // 恒返回 'flux'（host 为 flux 单引擎）
 export function createEngine(type?: EngineType): EngineAdapter;  // 恒返回 FluxAdapter
 export function getEngine(): EngineAdapter;           // 缓存单例
 

@@ -2,18 +2,18 @@
 
 > 调试 nop-entropy-e2e、nop-app-erp 等下游项目 E2E 测试时的必读手册。
 >
-> **🚨 2026-10-11 契约变化（下游必读）**：nop-chaos-next 已**移除 AMIS 渲染引擎**（plan `docs/plans/2026-10-11-0001-remove-amis-support-flux-only.md`，历史实现见 `archive/amis-support` 分支）：
+> **🚨 2026-10-11 契约变化（下游必读）**：nop-chaos-next 已收敛为 **flux 单渲染引擎**（历史双引擎实现见归档分支，checkpoint `0624db4`）：
 >
-> - 前端只渲染 flux schema；`pageType: 'amis'` 菜单/路由不再是合法模型，后端返回 AMIS 组件的菜单会落入 builtin 兜底 → 渲染 ServerErrorPage。
-> - `packages/e2e-shared` 的 `AmisAdapter` 已删除；`E2E_ENGINE` 环境变量失效（引擎恒为 flux），`createEngine()` 恒返回 `FluxAdapter`。
-> - **下游影响**：下游 E2E 中 `E2E_ENGINE=amis` 用例、`.cxd-*` 选择器用例、`render-mode=amis` 的页面断言对本仓库前端（4173）不再可用，必须切换为 `E2E_ENGINE=flux` + 后端 `-Dnop.web.render-mode=flux`。该迁移属于下游项目自身 scope。
+> - 前端只渲染 flux schema；历史引擎的页面类型不再是合法菜单模型，后端下发旧渲染组件的菜单会落入 builtin 兜底 → 渲染 ServerErrorPage。
+> - `packages/e2e-shared` 只保留 `FluxAdapter`；`E2E_ENGINE` 环境变量失效（引擎恒为 flux），`createEngine()` 恒返回 `FluxAdapter`。
+> - **下游影响**：下游 E2E 中依赖旧引擎适配器与旧 DOM 选择器的用例、以旧渲染模式为前提的页面断言，对本仓库前端（4173）不再可用，必须切换为 flux 引擎 + 后端 `-Dnop.web.render-mode=flux`。该迁移属于下游项目自身 scope。
 >
 > **⚠️ 边界说明：本手册只覆盖跨项目链路（端口/proxy/前后端启动/引擎切换）。下游项目自身的 E2E 调试知识（Nop RPC 错误处理、SiteMapApi `children:null` 崩溃、`waitForMenuLoaded` 选择器、`page.content()` 调试法等）在下游项目自己的 AI 必读文档中，调试前必须一并通读：**
 >
 > - **nop-entropy**（调试 nop-entropy-e2e 必读）：
 >   - `../nop-entropy/docs-for-ai/00-required-reading-e2e-testing.md` — E2E 必读索引（nop-entropy 自己声明 agent 必须逐个打开通读）
 >   - `../nop-entropy/docs-for-ai/02-core-guides/e2e-testing-troubleshooting.md` — 排障指南（含 Nop RPC 总是 HTTP 200、`.catch(() => {})` 吞不掉业务错误、RPC 创建资源在 CRUD 表不可见等关键陷阱）
->   - `../nop-entropy/docs-for-ai/02-core-guides/e2e-testing.md` — E2E 测试模式（Playwright 模式、RPC 调用、AMIS 字段名映射）
+>   - `../nop-entropy/docs-for-ai/02-core-guides/e2e-testing.md` — E2E 测试模式（Playwright 模式、RPC 调用、字段名映射）
 >
 > 配套文档：`docs/testing/01-e2e-developer-guide.md`（本仓库 E2E 总指南）、`docs/design/e2e-frontend-mode.md`（前端模式设计）。
 
@@ -231,7 +231,7 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 npx playwright test
 
 ## 2.5 Flux 引擎模式（2026-10-11 起 host 仅支持 Flux）
 
-> 2026-10-11 起 nop-chaos-next 前端**只渲染 Flux**（AMIS 引擎已移除）。历史上"测试侧 + 后端侧 双管齐下"的双侧切换收敛为**只需后端侧**：测试侧恒为 `FluxAdapter`，`E2E_ENGINE` 环境变量保留但已无效（恒为 flux）。
+> 2026-10-11 起 nop-chaos-next 前端**只渲染 Flux**（flux 为唯一引擎）。历史上"测试侧 + 后端侧 双管齐下"的双侧切换收敛为**只需后端侧**：测试侧恒为 `FluxAdapter`，`E2E_ENGINE` 环境变量保留但已无效（恒为 flux）。
 
 ### 引擎分发现状
 
@@ -239,9 +239,9 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 npx playwright test
 |----|------|---------|
 | 测试侧 DOM 选择器 | 恒为 `FluxAdapter`（`[data-slot]`、`.nop-crud`） | 无需 env（`E2E_ENGINE` 失效） |
 | 后端返回的页面 schema | 必须是 flux JSON | JVM 参数 `-Dnop.web.render-mode=flux`（**schema 页面必需**） |
-| 前端 `RouteRenderer` 分发 | `pageType: 'flux'` → `FluxRouteRenderer`；AMIS 组件菜单落 builtin 兜底 → ServerErrorPage | 由后端菜单决定 |
+| 前端 `RouteRenderer` 分发 | `pageType: 'flux'` → `FluxRouteRenderer`；旧渲染组件菜单落 builtin 兜底 → ServerErrorPage | 由后端菜单决定 |
 
-**关键事实**：后端若仍返回 amis schema（漏掉 `-Dnop.web.render-mode=flux`），前端不会再渲染 amis DOM——菜单组件 `AMIS` 落入 builtin 兜底，schema 页面直接渲染 ServerErrorPage。症状是"菜单可见但页面报服务器错误"，而不是历史上的 amis DOM + 选择器超时。
+**关键事实**：后端若仍返回旧渲染模式的 schema（漏掉 `-Dnop.web.render-mode=flux`），前端不会再渲染旧 DOM——旧渲染组件菜单落入 builtin 兜底，schema 页面直接渲染 ServerErrorPage。症状是"菜单可见但页面报服务器错误"，而不是历史上的旧 DOM + 选择器超时。
 
 **注入逻辑来源**：`packages/nop-auth-e2e/playwright.config.ts:47`：
 
@@ -306,7 +306,7 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 E2E_ENGINE=flux \
 | 信号 | 含义 |
 |------|------|
 | `fluxSlotCount > 0` 且 `cxdClassCount === 0` | ✅ 页面完全用 Flux 渲染，可跑 FluxAdapter 测试 |
-| `cxdClassCount > 0` 且 `fluxSlotCount === 0` | ❌ 后端没切 render-mode，仍返回 amis schema。检查 java/mvn 命令是否漏了 `-Dnop.web.render-mode=flux` |
+| 旧引擎 DOM 类计数 > 0 且 `fluxSlotCount === 0`（对本仓库 4173 前端） | ❌ 后端没切 render-mode。检查 java/mvn 命令是否漏了 `-Dnop.web.render-mode=flux` |
 | 两者都为 0 | ❌ 页面根本没渲染（路由/登录/菜单问题） |
 
 也可直接在浏览器 DevTools 跑：`document.querySelectorAll('[data-slot]').length`（应 > 0）vs `document.querySelectorAll('.cxd-Page').length`（应 === 0）。
@@ -316,7 +316,7 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 E2E_ENGINE=flux \
 - **nop-entropy-e2e**：auth/code/job 三个模块的 `playwright.config.ts` 已实现 `E2E_ENGINE=flux` 注入逻辑，方式 A 可直接用。
 - **nop-app-erp**：需先检查其 `playwright.config.ts` 是否有相同的 render-mode 注入；若没有，方式 A 不会自动加参数，必须用方式 B/C 手动加。
 - **本仓库 nop-chaos-next（mock 模式）**：Flux 测试走 `PLAYWRIGHT_APP_MODE=flux-prototype`，与本节"真实后端 + Flux"链路不同，参见 `01-e2e-developer-guide.md` §4。
-- **后端是否真正支持 Flux 渲染**：`-Dnop.web.render-mode=flux` 是 nop-entropy Quarkus 后端的开关；如果后端版本不支持该属性，或某些页面没有对应的 flux schema，即使加了参数页面仍可能渲染 amis。验证方法同上（看 DOM 标记）。
+- **后端是否真正支持 Flux 渲染**：`-Dnop.web.render-mode=flux` 是 nop-entropy Quarkus 后端的开关；如果后端版本不支持该属性，或某些页面没有对应的 flux schema，即使加了参数，页面仍可能不渲染 flux DOM。验证方法同上（看 DOM 标记）。
 
 ---
 
@@ -356,7 +356,7 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 npx playwright test
 | `PORT` | Java 后端端口 | `8080`（nop-entropy）/ `8011`（nop-app-erp） |
 | `BACKEND_TIMEOUT` | 后端启动超时（毫秒） | `120000` |
 | `NOP_CHAOS_NEXT_DIR` | nop-chaos-next 源码目录（相对路径） | `../../../nop-chaos-next` |
-| `E2E_ENGINE` | 历史引擎选择（已失效） | 恒为 `flux`（host 已移除 amis 引擎，env 保留仅为兼容） |
+| `E2E_ENGINE` | 历史引擎选择（已失效） | 恒为 `flux`（host 为 flux 单引擎，env 保留仅为兼容） |
 | `E2E_USER` / `E2E_PASSWORD` | 登录凭据 | `nop` / `123`（默认） |
 
 ### 优先级
@@ -375,10 +375,10 @@ BASE_URL (env)  >  playwright.config.ts 计算值
 
 | 参数 | 作用 | 何时需要 |
 |------|------|---------|
-| `-Dnop.web.render-mode=flux` | 让后端返回 Flux schema | **schema 页面必需**（host 不再渲染 amis schema；漏掉时页面渲染 ServerErrorPage）；方式 A 自动注入，方式 B/C 必须手动加（见 §2.5） |
+| `-Dnop.web.render-mode=flux` | 让后端返回 Flux schema | **schema 页面必需**（host 只渲染 flux schema；漏掉时页面渲染 ServerErrorPage）；方式 A 自动注入，方式 B/C 必须手动加（见 §2.5） |
 | `-Dquarkus.profile=dev` | 用 H2 内存库 + 自动建表 | 本地调试总是需要（见 §2 方式 B/C） |
 
-> ⚠️ 漏掉 `-Dnop.web.render-mode=flux` 是 Flux 模式调试最常见的失败原因：测试侧切到 FluxAdapter，但页面仍是 amis DOM，所有 `[data-slot]` 选择器找不到元素。
+> ⚠️ 漏掉 `-Dnop.web.render-mode=flux` 是 Flux 模式调试最常见的失败原因：页面没有 flux schema 可渲染，直接落 ServerErrorPage。
 
 ---
 
@@ -474,7 +474,7 @@ test('diagnose environment', async ({ page }) => {
 | Menu source 是 `mock` | `VITE_ENABLE_MOCK=true`，前端用 mock 菜单，不会访问后端 |
 | Menu source 是 `empty` | 登录失败或 token 没设置到 React auth store |
 | Page Structure `has404: true` | 路由不存在或菜单未加载 |
-| cxdClassCount > 0 | 页面用 AMIS 引擎渲染 |
+| 旧引擎 DOM 类计数 > 0 | 页面由旧渲染引擎渲染（仅可能出现在后端内置前端，非本仓库 4173 前端） |
 | fluxSlotCount > 0 | 页面用 Flux 引擎渲染 |
 
 ---
@@ -516,7 +516,7 @@ test('check network error bodies', async ({ page }) => {
 
 | 错误码 | 含义 |
 |--------|------|
-| `nop.err.graphql.unknown-operation-arg` | 请求带了后端不认识的参数（如 flux 的 `page`/`perPage` 参数名与 AMIS 不同） |
+| `nop.err.graphql.unknown-operation-arg` | 请求带了后端不认识的参数（flux 分页参数名与旧渲染模式不同） |
 | `nop.err.dao.sql.duplicate-key` | 重复键冲突（通常 `ensureDefaultSite` 的重复调用） |
 | `nop.err.commons.text_template` | scope 变量没解析到（如 `${id}` 找不到变量） |
 
@@ -549,12 +549,12 @@ test('check page schema', async ({ page }) => {
 
 | 检查项 | 怎么看 | 异常含义 |
 |--------|--------|----------|
-| `schema.type` | `schema.type` 的值 | 应为 `"page"`，若为 `"amis-page"` 则后端没切 render-mode |
+| `schema.type` | `schema.type` 的值 | 应为 `"page"`；若为旧渲染模式的类型值则后端没切 render-mode |
 | 返回值是 HTML 而非 JSON | body 以 `<!DOCTYPE` 开头 | 路由不对，返回了 index.html（前端 SPA fallback） |
 | toolbar buttons 的 onClick | `body[0].toolbar[0].onClick` | action 是否配了 `openDialog`？`args.body` 里有没有 `submitAction`？|
 | operation columns | `body[0].columns` 中 type=operation 的 buttons | 查看/编辑/删除按钮的 onClick 是什么 action？ |
 | query fields | `body[0].queryForm.body` 中字段的 `name` | 搜索表单的 filter 字段名是什么格式（`filter_userName` 还是 `userName`） |
-| 是否存在 `initAction` | form 节点下的 `initAction` 或 `loadAction` | **flux 中表单初始化用 `initAction`，不是 `loadAction`**（AMIS 用 `initApi`） |
+| 是否存在 `initAction` | form 节点下的 `initAction` 或 `loadAction` | **flux 中表单初始化用 `initAction`，不是 `loadAction`**（旧渲染模式用 `initApi`） |
 | form submit 和 closeSurface | `submitAction > onSubmitSuccess` | 提交成功后是否调用了 `closeSurface` + `refreshNearest`/`refreshSource` |
 | `submitScope: 'surface'` | form 节点上是否有此字段 | 对话框中的 form 必须标此字段，footer 按钮的 `submitForm` 才能找到它 |
 | action 按钮的 `onClick` | toolbar/operation button 节点的 `onClick` | 操作按钮（新增/编辑/删除）是 `openDialog` 还是直接 `ajax`？删除后有 `confirm` 吗？|
@@ -609,13 +609,13 @@ const cellContent = await page.evaluate(() => {
 |------|------|--------|
 | `fluxSlots > 0` 且 `nopCrud > 0` | Flux 渲染正常，选择器该能找到 | 检查测试代码本身（PO 选择器、等待时机） |
 | `fluxSlots > 0` 但 `nopCrud === 0` | Flux 渲染部分启动，CRUD 没出来 | 看 console errors（JS 错误中断了渲染链） |
-| `cxdPage > 0` | 后端没切 render-mode，页面是 amis | 检查后端 `-Dnop.web.render-mode=flux`（§2.5） |
+| 旧引擎分页 DOM 计数 > 0 | 后端没切 render-mode（仅后端内置前端会出现） | 检查后端 `-Dnop.web.render-mode=flux`（§2.5） |
 | `__NOP_FLUX__` 为 false | Flux 运行时未正确编译 | 检查 vite.config 的 `define` 和 flux tarball 是否正确安装 |
 | `errBoundary > 0` 或 mainHTML 含 `Error` | 渲染崩溃，error boundary 接管 | 看 innerHTML 找崩溃组件/信息 |
 | console 有 `Failed to resolve module "xxx"` | 前端依赖缺失（external 包 host 没装） | 检查 vite.config `external` 策略 + host 是否真的有该包 |
 | console 有 `Calling "require" for "react"` | flux dist 含 CJS polyfill | 见 `docs/bugs/26-flux-tarball-runtime-require-mismatch.md` |
 | `mainHTML` 显示登录页 | 登录/session 失效 | 检查 `login()` 是否真成功、token 是否设置 |
-| RPC 返回 500 + `unknown-operation-arg` | 后端不认识请求参数 | 检查参数名是否匹配（AMIS 的 `page` vs flux 的 `offset`/`limit`） |
+| RPC 返回 500 + `unknown-operation-arg` | 后端不认识请求参数 | 检查参数名是否匹配（旧渲染模式的 `page` vs flux 的 `offset`/`limit`） |
 | textContent 返回空但 innerHTML 有内容 | React 延迟渲染或 data-binding 未解析 | `waitForTimeout` 加长，或检查数据流是否通畅 |
 
 ---
@@ -632,9 +632,9 @@ const cellContent = await page.evaluate(() => {
 
 **可能原因**（按概率排序）：
 
-1. **测试访问的是后端（8080）而不是前端（4173）**：后端内置前端可能是旧版本，不包含 AMIS 渲染逻辑或路由配置过期。**修复**：设置 `BASE_URL=http://localhost:4173`。
+1. **测试访问的是后端（8080）而不是前端（4173）**：后端内置前端可能是旧版本，或路由配置过期。**修复**：设置 `BASE_URL=http://localhost:4173`。
 2. **页面路由不存在**：直接 goto 了错误的 hash route（如 `#/NopAuthUser` 而不是 `#/NopAuthUser-main`）。**诊断**：手动浏览器访问对应 URL，看是否 404。
-3. **schema 页面渲染 ServerErrorPage**：后端漏掉 `-Dnop.web.render-mode=flux`，host 对 amis schema 菜单落 builtin 兜底（见 §2.5）。**修复**：后端启动命令补 `-Dnop.web.render-mode=flux`。
+3. **schema 页面渲染 ServerErrorPage**：后端漏掉 `-Dnop.web.render-mode=flux`，host 对旧渲染模式菜单落 builtin 兜底（见 §2.5）。**修复**：后端启动命令补 `-Dnop.web.render-mode=flux`。
 
 ### 错误 3：后端启动失败 `ClassNotFoundException`
 
@@ -739,7 +739,7 @@ npx playwright test tests/auth-user.spec.ts -g "创建新用户" --headed --debu
 | 前端 | Playwright 自动启动 Vite preview | 手动启动或 `FRONTEND_DEV_MODE=true` |
 | 默认 baseURL | `http://127.0.0.1:4175` | 4173（dev mode）或 8080（CI mode） |
 | 登录方式 | `MockAuthAdapter`（MSW） | 真实后端登录或 RPC login |
-| 引擎 | 恒 flux（host 已移除 amis） | nop-entropy / nop-app-erp：需 `-Dnop.web.render-mode=flux`（见 §2.5） |
+| 引擎 | 恒 flux（host 单引擎） | nop-entropy / nop-app-erp：需 `-Dnop.web.render-mode=flux`（见 §2.5） |
 | PageObject | `CrudListPage` + `FormDialog` | 同上（共享库）+ 项目专属 PO |
 
 **核心差异**：本仓库用 Mock，下游项目必须接真实后端。下游项目调试时务必走 nop-chaos-next 前端 + Vite proxy 的链路。
@@ -775,7 +775,7 @@ await page.locator('[role="alertdialog"] button:has-text("Confirm")').click();
 # → 应改用 page.evaluate() 原生 DOM click
 
 # ❌ 反模式 8：schema 页面测试没给后端设 -Dnop.web.render-mode=flux
-# → 后端返回 amis schema 菜单，host 落 builtin 兜底，页面渲染 ServerErrorPage
+# → 后端返回旧渲染模式菜单，host 落 builtin 兜底，页面渲染 ServerErrorPage
 SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 npx playwright test
 # ← 缺后端 -Dnop.web.render-mode=flux！见 §2.5
 ```

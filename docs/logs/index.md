@@ -10,12 +10,9 @@ docs/logs/
 ├── flux-sync/              ← Flux source sync history
 │   ├── index.md
 │   └── 2026/
-│       └── 05-26.md
-├── 2026/
-│   ├── 05-12.md
-│   ├── 05-11.md
-│   └── ...
-└── 2027/
+│       └── ...
+└── 2026/
+    ├── 05-29.md
     └── ...
 ```
 
@@ -67,9 +64,16 @@ When adding a new log entry for today:
 
 ## Index (Reverse Chronological)
 
+> 历史注记：2026-05～2026-10 期间涉及已移除旧渲染引擎的日志条目已随历史档案移至归档分支
+> （归档分支 `archive/legacy-engine` @ `047b921`），master 不再保留。归档分支与 git 历史均可回溯。
+
 ### Flux Sync
 
 - [flux-sync/index.md](flux-sync/index.md) — Script-generated sync baseline records for `scripts/sync-flux-lib.sh`
+
+### 2026-10
+
+- [10-11](2026/10-11.md) — Rendering-engine convergence plan executed and closed (flux-only host); prototype E2E suite activated and green; repo-wide legacy-engine trace purge
 
 ### 2026-08
 
@@ -77,21 +81,11 @@ When adding a new log entry for today:
 
 ### 2026-07
 
-- [07-21](2026/07-21.md) — Executed Plan 14 (Navigation Login Unification in nop-entropy-e2e), Plan 15 (nop-entropy-e2e test adaptation), Plan 16 (nop-app-erp shared lib sync and cleanup)
-- [07-20](2026/07-20.md) — Executed 12 plans: e2e-shared package creation, sync script, E2E_ENGINE/BASE_URL support, MockAuthAdapter, 5 PageObject migration plans (login, dashboard, permissions, i18n, flow editor, plugin, AMIS, CRUD, AI workbench, lazy loading, prototypes), AMIS PageObject replacement in nop-entropy-e2e, RpcClient integration in nop-entropy-e2e
-- [07-13](2026/07-13.md) — 兼容旧版 amis JSON 的 `vue-form-item` + `icon-picker`：amis-react 新增通用 name→React 组件桥接渲染器，apps/main 新增 React `IconPicker`（复用 `LowCodeIcon`，lucide 图标集）；修复 host/bridge 分层违规
-- [07-10](2026/07-10.md) — Decoupled prototype extension from main default build path: removed static `import('@prototype-extension')` from `config.ts`; prototype-server plugin now injects `window.__NOP_EXTENSIONS__` via `transformIndexHtml` (`/@fs/` entry). Fixes default `pnpm dev:main` resolution error.
+- [07-31](2026/07-31.md) — （见文件）
+- [07-08](2026/07-08.md) — （见文件）
 - [07-05](2026/07-05.md) — Created `docs/design/overview.md` (generic-shell vision) and `docs/design/shell-profiles.md` (multi-client profile mechanism: web/mobile/kiosk via single build artifact)
-- [07-04](2026/07-04.md) — Corrected stale Flux runtime status in `amis-flux-rendering-engine-integration.md`: Flux is now integrated via `@nop-chaos/flux` tarball with a real `FluxRouteRenderer`, not a placeholder
-
-### 2026-06
-
-- [06-19](2026/06-19.md) — Fixed AMIS schemaPath double-prefix bug; fixed Flux nested menu handling; created `prototypes/flux-demo/` data and Flux e2e test; both demos now have complete data and e2e coverage
-- [06-17](2026/06-17.md) — Moved `amis-guide/` AMIS framework reference into repo root; added AMIS/Flux JSON prototyping demo design; **Plan 31 implemented** (delta-merge, vite plugin, two demo extensions, host integration)
 
 ### 2026-05
 
+- [05-30](2026/05-30.md) — （见文件）
 - [05-29](2026/05-29.md) — Backend-owned navigation menus and extension user-menu delta customization
-- [05-26](2026/05-26.md) — Added one-command AMIS+Flux rebuild flow and hardened Flux sync with downstream patch reapply
-- [05-18](2026/05-18.md) — Plan 27 executed: extension contract closure, runtime state coherence fixes, and AI Workbench lifecycle hardening
-- [05-12](2026/05-12.md) — Plan 04 executed: Turborepo, ESLint rules, Prettier/lint-staged, knip/jscpd, Vitest workspace, check scripts, docs restructuring, AGENTS.md update

@@ -112,7 +112,7 @@
   }
 
   [data-slot='field-label'] {
-    /* AMIS parity: --Form-item-fontSize = 14px / weight 400 / muted-foreground
+    /* 旧基准对齐: --Form-item-fontSize = 14px / weight 400 / muted-foreground
        (was flux default 13px / 500 / foreground) */
     font-size: 14px;
     font-weight: 400;
@@ -273,10 +273,10 @@
 }
 
 /* ==========================================================================
- * AMIS parity（CSS-only，scope: 所有 flux 页面）
- * 详见 docs/analysis/2026-08-10-flux-amis-crud-style-parity-analysis.md
+ * 旧基准对齐（CSS-only，scope: 所有 flux 页面）
+ * 度量基准来自旧渲染引擎的实测值（历史分析见归档分支 @ 0624db4）
  * 这些属性在上游没有对应 token 可改（flux ui 控件直接用 Tailwind 类 rounded-lg
- * = 16px，或 .nop-table 没有外框变量），只能在 host CSS 用属性选择器覆盖到 AMIS
+ * = 16px，或 .nop-table 没有外框变量），只能在 host CSS 用属性选择器覆盖到旧引擎形态
  * 实测值。颜色类、间距、表头高度、操作按钮高度、弹窗圆角 / title 字号、必填色
  * 等仍走 theme-tokens/src/styles.css 的变量。
  *
@@ -285,24 +285,24 @@
  * 覆盖统一放下面这个 unlayered :root（后加载 + unlayered，压过 theme-tokens）。
  * ========================================================================== */
 
-/* F-tokens: 宿主侧 AMIS 对齐 token 覆盖（unlayered :root，防 refresh:flux 冲掉） */
+/* F-tokens: 宿主侧旧基准对齐 token 覆盖（unlayered :root，防 refresh:flux 冲掉） */
 :root {
-  /* F1: 表头高度/底色对齐 AMIS（44px / 中性浅灰 rgb(247,248,250)，amis 实测） */
+  /* F1: 表头高度/底色对齐旧基准（44px / 中性浅灰 rgb(247,248,250)，实测） */
   --table-row-height: 44px;
   --table-header-bg: rgb(247, 248, 250);
   --table-header-separator-color: hsl(var(--border) / 0.4);
   /* F3: hover 浓度 8% + 关渐变 */
   --table-hover-bg: hsl(var(--primary) / 0.08);
   --table-hover-bg-gradient: none;
-  /* F5: 操作按钮收窄（amis link 按钮 ~22px） */
+  /* F5: 操作按钮收窄（旧基准 link 按钮 ~22px） */
   --table-row-action-height: 24px;
-  /* F8: 表单项 gap 对齐 AMIS --Form-item-gap (24px) */
+  /* F8: 表单项 gap 对齐旧基准 --Form-item-gap (24px) */
   --space-form-item-gap: 24px;
   /* F10: 必填/错误色对齐主题 danger（覆盖 flux 硬编码 fallback #b53b2c） */
   --nop-field-error: hsl(var(--danger));
 }
 
-/* F4: 表格与 AMIS 对齐 —— AMIS `.cxd-Table-table` 实测 border 0、无外框（仅行间
+/* F4: 表格与旧基准对齐 —— 旧引擎 `.cxd-Table-table` 实测 border 0、无外框（仅行间
    横线分隔，见 F4b）。flux 无需额外外框；此前加的 1px border + radius 会造成
    "表格+分页器被边框包裹"的观感，已移除。
    （上游 flux 已将 family class 收敛为仅挂渲染根，元素选择器安全；见
@@ -311,7 +311,7 @@
   background: hsl(var(--card));
 }
 
-/* F4b: 单元格只保留横线（border-bottom），去掉竖线 —— AMIS cxd-Table 默认无垂直分隔 */
+/* F4b: 单元格只保留横线（border-bottom），去掉竖线 —— 旧引擎 cxd-Table 默认无垂直分隔 */
 [data-slot='crud-table'] .nop-table thead th,
 [data-slot='crud-table'] .nop-table tbody td {
   border-left: none !important;
@@ -331,7 +331,7 @@
   border-bottom: none !important;
 }
 
-/* F14: selection 列（checkbox）强制居中 —— 对齐 AMIS 的 checkable 列行为。
+/* F14: selection 列（checkbox）强制居中 —— 对齐旧基准 的 checkable 列行为。
    flux 默认 text-left 且 checkbox 是 flex 元素，需要 text-align + margin auto 双管齐下。 */
 [data-slot='crud-table'] .nop-table [data-slot='table-select-column'],
 [data-slot='crud-table'] .nop-table [data-slot='table-select-cell'] {
@@ -359,9 +359,9 @@
 }
 
 /* F15: 序号列（type: 'index'）—— flux 上游已自带 text-center + data-slot='table-index-cell'，
-   这里只需保证列宽与 AMIS 一致（50px）即可，无需额外规则。 */
+   这里只需保证列宽与旧基准一致（50px）即可，无需额外规则。 */
 
-/* F16: 空态最小高度对齐 AMIS（--Table-placeholder-height = 12.5rem = 200px）。
+/* F16: 空态最小高度对齐旧基准（--Table-placeholder-height = 12.5rem = 200px）。
    flux 空态是普通行（内容驱动，实测仅 80px）；消费已有 token --table-empty-height。 */
 [data-slot='crud-table'] .nop-table [data-slot='table-empty-cell'] {
   height: var(--table-empty-height, 200px);
@@ -378,14 +378,14 @@
 }
 
 /* F17b: confirm（AlertDialog）按钮圆角与普通对话框按钮一致 —— 普通对话框按钮
-   已被 F6 对齐 amis 为 4px；alert-dialog 按钮不在 .nop-form 内，保持 flux 默认
+   已被 F6 对齐旧基准为 4px；alert-dialog 按钮不在 .nop-form 内，保持 flux 默认
    rounded-lg=16px，这里统一为 4px。 */
 [data-slot='alert-dialog-content'] button {
   border-radius: 4px;
 }
 
-/* F5: 操作列按钮对齐 AMIS link 按钮。
-   AMIS 实测（编辑/删除 link 按钮）：primary 蓝 rgb(36,104,242)、12px/400、
+/* F5: 操作列按钮对齐旧基准 link 按钮。
+   旧基准实测（编辑/删除 link 按钮）：primary 蓝 rgb(36,104,242)、12px/400、
    高 18px、padding 0、hover 亮蓝 rgb(82,142,255)、无背景/无下划线/无边框。
    flux link variant 已是 primary 文字色，补齐 12px/400/紧凑尺寸/hover 亮蓝。 */
 [data-slot='crud-table'] [data-slot='table-actions'] {
@@ -408,7 +408,7 @@
   background: transparent !important;
 }
 
-/* F9: 表单/弹窗内的 input/select/textarea 圆角对齐 AMIS（8px） */
+/* F9: 表单/弹窗内的 input/select/textarea 圆角对齐旧基准（8px） */
 .nop-form input,
 .nop-form textarea,
 .nop-form [data-slot='select-trigger'],
@@ -418,7 +418,7 @@
   border-radius: var(--radius-sm);
 }
 
-/* F6/F9: 工具栏 / 表单 / 弹窗内的按钮圆角对齐 AMIS（cxd --Button-borderRadius = 4px） */
+/* F6/F9: 工具栏 / 表单 / 弹窗内的按钮圆角对齐旧基准（cxd --Button-borderRadius = 4px） */
 .nop-form button,
 [data-slot='dialog-surface'] button,
 [data-slot='crud-toolbar'] button,
@@ -427,7 +427,7 @@
   border-radius: 4px;
 }
 
-/* F12: 分页按钮与 AMIS 对齐 —— AMIS 实测：普通页码无边框（border 0），
+/* F12: 分页按钮与旧基准对齐 —— 旧基准实测：普通页码无边框（border 0），
    仅当前页有 `1px solid var(--primary)` 边框 + 4px 圆角。
    flux ui PaginationLink 当前页带 `data-active="true"` / `aria-current="page"`。 */
 [data-slot='pagination-item'] [data-slot='pagination-link'],
@@ -443,24 +443,24 @@
   background: hsl(var(--card));
 }
 
-/* F12-extra: 分页栏与表格边缘的留白 —— AMIS 分页器为右对齐紧凑块，不与表格
+/* F12-extra: 分页栏与表格边缘的留白 —— 旧引擎分页器为右对齐紧凑块，不与表格
    边缘贴齐；flux TablePaginationBar 为左中右布局（pageSize 左/页码中/统计右），
    加水平 padding 避免左右贴边。 */
 [data-slot='table-pagination'] {
   padding: 0 16px;
 }
 
-/* F12-gap: 分页区与表格的间距 —— AMIS 实测 12px；父级 .nop-crud 用 gap-4 (16px)，
+/* F12-gap: 分页区与表格的间距 —— 旧基准实测 12px；父级 .nop-crud 用 gap-4 (16px)，
    用 -4px 抵消到 12px。 */
 [data-slot='crud-footer'] {
   margin-top: -4px;
   padding: 0;
 }
 
-/* F11: queryForm 与 AMIS 对齐 —— AMIS filter 是页面背景上的普通区域（无卡片/无灰底，
+/* F11: queryForm 与旧基准对齐 —— 旧引擎 filter 是页面背景上的普通区域（无卡片/无灰底，
    实测 bg rgb(255,255,255)、padding 0）。flux 上游 .nop-crud-query 类自带
    `bg-muted/30 border rounded-lg p-4`（30% 透明灰卡片），视觉偏灰；host 覆盖为
-   透明无边框，与 amis 一致。 */
+   透明无边框，与旧基准一致。 */
 [data-slot='crud-query'],
 .nop-crud-query {
   background: transparent !important;
@@ -468,8 +468,8 @@
   border-radius: 0 !important;
 }
 
-/* ── AMIS/Nop 工具类兼容层 ──
-   真实 nop-entropy 页面（flux render-mode GenPage 产物）的 className 沿用 AMIS helper
+/* ── 旧版/Nop 工具类兼容层 ──
+   真实 nop-entropy 页面（flux render-mode GenPage 产物）的 className 沿用旧基准 helper
    命名（m-b-nm / m-t-xs / p-none）、Nop 扩展刻度（gap-sm）和 ERP 主题钩子
    （erp-form / erp-crud / erp-form-row）。这些不是 Tailwind 标准刻度（Tailwind 是
    gap-2 / mb-2 数字命名），Tailwind 不会生成；且页面 schema JSON 不在 Tailwind
@@ -515,8 +515,8 @@
   float: left;
 }
 
-/* ERP 表单行：AMIS 侧等宽多列布局（flex 行内均分），供 queryForm / 对话框表单行使用。
-   子项带最小宽度：窄视口下放不下就换行（与 AMIS 响应式行为一致），避免一行挤成细条。 */
+/* ERP 表单行：旧基准侧等宽多列布局（flex 行内均分），供 queryForm / 对话框表单行使用。
+   子项带最小宽度：窄视口下放不下就换行（与旧基准响应式行为一致），避免一行挤成细条。 */
 .erp-form-row {
   display: flex;
   flex-wrap: wrap;
@@ -530,10 +530,10 @@
 }
 
 /* flux 上游 page renderer 把 aside 作为 .nop-page 的普通 flex-column 子节点输出
-   （无宽度，桌面双栏布局缺失，上游只有移动端 sheet 样式）。按 amis page.aside
+   （无宽度，桌面双栏布局缺失，上游只有移动端 sheet 样式）。按旧基准 page.aside
    语义补桌面双栏：aside 左/右定宽，body 占满剩余，header/toolbar/footer 通栏。
    断点取 xl（1280px）：更窄的视口下双栏会挤压 crud 表格到不可读，回落到
-   aside 堆叠在内容上方的默认形态（与 AMIS 窄屏收起 aside 的行为对齐）。 */
+   aside 堆叠在内容上方的默认形态（与旧基准窄屏收起 aside 的行为对齐）。 */
 @media (min-width: 1280px) {
   .nop-page:has(> [data-slot='page-aside']) {
     display: grid;
@@ -561,7 +561,7 @@
   }
 }
 
-/* AMIS 表单静态项（查看/详情表单的 label + 只读值）——由 flux:amis-static-fields
+/* 旧版表单静态项（查看/详情表单的 label + 只读值）——由 flux:genpage-static-fields
    转换器包成 container.flux-static-field（DOM：div.nop-container > [data-slot=container-body]
    > [label, value]），这里对齐 nop-field 左标签的视觉。 */
 .flux-static-field {

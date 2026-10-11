@@ -51,7 +51,7 @@
 
 | 组件 | 文件 | 职责 |
 |------|------|------|
-| `EngineAdapter` | `types.ts` | 接口定义；host 已移除 amis 引擎，当前唯一实现是 `FluxAdapter` |
+| `EngineAdapter` | `types.ts` | 接口定义；host 为 flux 单引擎，唯一实现是 `FluxAdapter` |
 | `FluxAdapter` | `FluxAdapter.ts` | Flux 引擎的 DOM 定位器实现（`data-slot` / `data-testid`） |
 | `BasePage` | `Page.ts` | 页面对象抽象基类，提供 `goto(hashRoute)` |
 | `CrudListPage` | `CrudListPage.ts` | CRUD 列表页面对象，封装增删改查操作 |
@@ -65,7 +65,7 @@
 
 ### EngineAdapter 接口
 
-`EngineAdapter` 抽象 DOM 定位方式，使 spec 代码不直接依赖具体 DOM 结构（历史上用于隔离 AMIS/Flux 差异；amis 引擎移除后仅剩 Flux 实现）：
+`EngineAdapter` 抽象 DOM 定位方式，使 spec 代码不直接依赖具体 DOM 结构：
 
 ```typescript
 interface EngineAdapter {
@@ -280,15 +280,14 @@ test('can start from login and enter dashboard', async ({ page }) => {
 
 ### 现状
 
-2026-10-11 起 host 移除 AMIS 渲染引擎（见 `docs/plans/2026-10-11-0001-remove-amis-support-flux-only.md`），`packages/e2e-shared` 只保留 `FluxAdapter`：
+2026-10-11 起 host 收敛为 flux 单引擎，`packages/e2e-shared` 只保留 `FluxAdapter`：
 
 - `getEngineType()` 恒返回 `'flux'`；`createEngine()` 恒返回 `FluxAdapter`。
-- `E2E_ENGINE` 环境变量保留但已无效（下游旧脚本设 `E2E_ENGINE=amis` 不再报错，也不会切回 amis——因为已无可切换的 amis 实现）。
-- `AmisAdapter` 与 `.cxd-*` 选择器随引擎一并移除；历史实现见 `archive/amis-support` 分支。
+- `E2E_ENGINE` 环境变量保留但已无效（恒为 flux；历史双引擎实现见归档分支，checkpoint `0624db4`）。
 
 ### 架构说明
 
-引擎差异封装在 Adapter 内，spec 代码不出现 `if (amis) ... else ...`：
+引擎差异封装在 Adapter 内，spec 代码不出现引擎条件分支：
 
 ```typescript
 const crudPage = new CrudListPage(page, engine, {
@@ -308,7 +307,7 @@ await dialog.submit();
 
 | 变量 | 默认值 | 描述 | 适用范围 |
 |------|--------|------|---------|
-| `E2E_ENGINE` | `flux` | 引擎选择（已失效，恒为 flux；host 已移除 amis 引擎） | 所有项目 |
+| `E2E_ENGINE` | `flux` | 引擎选择（已失效，恒为 flux；host 为 flux 单引擎） | 所有项目 |
 | `E2E_AUTH_MODE` | `browser` | 登录方式：`browser` / `rpc` | 有真实后端的项目 |
 | `E2E_USER` | `nop` | 登录用户名 | 有真实后端的项目 |
 | `E2E_PASSWORD` | `123` | 登录密码 | 有真实后端的项目 |
@@ -643,7 +642,7 @@ push/PR → build job (pnpm install + pnpm build)
               └── e2e job (pnpm test:e2e)
 ```
 
-两个 job 串行依赖：build → e2e。构建产物通过 artifact 共享。（2026-10-11 前为 e2e-amis + e2e-flux 双引擎矩阵，host 移除 amis 引擎后收敛为单 job。）
+两个 job 串行依赖：build → e2e。构建产物通过 artifact 共享。（2026-10-11 前为双引擎矩阵，host 收敛为 flux 单引擎后合并为单 job。）
 
 ### 触发条件
 

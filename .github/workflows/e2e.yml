@@ -53,8 +53,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: dist
-      # Host renders flux only (amis engine removed 2026-10-11);
-      # the historical e2e-amis/e2e-flux matrix collapsed into this single job.
+      # Host renders flux only; the historical dual-engine matrix
+      # collapsed into this single job (2026-10-11).
       - name: Run E2E tests
         run: pnpm test:e2e
       - uses: actions/upload-artifact@v4

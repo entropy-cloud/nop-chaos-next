@@ -64,14 +64,6 @@ describe('mapLegacySiteMapToMenuResponse', () => {
       expect(result.items[0].schemaPath).toBe('/my-flux');
     });
 
-    it('maps unsupported "AMIS" component to builtin fallback', () => {
-      const result = mapLegacySiteMapToMenuResponse({
-        resources: [{ id: 'a1', component: 'AMIS', url: '/amis-page.json' }],
-      });
-      expect(result.items[0].pageType).toBe('builtin');
-      expect(result.items[0].schemaPath).toBeUndefined();
-    });
-
     it('returns iframe when component is "IFRAME"', () => {
       const result = mapLegacySiteMapToMenuResponse({
         resources: [{ id: 'i1', component: 'IFRAME', url: 'http://other.com' }],

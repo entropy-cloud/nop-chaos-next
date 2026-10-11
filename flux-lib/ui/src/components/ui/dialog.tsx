@@ -289,12 +289,12 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   };
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the header doubles as the drag surface (AMIS parity: handle=`.Modal-header` on a plain div); it is not a button — clicks pass through to children, only focus+arrows reposition.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the header doubles as the drag surface (legacy parity: handle=`.Modal-header` on a plain div); it is not a button — clicks pass through to children, only focus+arrows reposition.
     <div
       data-slot="dialog-header"
       className={cn(
         'relative flex shrink-0 flex-col gap-2 p-4 pb-0',
-        // AMIS parity: the whole header is the drag surface (no dedicated
+        // legacy parity: the whole header is the drag surface (no dedicated
         // grip icon — a floating icon collides with the title in narrow
         // dialogs); `cursor-grab` is the only drag affordance. Keyboard moves
         // (arrows/Home) stay available when the header itself is focused.

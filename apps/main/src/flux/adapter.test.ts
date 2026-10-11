@@ -107,8 +107,8 @@ describe('createMainFluxEnv', () => {
   });
 });
 
-// 注册在 adapter 模块加载时的 amis 兼容转换器（flux:amis-static-fields / flux:amis-tree-source）。
-describe('amis compat page transformers', () => {
+// 注册在 adapter 模块加载时的 GenPage 兼容转换器（flux:genpage-static-fields / flux:genpage-tree-source）。
+describe('GenPage compat page transformers', () => {
   beforeAll(async () => {
     await import('./adapter');
   });
@@ -117,7 +117,7 @@ describe('amis compat page transformers', () => {
     vi.clearAllMocks();
   });
 
-  it('wraps AMIS static fields inside forms with label+value containers', async () => {
+  it('wraps legacy static fields inside forms with label+value containers', async () => {
     const { applyPageTransformers } = await import('@nop-chaos/extension-host');
     const schema = {
       type: 'page',
@@ -215,7 +215,7 @@ describe('amis compat page transformers', () => {
     expect(result.body[1].icon).toBeUndefined();
   });
 
-  it('inlines input-tree AMIS source into static options via RPC', async () => {
+  it('inlines input-tree remote source into static options via RPC', async () => {
     const { applyPageTransformers } = await import('@nop-chaos/extension-host');
     mockNopRpcRequest.mockResolvedValue({
       status: 0,
