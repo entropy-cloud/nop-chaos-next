@@ -270,7 +270,7 @@ test('can start from login and enter dashboard', async ({ page }) => {
 关键速查：
 
 - **表单字段定位**：优先 `[data-slot]` 语义槽位与 `[data-field]`
-- **搜索**：使用 flux 的 query 提交按钮（`[data-slot='crud-footer']` 区域），不要依赖 `.cxd-*`
+- **搜索**：使用 flux 的 query 提交按钮（`[data-slot='crud-footer']` 区域）
 - **删除确认**：nop-chaos-next 自定义 alert-dialog（`position: fixed`），需用 `page.evaluate()` 原生 DOM click
 - **调试方法**：用 `page.evaluate()` 检查 innerHTML/getComputedStyle，不用截图
 

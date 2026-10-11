@@ -85,7 +85,7 @@ export class CrudListPage extends BasePage {
 
   async search(fieldName: string, value: string): Promise<void> {
     await this.page
-      .locator('[data-slot="alert-dialog-overlay"], .cxd-Modal-overlay')
+      .locator('[data-slot="alert-dialog-overlay"]')
       .waitFor({ state: 'hidden', timeout: 5_000 })
       .catch(() => {});
     await this.page.waitForTimeout(300);

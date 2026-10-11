@@ -305,11 +305,11 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 E2E_ENGINE=flux \
 
 | 信号 | 含义 |
 |------|------|
-| `fluxSlotCount > 0` 且 `cxdClassCount === 0` | ✅ 页面完全用 Flux 渲染，可跑 FluxAdapter 测试 |
+| `fluxSlotCount > 0` | ✅ 页面由 Flux 渲染，可跑 FluxAdapter 测试（本仓库前端恒满足；`fluxSlotCount === 0` 说明落了 ServerErrorPage） |
 | 旧引擎 DOM 类计数 > 0 且 `fluxSlotCount === 0`（对本仓库 4173 前端） | ❌ 后端没切 render-mode。检查 java/mvn 命令是否漏了 `-Dnop.web.render-mode=flux` |
 | 两者都为 0 | ❌ 页面根本没渲染（路由/登录/菜单问题） |
 
-也可直接在浏览器 DevTools 跑：`document.querySelectorAll('[data-slot]').length`（应 > 0）vs `document.querySelectorAll('.cxd-Page').length`（应 === 0）。
+也可直接在浏览器 DevTools 跑：`document.querySelectorAll('[data-slot]').length`（本仓库前端应 > 0；为 0 且页面报服务器错误即后端未切 render-mode）。
 
 ### 适用范围与限制
 
@@ -462,7 +462,7 @@ test('diagnose environment', async ({ page }) => {
 - **Proxy**：每条 proxy 路径的 reachable/status/duration/body preview
 - **RPC**：每次 RPC 调用的 ok/status/duration/data preview/error
 - **Menu**：source（mock/backend/prototype/empty）、item count、前 10 个菜单项
-- **Page Structure**（可选）：URL/title/404 标记、cxd/data-slot 计数、forms（by name）、tables（by caption/aria-label）、dialogs（by title）、buttons（by aria-label/test-id）
+- **Page Structure**（可选）：URL/title/404 标记、data-slot 计数、forms（by name）、tables（by caption/aria-label）、dialogs（by title）、buttons（by aria-label/test-id）
 
 **诊断的判断逻辑**：
 
@@ -628,7 +628,7 @@ const cellContent = await page.evaluate(() => {
 
 **修复**：显式设置 `BASE_URL=http://localhost:4173`。
 
-### 错误 2：`TimeoutError: locator.waitFor('.cxd-Crud') Timeout 10000ms`
+### 错误 2：`TimeoutError: locator.waitFor(...) Timeout 10000ms`
 
 **可能原因**（按概率排序）：
 
