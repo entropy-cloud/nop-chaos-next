@@ -145,8 +145,12 @@ pnpm test:e2e --list
 ### 运行特定模式
 
 ```bash
-# Flux Prototype 模式
+# Flux Prototype 模式（跑 flux-prototype.spec；专用 config 自动设置
+# PLAYWRIGHT_APP_MODE，无需手动 export）
 pnpm test:e2e:flux-prototype
+
+# 原型模式的其他条件性 spec（CRUD 布局诊断、分页偏移等）以同一 config 指定文件运行：
+PLAYWRIGHT_APP_MODE=flux-prototype npx playwright test --config=playwright.flux-prototype.config.ts tests/e2e/crud-index-column.spec.ts
 
 # Extension Demo 模式（模拟 Harbor 登录）
 pnpm test:e2e:extension-demo

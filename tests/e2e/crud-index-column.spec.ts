@@ -23,10 +23,12 @@ test.describe('flux index column pagination offset', () => {
     await expect(indexCells).toHaveCount(10);
     await expect(indexCells.nth(9)).toHaveText('10');
 
-    // Go to page 2 via the built-in table pagination bar (next button)
+    // Go to page 2 via the built-in table pagination bar (next button).
+    // The flux pagination link carries aria-label={label text}: 'Next' (en)
+    // or '下一页' (zh) depending on locale.
     const nextButton = page
       .locator(
-        "[data-slot='table-pagination'] [aria-label='下一页'], [data-slot='table-pagination'] [aria-label='Next page']",
+        "[data-slot='pagination'] [aria-label='Next'], [data-slot='pagination'] [aria-label='下一页']",
       )
       .first();
     await nextButton.click();

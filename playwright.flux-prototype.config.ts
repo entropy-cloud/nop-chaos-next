@@ -1,5 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Specs gate on PLAYWRIGHT_APP_MODE (test.skip conditions and the host's
+// prototype env loading); set it here so running via this config — with or
+// without the root pnpm script — actually executes the prototype suite
+// instead of silently skipping everything.
+process.env.PLAYWRIGHT_APP_MODE = 'flux-prototype';
+
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 45_000,
