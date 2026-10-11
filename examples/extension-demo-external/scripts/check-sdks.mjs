@@ -26,10 +26,6 @@ const requiredTarballs = [
   'nop-chaos-ui-0.1.0.tgz',
   'nop-chaos-extension-dev-0.1.0.tgz',
   'nop-chaos-flux-0.1.0.tgz',
-  'amis-6.13.1-fix.0.tgz',
-  'amis-core-6.13.1-fix.0.tgz',
-  'amis-ui-6.13.1-fix.0.tgz',
-  'amis-formula-6.13.1-fix.0.tgz',
 ];
 
 if (!existsSync(sdksDir)) {

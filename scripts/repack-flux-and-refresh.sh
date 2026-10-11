@@ -4,10 +4,10 @@
 #
 # Flux-only 一键刷新：在上游 nop-chaos-flux 重新打包 @nop-chaos/flux，
 # 把 tgz 拷贝到 libs/，同步 ui/theme-tokens/tailwind-preset 源码基线，
-# 再仅刷新 flux 的 file 依赖缓存（不触碰 amis，无需 amis tgz 在场）。
+# 再仅刷新 flux 的 file 依赖缓存。
 #
-# 与 repack-upstreams-and-refresh.sh 的区别：本脚本只处理 flux，amis 很少
-# 更新，单独走 flux 流程更轻量。
+# 与 repack-upstreams-and-refresh.sh 的区别：本脚本只处理 flux，单独走
+# flux 流程更轻量。
 #
 # 用法：
 #   bash scripts/repack-flux-and-refresh.sh                # 使用默认上游 ../nop-chaos-flux

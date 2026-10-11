@@ -12,22 +12,13 @@ const CHUNK_TYPE_RANK = new Map([
   ['vendor', 1],
   ['workspace', 2],
   ['host', 3],
-  ['bridge', 4],
   ['page', 5],
   ['entry', 6],
   ['facade', 7],
   ['other', 8],
 ]);
 
-function isAmisBridgeChunk(stem) {
-  return stem.startsWith('host-amis-') || stem.startsWith('vendor-amis-bridge');
-}
-
 function getCycleFamily(stem) {
-  if (stem.startsWith('vendor-amis')) {
-    return 'amis';
-  }
-
   if (stem.startsWith('host-entry') || stem.startsWith('index-')) {
     return 'entry-bootstrap';
   }
@@ -94,10 +85,6 @@ function classifyChunk(chunkName, imports) {
 
   if (stem.startsWith('index-')) {
     return 'entry';
-  }
-
-  if (isAmisBridgeChunk(stem)) {
-    return 'bridge';
   }
 
   if (stem.startsWith('vendor-')) {

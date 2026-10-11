@@ -7,7 +7,6 @@ import tailwindcss from '@tailwindcss/vite';
 import { visualizer } from 'rollup-plugin-visualizer';
 import {
   createMainPackageContext,
-  getMainExternalPackageAliases,
   getMainChunkGroupName,
   getMainRuntimeOverrideAliases,
 } from '../../scripts/main-bundle-utils.mjs';
@@ -15,7 +14,6 @@ import {
 const appRoot = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(appRoot, '../..');
 const mainPackageContext = createMainPackageContext(repoRoot);
-const mainExternalPackageAliases = getMainExternalPackageAliases(repoRoot);
 const mainRuntimeOverrideAliases = getMainRuntimeOverrideAliases(repoRoot);
 
 async function importPrototypePlugin(dir: string, extensionEntry?: string) {
@@ -44,7 +42,6 @@ export default defineConfig(async ({ mode }) => {
       dedupe: ['react', 'react-dom', 'echarts'],
       alias: [
         ...mainRuntimeOverrideAliases,
-        ...mainExternalPackageAliases,
         ...(aliasedExtensionPath
           ? [
               {

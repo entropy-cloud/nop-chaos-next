@@ -5,7 +5,6 @@
 # Flux-only 完整更新 + 构建：先刷新 flux（打包→拷贝→同步源码→刷新缓存），
 # 再全量构建 nop-chaos-next。这是 flux 更新的最完整一键指令。
 #
-# 与 rebuild-amis-flux-and-build.sh 的区别：本脚本只处理 flux，不重新打包 amis。
 #
 # 用法：
 #   bash scripts/rebuild-flux-and-build.sh

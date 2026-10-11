@@ -23,10 +23,6 @@
     "@nop-chaos/tailwind-preset": "file:./sdks/nop-chaos-tailwind-preset-0.1.0.tgz",
     "@nop-chaos/theme-tokens": "file:./sdks/nop-chaos-theme-tokens-0.1.0.tgz",
     "@nop-chaos/ui": "file:./sdks/nop-chaos-ui-0.1.0.tgz",
-    "amis": "file:./sdks/amis-6.13.1-fix.0.tgz",
-    "amis-core": "file:./sdks/amis-core-6.13.1-fix.0.tgz",
-    "amis-formula": "file:./sdks/amis-formula-6.13.1-fix.0.tgz",
-    "amis-ui": "file:./sdks/amis-ui-6.13.1-fix.0.tgz",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

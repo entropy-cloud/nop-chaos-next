@@ -193,16 +193,6 @@ export default tseslint.config(
     },
   },
   {
-    files: [
-      'apps/main/src/amis/adapter.ts',
-      'packages/amis-core/src/**/*.test.ts',
-      'packages/amis-core/src/**/*.test.tsx',
-    ],
-    rules: {
-      'no-new-func': 'off',
-    },
-  },
-  {
     files: ['apps/main/src/router/RouteRenderer.tsx'],
     rules: {
       'react-hooks/static-components': 'off',

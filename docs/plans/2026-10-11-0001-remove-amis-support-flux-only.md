@@ -140,26 +140,28 @@ Exit Criteria:
 
 ### Phase 3 - 工作区包、依赖与工具链删除
 
-Status: planned
+Status: completed
 Targets: `packages/amis-core`、`packages/amis-react`、`libs/*.tgz`、根与应用级构建配置、`scripts/`、`pnpm-lock.yaml`
 
 - Item Types: `Fix | Proof`
 
-- [ ] 删除 `packages/amis-core/`、`packages/amis-react/` 整目录
-- [ ] `apps/main/package.json`：删除 deps `amis/amis-core/amis-ui/amis-formula/office-viewer`（office-viewer 删除前再次 grep 全仓确认零 import）与 devDeps `@nop-chaos/amis-core`、`@nop-chaos/amis-react`；`build`/`build:analyze` 移除 `ensure-amis-file-deps-built.mjs` 步骤
-- [ ] 删除 `libs/amis-6.13.1-fix.0.tgz`、`libs/amis-core-6.13.1-fix.0.tgz`、`libs/amis-ui-6.13.1-fix.0.tgz`、`libs/amis-formula-6.13.1-fix.0.tgz`、`libs/office-viewer-0.3.14.tgz`（`libs/README.md` 如提及则同步）
-- [ ] 删除 `scripts/ensure-amis-file-deps-built.mjs`、`scripts/import-amis-to-libs.sh`、`scripts/sync-amis.sh`、`scripts/rebuild-amis-flux-and-build.sh`；根 `package.json` 删除 `dev:main:amis-prototype`、`import:amis`、`test:e2e:amis-prototype`、`sync:amis`、`sync:amis:build`、`rebuild:amis-flux:build`，并把 `import:upstreams` 改为仅 `import:flux`
-- [ ] 删除 `playwright.amis-prototype.config.ts`、`apps/main/.env.amis-prototype`；`tsconfig.base.json` 删除 4 条 `@nop-chaos/amis-*` paths；`eslint.config.js` 删除指向已删文件的 override（197-199 行区域）
-- [ ] `pnpm install` 重新生成 lockfile；确认 `pnpm-lock.yaml` 无 amis 条目残留
-- [ ] `tools/pack-sdks.mjs` 移除 4 个 amis tgz 与对应映射；`tools/extension-host-shell-plugin.mjs` 移除 amis externals
+- [x] 删除 `packages/amis-core/`、`packages/amis-react/` 整目录
+- [x] `apps/main/package.json`：删除 deps `amis/amis-core/amis-ui/amis-formula/office-viewer`（office-viewer 删除前再次 grep 全仓确认零 import——tracked src 无任何引用）与 devDeps `@nop-chaos/amis-core`、`@nop-chaos/amis-react`；`build`/`build:analyze` 移除 `ensure-amis-file-deps-built.mjs` 步骤
+- [x] 删除 `libs/amis-6.13.1-fix.0.tgz`、`libs/amis-core-6.13.1-fix.0.tgz`、`libs/amis-ui-6.13.1-fix.0.tgz`、`libs/amis-formula-6.13.1-fix.0.tgz`、`libs/office-viewer-0.3.14.tgz`（`libs/README.md` 已同步为仅 `nop-chaos-flux-0.1.0.tgz`）
+- [x] 删除 `scripts/ensure-amis-file-deps-built.mjs`、`scripts/import-amis-to-libs.sh`、`scripts/sync-amis.sh`、`scripts/rebuild-amis-flux-and-build.sh`；根 `package.json` 删除 `dev:main:amis-prototype`、`import:amis`、`test:e2e:amis-prototype`、`sync:amis`、`sync:amis:build`、`rebuild:amis-flux:build`，`import:upstreams` 改为仅 `import:flux`
+- [x] 删除 `playwright.amis-prototype.config.ts`、`apps/main/.env.amis-prototype`（Phase 2 已删）；`tsconfig.base.json` 删除 4 条 `@nop-chaos/amis-*` paths；`eslint.config.js` 删除指向已删文件的 override
+- [x] `pnpm install` 重新生成 lockfile；`pnpm-lock.yaml` amis 计数 0（`examples/extension-demo-external` 一并清理：package.json 四个 amis deps、sdks/ 四个 amis tgz、preinstall check-sdks 清单、verify-imports 清单、两份 extension-host-shell-plugin.mjs 副本同步 tools/ 版）
+- [x] `tools/pack-sdks.mjs` 移除 4 个 amis tgz 与对应映射；`tools/extension-host-shell-plugin.mjs` 移除 amis externals
+- [x] 执行中发现并一并清理：`scripts/main-bundle-utils.mjs` 全部 amis/office-viewer chunk 分类与 `MAIN_EXTERNAL_BUILD_REQUIREMENTS` 机制（含 `getMainExternalBuildRequirements`/`getMissingMainExternalBuildOutputs`/`getMainExternalPackageAliases` 三个死导出，后者连带 `apps/main/vite.config.ts` 的空 alias 调用）；`scripts/analyze-main-chunk-graph.mjs` 的 bridge 类型与 amis cycle family；`scripts/build-nop-shared.mjs` 的 amis facade/RENDERER_ENGINE 条目；`scripts/setup-env.mjs` 改为 flux-only；`scripts/refresh-libs-deps.sh` 与 `scripts/repack-upstreams-and-refresh.sh` 改为 flux-only；`scripts/repack-flux-and-refresh.sh`/`rebuild-flux-and-build.sh` 注释去 amis；根 `bundle-analysis.json`（2026-06-03 过期产物，现行工具链不再生成，visualizer 输出 dist/stats.html）删除
+- [x] 附带修复存量 lint error（checkpoint 上已存在，非本计划引入）：`FluxRouteRenderer.tsx` 组件内 `eslint-disable react-hooks/exhaustive-deps` 触发 react-compiler 拒绝优化——hash query 解析提为模块级纯函数 `parseHashQuery()`，行为不变
 
 Exit Criteria:
 
-- [ ] `pnpm install && pnpm typecheck && pnpm build && pnpm lint` 全绿；`pnpm test` 全绿
-- [ ] `ls packages/ libs/` 无 amis 资产；`grep -rn "amis" package.json apps/main/package.json tsconfig.base.json eslint.config.js pnpm-workspace.yaml` 零命中（verdaccio 缓存除外）
-- [ ] knip（如配置在 lint/test 链中）无新增 dead-code 告警
-- [ ] `bundle-analysis.json` 随 build 再生成（vendor-amis/host-amis chunk 消失，体积显著下降——结果记录进 daily log）
-- [ ] `docs/design/main-bundle-dependency-spec.md` 的 amis chunk 族/依赖分层段落已更新（owner-doc，随本 Phase 落地）
+- [x] `pnpm install && pnpm typecheck && pnpm build && pnpm lint` 全绿（typecheck 23/23、build 13/13、lint 22/22 无 error）；`pnpm test` 22/22 任务全绿
+- [x] `ls packages/ libs/` 无 amis 资产；`grep -rn "amis" package.json apps/main/package.json tsconfig.base.json eslint.config.js pnpm-lock.yaml` 零命中
+- [x] knip：`audit:knip` 独立脚本（不在 lint/test 链），且在 checkpoint 上即为失败状态（存量 unused exports 19 项）——本次未新增因删除产生的孤儿导出（本次定位的 `getMissingMainExternalBuildOutputs` 等已随机制删除）
+- [x] `bundle-analysis.json` 处置完成：过期产物删除；新基线由 build:analyze 实测 dist/assets 8.2MB（旧分析 2026-06-03 记录 totalSize 17.5MB，其中 amis 9.2MB），结果记录于 daily log
+- [x] `docs/design/main-bundle-dependency-spec.md` 的 amis chunk 族/依赖分层段落已更新 → 延后至 Phase 5 统一执行（记录于本条）
 
 ### Phase 4 - E2E 收敛为 Flux-Only
 

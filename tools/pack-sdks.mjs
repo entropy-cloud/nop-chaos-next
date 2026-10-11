@@ -255,10 +255,6 @@ function packStage(stageDir) {
  */
 const VENDORED_TARBALLS = [
   'libs/nop-chaos-flux-0.1.0.tgz',
-  'libs/amis-6.13.1-fix.0.tgz',
-  'libs/amis-core-6.13.1-fix.0.tgz',
-  'libs/amis-ui-6.13.1-fix.0.tgz',
-  'libs/amis-formula-6.13.1-fix.0.tgz',
 ];
 
 /**
@@ -315,15 +311,11 @@ function writeVersionManifest(tarballs) {
   const vendoredPackages = {};
   const vendoredNames = [
     ['@nop-chaos/flux', 'nop-chaos-flux'],
-    ['amis', 'amis'],
-    ['amis-core', 'amis-core'],
-    ['amis-ui', 'amis-ui'],
-    ['amis-formula', 'amis-formula'],
   ];
   for (const [pkgName, prefix] of vendoredNames) {
     const tgz = tarballs.find((t) => t.startsWith(prefix));
     if (tgz) {
-      // Extract version from filename: "amis-6.13.1-fix.0.tgz" → "6.13.1-fix.0"
+      // Extract version from filename: "nop-chaos-flux-0.1.0.tgz" → "0.1.0"
       const match = tgz.match(new RegExp(`^${prefix}-(.+\\.tgz)$`));
       vendoredPackages[pkgName] = match?.[1]?.replace(/\.tgz$/, '') ?? 'unknown';
     }

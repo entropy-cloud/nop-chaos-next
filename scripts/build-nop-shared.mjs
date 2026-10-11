@@ -44,8 +44,8 @@ const entryCacheDir = resolve(repoRoot, '.cache', 'nop-shared-entries');
 
 const IMPORT_MAP_MARKER = '<!--nop-shared-import-map-->';
 const requireFromRepo = createRequire(resolve(repoRoot, 'package.json'));
-// Rendering engines (flux / amis) are file: dependencies of apps/main, so
-// they resolve from the app's node_modules, not the repo root.
+// The rendering engine (@nop-chaos/flux) is a file: dependency of apps/main,
+// so it resolves from the app's node_modules, not the repo root.
 const requireFromMain = createRequire(resolve(repoRoot, 'apps/main/package.json'));
 
 /**
@@ -72,10 +72,6 @@ const FILE_NAMES = {
   'lucide-react': 'lucide-react.mjs',
   'sonner': 'sonner.mjs',
   '@nop-chaos/flux': 'flux.mjs',
-  'amis': 'amis.mjs',
-  'amis-core': 'amis-core.mjs',
-  'amis-ui': 'amis-ui.mjs',
-  'amis-formula': 'amis-formula.mjs',
 };
 
 /** Workspace packages (TS sources): esbuild-bundle to enumerate exports. */
@@ -109,16 +105,10 @@ function parseSharedModuleNames() {
  * `export * from '<pkg>'` proxy (browser platform, code never executes) and
  * the emitted export clause is parsed for the real runtime export names.
  */
-const RENDERER_ENGINE_NAMES = new Set([
-  '@nop-chaos/flux',
-  'amis',
-  'amis-core',
-  'amis-ui',
-  'amis-formula',
-]);
+const RENDERER_ENGINE_NAMES = new Set(['@nop-chaos/flux']);
 
-// Probe proxies must resolve '@nop-chaos/flux' / 'amis*' from apps/main's
-// node_modules (they are file: deps of the app), so they live inside it.
+// Probe proxies must resolve '@nop-chaos/flux' from apps/main's
+// node_modules (it is a file: dep of the app), so they live inside it.
 const probeDir = resolve(repoRoot, 'apps/main/node_modules/.nop-shared-probe');
 
 /**
@@ -212,7 +202,7 @@ async function enumerateExports(name) {
   }
 
   // npm deps: try the repo root first, then apps/main (file: deps such as
-  // @nop-chaos/flux and the amis family only resolve there). ESM-only
+  // @nop-chaos/flux only resolve there). ESM-only
   // packages fall back to a dynamic import of the resolved entry.
   for (const req of [requireFromRepo, requireFromMain]) {
     try {

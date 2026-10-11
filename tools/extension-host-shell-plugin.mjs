@@ -62,7 +62,7 @@ function getMimeType(filePath) {
  * Modules that the host provides at runtime via the import map. These
  * MUST stay as bare specifiers in the extension's Vite-served output —
  * otherwise Vite bundles a second copy and we hit the classic double-
- * React / amis-core renderer conflict.
+ * React / renderer-registry conflict.
  *
  * Mirrors `packages/shared/src/plugins/sharedModuleNames.ts`.
  */
@@ -81,12 +81,8 @@ const SHARED_MODULE_NAMES = new Set([
   'react-i18next',
   'lucide-react',
   'sonner',
-  // Rendering engines
+  // Rendering engine
   '@nop-chaos/flux',
-  'amis',
-  'amis-core',
-  'amis-ui',
-  'amis-formula',
 ]);
 
 /**

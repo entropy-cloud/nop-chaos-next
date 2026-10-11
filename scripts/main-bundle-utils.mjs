@@ -9,12 +9,6 @@ export const repoRoot = path.resolve(__dirname, '..');
 
 const WORKSPACE_ROOTS = ['apps', 'packages', 'examples', 'flux-lib'];
 const MAIN_APP_NAME = '@nop-chaos/main';
-const MAIN_EXTERNAL_BUILD_REQUIREMENTS = new Map([
-  ['amis', ['esm/index.js', 'lib/themes/cxd.css']],
-  ['amis-core', ['esm/index.js']],
-  ['amis-ui', ['esm/index.js']],
-  ['amis-formula', ['esm/index.js']],
-]);
 const MAIN_EXTERNAL_RUNTIME_DEPENDENCY_POLICIES = [
   { packageName: 'react', strategy: 'bundler-override' },
   { packageName: 'react-dom', strategy: 'bundler-override' },
@@ -279,10 +273,6 @@ export function getWorkspaceDependencyLayers(context, entryNames = [MAIN_APP_NAM
   };
 }
 
-export function getMainExternalBuildRequirements() {
-  return MAIN_EXTERNAL_BUILD_REQUIREMENTS;
-}
-
 export function getMainExternalRuntimeDependencyPolicies() {
   return MAIN_EXTERNAL_RUNTIME_DEPENDENCY_POLICIES.map((entry) => ({ ...entry }));
 }
@@ -355,91 +345,9 @@ export function getMainRuntimeOverrideTargets(rootDir = repoRoot) {
   );
 }
 
-export function getMissingMainExternalBuildOutputs(rootDir = repoRoot) {
-  const context = createMainPackageContext(rootDir);
-  const externalByName = new Map(context.externalPackages.map((entry) => [entry.name, entry]));
-  const missing = [];
-
-  for (const [packageName, requiredFiles] of MAIN_EXTERNAL_BUILD_REQUIREMENTS.entries()) {
-    const entry = externalByName.get(packageName);
-
-    if (!entry) {
-      continue;
-    }
-
-    if (entry.kind === 'external-tarball') {
-      if (!exists(entry.directory)) {
-        missing.push({
-          packageName,
-          directory: entry.directory,
-          relativePath: path.basename(entry.directory),
-          filePath: entry.directory,
-        });
-      }
-      continue;
-    }
-
-    for (const relativePath of requiredFiles) {
-      const filePath = path.join(entry.directory, relativePath);
-      if (!exists(filePath)) {
-        missing.push({
-          packageName,
-          directory: entry.directory,
-          relativePath,
-          filePath,
-        });
-      }
-    }
-  }
-
-  return missing;
-}
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function createExternalLibAliases(packageName, directory) {
-  const escaped = escapeRegex(packageName);
-  const esmDirectory = normalizePath(path.join(directory, 'esm'));
-  const libDirectory = normalizePath(path.join(directory, 'lib'));
-
-  return [
-    {
-      find: new RegExp(`^${escaped}$`),
-      replacement: normalizePath(path.join(esmDirectory, 'index.js')),
-    },
-    {
-      find: new RegExp(`^${escaped}/lib/(.+\\.css)$`),
-      replacement: `${libDirectory}/$1`,
-    },
-    {
-      find: new RegExp(`^${escaped}/lib/(.+)$`),
-      replacement: `${esmDirectory}/$1.js`,
-    },
-  ];
-}
-
-export function getMainExternalPackageAliases(rootDir = repoRoot) {
-  const context = createMainPackageContext(rootDir);
-  const externalByName = new Map(context.externalPackages.map((entry) => [entry.name, entry]));
-  const aliases = [];
-
-  for (const packageName of MAIN_EXTERNAL_BUILD_REQUIREMENTS.keys()) {
-    const entry = externalByName.get(packageName);
-
-    if (!entry) {
-      continue;
-    }
-
-    if (entry.kind === 'external-tarball') {
-      continue;
-    }
-
-    aliases.push(...createExternalLibAliases(packageName, entry.directory));
-  }
-
-  return aliases;
 }
 
 export function getMainRuntimeOverrideAliases(rootDir = repoRoot) {
@@ -471,17 +379,6 @@ function includesAny(id, segments) {
   return segments.some((segment) => id.includes(segment));
 }
 
-function matchesMainAmisRenderer(normalizedFilePath, rendererPath) {
-  return includesAny(normalizedFilePath, [
-    `/packages/amis/src/${rendererPath}.tsx`,
-    `/packages/amis/esm/${rendererPath}.js`,
-    `/packages/amis/lib/${rendererPath}.js`,
-    `/amis/src/${rendererPath}.tsx`,
-    `/amis/esm/${rendererPath}.js`,
-    `/amis/lib/${rendererPath}.js`,
-  ]);
-}
-
 function getNodeModulePackageName(filePath) {
   const normalizedFilePath = normalizePath(filePath);
   const matches = [
@@ -511,42 +408,6 @@ function getMainPathBasedPackageChunkName(filePath) {
     return 'pkg-plugin-bridge';
   }
 
-  if (includesAny(normalizedFilePath, ['/node_modules/amis-core/'])) {
-    return 'vendor-amis-core';
-  }
-
-  if (includesAny(normalizedFilePath, ['/packages/amis-core/', '/packages/amis-react/'])) {
-    return 'vendor-amis-bridge';
-  }
-
-  if (matchesMainAmisRenderer(normalizedFilePath, 'renderers/Chart')) {
-    return 'vendor-amis-chart';
-  }
-
-  if (matchesMainAmisRenderer(normalizedFilePath, 'renderers/OfficeViewer')) {
-    return 'vendor-amis-office-viewer';
-  }
-
-  if (matchesMainAmisRenderer(normalizedFilePath, 'renderers/PdfViewer')) {
-    return 'vendor-amis-pdf-viewer';
-  }
-
-  if (matchesMainAmisRenderer(normalizedFilePath, 'renderers/Form/InputRichText')) {
-    return 'vendor-amis-rich-text';
-  }
-
-  if (matchesMainAmisRenderer(normalizedFilePath, 'renderers/Json')) {
-    return 'vendor-amis-json';
-  }
-
-  if (matchesMainAmisRenderer(normalizedFilePath, 'renderers/AMIS')) {
-    return 'vendor-amis-renderer';
-  }
-
-  if (includesAny(normalizedFilePath, ['/packages/office-viewer/', '/node_modules/office-viewer/'])) {
-    return 'vendor-office-viewer';
-  }
-
   return undefined;
 }
 
@@ -557,41 +418,12 @@ function getMainHostRuntimeChunkName(filePath) {
     return 'host-entry';
   }
 
-  if (includesAny(normalizedFilePath, ['/src/router/AmisRouteEntry.tsx'])) {
-    return 'host-amis-route-entry';
-  }
-
   if (includesAny(normalizedFilePath, ['/src/router/FluxRouteEntry.tsx'])) {
     return 'host-flux-route-entry';
   }
 
   if (includesAny(normalizedFilePath, ['/src/flux/'])) {
     return 'host-flux-runtime';
-  }
-
-  if (
-    includesAny(normalizedFilePath, [
-      '/src/amis/init.ts',
-      '/src/amis/xuiComponents.ts',
-      '/src/amis/vueFormItemRegister.ts',
-      '/src/amis/vueRendererRegister.ts',
-      '/src/amis/components/IconPicker.tsx',
-      '/src/amis/components/IconCellRenderer.tsx',
-    ])
-  ) {
-    return 'host-amis-bootstrap';
-  }
-
-  if (includesAny(normalizedFilePath, ['/src/amis/adapter.ts', '/src/amis/providers.ts'])) {
-    return 'host-amis-adapter';
-  }
-
-  if (includesAny(normalizedFilePath, ['/src/amis/testSchema.ts'])) {
-    return 'host-amis-preview';
-  }
-
-  if (includesAny(normalizedFilePath, ['/src/amis/AmisRouteRenderer'])) {
-    return 'host-amis-route-runtime';
   }
 
   return 'host-runtime';
@@ -657,7 +489,6 @@ export function getMainChunkGroupName(filePath, context = createMainPackageConte
     includesAny(normalizedFilePath, [
       '/src/main.tsx',
       '/src/App.tsx',
-      '/src/amis/',
       '/src/components/common/',
       '/src/components/plugin/',
       '/src/components/layout/',
@@ -714,10 +545,6 @@ export function getWorkspaceChunkName(packageName) {
 }
 
 export function getVendorChunkName(packageName) {
-  if (packageName === 'amis') {
-    return 'vendor-amis';
-  }
-
   if (
     packageName === '@base-ui/react' ||
     packageName === '@base-ui/utils' ||
@@ -759,18 +586,6 @@ export function getVendorChunkName(packageName) {
     packageName === 'uncontrollable'
   ) {
     return 'vendor-react-overlays';
-  }
-
-  if (packageName === 'office-viewer') {
-    return 'vendor-office-viewer';
-  }
-
-  if (packageName === 'amis-ui') {
-    return 'vendor-amis-ui';
-  }
-
-  if (packageName === 'amis-formula') {
-    return 'vendor-amis-formula';
   }
 
   if (packageName === 'monaco-editor' || packageName.startsWith('@codingame/')) {
@@ -900,10 +715,6 @@ export function getVendorChunkName(packageName) {
 }
 
 export function getPackageChunkName(packageName) {
-  if (packageName === '@nop-chaos/amis-core' || packageName === '@nop-chaos/amis-react') {
-    return 'vendor-amis-bridge';
-  }
-
   if (packageName.startsWith('@nop-chaos/')) {
     return getWorkspaceChunkName(packageName);
   }

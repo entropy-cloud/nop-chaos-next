@@ -11,7 +11,7 @@
  *
  * This is the "smoke test" for SDK distribution: it proves that the
  * shipped tarballs contain everything an extension developer needs,
- * including the rendering engines (flux / amis).
+ * including the rendering engine (flux).
  */
 
 import { existsSync } from 'node:fs';
@@ -35,15 +35,11 @@ const REQUIRED_EXPORTS = {
   '@nop-chaos/tailwind-preset': ['nopTailwindPreset'],
   '@nop-chaos/extension-dev': ['buildExtension'],
 
-  // Rendering engines (for type-checked standalone preview only — the
+  // Rendering engine (for type-checked standalone preview only — the
   // host provides the actual runtime instance via the import map).
-  // These are verified at TypeScript level (tsc --noEmit), not at
-  // runtime, because they touch DOM globals at import time.
+  // Verified at TypeScript level (tsc --noEmit), not at runtime,
+  // because it touches DOM globals at import time.
   '@nop-chaos/flux': null,
-  'amis': null,
-  'amis-core': null,
-  'amis-ui': null,
-  'amis-formula': [],
 };
 
 let totalChecked = 0;

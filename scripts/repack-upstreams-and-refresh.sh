@@ -3,9 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-DEFAULT_AMIS_ROOT="$REPO_ROOT/../amis-react19"
 DEFAULT_FLUX_ROOT="$REPO_ROOT/../nop-chaos-flux"
-AMIS_ROOT="${AMIS_ROOT:-$DEFAULT_AMIS_ROOT}"
 FLUX_ROOT="${FLUX_ROOT:-$DEFAULT_FLUX_ROOT}"
 
 info() {
@@ -18,8 +16,6 @@ die() {
 }
 
 [[ -f "$REPO_ROOT/package.json" ]] || die "nop-chaos-next package.json missing at $REPO_ROOT"
-info "Importing AMIS tarballs into libs/"
-(cd "$REPO_ROOT" && AMIS_ROOT="$AMIS_ROOT" bash scripts/import-amis-to-libs.sh)
 
 info "Importing Flux tarball into libs/"
 (cd "$REPO_ROOT" && FLUX_ROOT="$FLUX_ROOT" bash scripts/import-flux-to-libs.sh)
