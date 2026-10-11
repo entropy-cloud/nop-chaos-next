@@ -39,8 +39,7 @@ vi.mock('../plugins/sharedModules', () => {
 
   return {
     registerHostSharedModules: vi.fn(seedRegistry),
-    registerBaseSharedModules: vi.fn(seedRegistry),
-    ensureFluxSharedModule: vi.fn(async () => undefined)
+    registerBaseSharedModules: vi.fn(seedRegistry)
   }
 })
 

@@ -15,7 +15,6 @@ import { ConfirmDialogHost } from './components/common/ConfirmDialogHost';
 import i18n from './config/i18n';
 import { resolveShellProfile } from './config/profile';
 import { bootstrapExtensions } from './extensions/bootstrap';
-import { preloadFluxRuntime } from './router/FluxRouteEntry';
 import './config/i18n';
 import './styles/tailwind.css';
 import '../../../packages/theme-tokens/src/styles.css';
@@ -94,9 +93,6 @@ function renderBootstrapFallback(error: Error) {
 export async function bootstrap() {
   try {
     resolveShellProfile();
-    // 预热 flux 引擎组（异步 chunk，不阻塞首屏）：与扩展引导并行加载，
-    // 首访 flux 页面时引擎已就绪，不出现加载态
-    preloadFluxRuntime();
     await bootstrapExtensions();
     renderApp();
   } catch (error: unknown) {

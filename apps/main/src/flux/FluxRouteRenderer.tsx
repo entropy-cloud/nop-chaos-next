@@ -1,3 +1,5 @@
+import '@nop-chaos/flux/style.css';
+import '../styles/flux-spacing.css';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

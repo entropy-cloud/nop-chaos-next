@@ -32,6 +32,12 @@ vi.mock('./pageRegistry', () => ({
   getBuiltinPage: () => null,
 }));
 
+// flux 引擎在模块求值期触碰浏览器全局（node 环境不可导入）；本文件只测
+// 路由分发/权限/iframe 语义，渲染器以桩替换。
+vi.mock('../flux/FluxRouteRenderer', () => ({
+  FluxRouteRenderer: ({ title }: { title?: string }) => <div>{title}</div>,
+}));
+
 describe('RouteRenderer iframe security', () => {
   it('renders iframe routes with the fixed sandbox allowlist', () => {
     const markup = renderToStaticMarkup(

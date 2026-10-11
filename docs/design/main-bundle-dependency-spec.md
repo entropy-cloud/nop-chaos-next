@@ -83,28 +83,36 @@
 
 ### 5.1 Host Shared State and Runtime
 
-- `src/config/*`、`src/services/*`、`src/store/*` -> `host-app-state`
+- `src/config/*`、`src/services/*`、`src/store/*`、`src/styles/*` -> `host-app-state`
+  （`src/styles/*` 必须分组：未分组 CSS 被非 entry 的组内模块静态导入时，会被
+  rolldown 拆成独立 JS facade，触发 `analyze:chunks` 的 `reverse-layer-import` 违规）
 - `src/flux/*` -> `host-flux-runtime`
 - `src/main.tsx`、`src/App.tsx` -> `host-entry`
 - `src/router/AppShell*` -> `shell-core`
 
-### 5.2 Flux Route Split And Engine Boundary
+### 5.2 Flux Engine Loading Contract
 
-- `src/router/FluxRouteEntry.tsx` -> `host-flux-route-entry`
-- `src/flux/*` -> `host-flux-runtime`
-
-flux 引擎组的加载边界（当前设计）：
-
-- `@nop-chaos/flux` tarball 是单文件预打包产物，内部静态依赖 `echarts` / `recharts`——引擎一旦被静态引入宿主启动图，重库必然进首屏。因此引擎组整体保持异步 chunk，唯一动态入口是 `src/flux/runtime.ts`（`FluxRouteEntry.lazy` 与 `main.tsx` 的 `preloadFluxRuntime` 都指向它）。
-- `main.tsx` 引导时 fire-and-forget 预热引擎组：首访 flux 页面无加载态，chunk 仍不阻塞首屏。
-- 扩展共享契约不变（`SHARED_MODULE_NAMES` 仍含 `@nop-chaos/flux`），但注册改为异步：`ensureFluxSharedModule()` 在 `bootstrapExtensions` 加载远程代码之前完成注册。
-- CSS 由 `runtime.ts` 用**动态** import 挂载；对未分组模块做静态 CSS 导入会被 rolldown 拆成独立 JS facade，触发 `analyze:chunks` 的 `reverse-layer-import` 违规。
-- 急加载不变量：`index.html` 的 script/modulepreload 图不得引用 `pkg-nop-chaos-flux`、`vendor-echarts`、`vendor-recharts`（e2e 守卫：`tests/e2e/lazy-loading.spec.ts`）。
+- flux 是唯一渲染引擎，宿主**静态引入**（`sharedModules` 同步注册整个
+  `SHARED_MODULE_NAMES` 契约；`RouteRenderer` 直接渲染 `FluxRouteRenderer`，
+  无 lazy/Suspense 边界）。
+- 重库按需加载由上游交付面承担：`@nop-chaos/flux` tgz 以 `codeSplitting` 打包，
+  echarts/recharts/three 等重实现只被包内异步 chunk
+  （`echarts-setup-*` / `chart-renderer-*` / `three-canvas-*`…）引用，
+  上游 `check-flux-bundle-pack.mjs` 守护该契约（主 chunk 禁止静态导入重库）。
+- 宿主分组规则：flux 包内**非 `index.js` / 非 CSS** 的 dist 文件逐文件独立成组
+  （`pkg-flux-async-*`），防止包内动态 chunk 与主 chunk 合并后边界坍缩；
+  包内共享代码 chunk（renderer-helpers / render-nodes 等）被主入口静态需要，
+  随引擎急加载属合法形态。
+- 急加载不变量（e2e 守卫：`tests/e2e/lazy-loading.spec.ts`）：`index.html`
+  急加载图含且仅含 `pkg-nop-chaos-flux-*.js` 一个引擎 chunk，不得出现
+  `vendor-echarts` / `vendor-recharts` / `vendor-three` / 重实现
+  `pkg-flux-async-*` / `pkg-ui-chart`。
 
 ### 5.3 UI Chart Split
 
 - `flux-lib/ui`（`@nop-chaos/ui`）的 `components/ui/chart` -> `pkg-ui-chart`（其余仍为 `pkg-ui`）
-- chart 组件只被 flux 引擎（懒加载）与图表页消费，静态依赖 `recharts`；若并入急加载的 `pkg-ui`，`vendor-recharts` 会随之进首屏。
+- chart 组件只被 flux 包内 chart 实现（异步 chunk）与图表页消费，静态依赖 `recharts`；
+  若并入急加载的 `pkg-ui`，`vendor-recharts` 会随之进首屏。
 
 ### 5.4 Page Families
 
@@ -190,8 +198,11 @@ flux 引擎组的加载边界（当前设计）：
 
 已验证：
 
-- Flux 渲染引擎（外部 tarball 依赖 `@nop-chaos/flux`）通过独立异步 chunk 与宿主运行时隔离；引擎组（含 `echarts` / `recharts`）不进宿主首屏
-- 引擎作为共享模块异步注册（`ensureFluxSharedModule`），扩展加载前完成；宿主共享运行时通过 route entry split 和 host shared state split 保持单一来源
+- Flux 渲染引擎（外部 tarball 依赖 `@nop-chaos/flux`）为急加载单一实例，通过
+  独立 chunk 与宿主运行时隔离；echarts/recharts/three 重实现只经引擎包内
+  异步 chunk 触达（上游打包契约 + 宿主逐文件分组共同保证），不进宿主首屏
+- 宿主共享运行时通过 host shared state split 保持单一来源；`SHARED_MODULE_NAMES`
+  全量同步注册，扩展在模块求值期即可 import 任何契约名字
 
 ## 9. Scenario Optimization Guidance
 

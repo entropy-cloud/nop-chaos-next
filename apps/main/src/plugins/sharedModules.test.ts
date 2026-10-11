@@ -8,10 +8,8 @@ vi.mock('@nop-chaos/flux', () => ({ __fluxStub: true }));
 import {
   registerHostSharedModules,
   registerBaseSharedModules,
-  ensureFluxSharedModule,
   ensurePluginSharedModules,
   resetSharedModulesForTests,
-  setFluxSharedModuleLoaderForTests,
   setPluginExtraModulesLoaderForTests,
 } from './sharedModules';
 
@@ -46,45 +44,12 @@ describe('sharedModules', () => {
     expect(globalThis.__NOP_SHARED__).toBeDefined();
   });
 
-  it('registerBaseSharedModules defers the flux engine to the async registration', () => {
+  it('registerBaseSharedModules registers the flux engine synchronously', () => {
     registerBaseSharedModules();
 
-    // flux 引擎是重库组（单文件静态依赖 echarts/recharts），一旦同步注册就会被
-    // 打进宿主启动图——回归守卫：基础注册不得引入 flux。
-    expect(globalThis.__NOP_SHARED__!['@nop-chaos/flux']).toBeUndefined();
-  });
-
-  it('ensureFluxSharedModule registers the flux engine as a shared module', async () => {
-    const loader = vi.fn(async () => ({ __fluxStub: true }) as never);
-    setFluxSharedModuleLoaderForTests(loader);
-
-    await ensureFluxSharedModule();
-
-    expect(loader).toHaveBeenCalledTimes(1);
-    expect(globalThis.__NOP_SHARED__!['@nop-chaos/flux']).toEqual({ __fluxStub: true });
-  });
-
-  it('ensureFluxSharedModule is idempotent and deduplicates concurrent loads', async () => {
-    const loader = vi.fn(async () => ({ __fluxStub: true }) as never);
-    setFluxSharedModuleLoaderForTests(loader);
-
-    await Promise.all([ensureFluxSharedModule(), ensureFluxSharedModule(), ensureFluxSharedModule()]);
-    await ensureFluxSharedModule();
-
-    expect(loader).toHaveBeenCalledTimes(1);
-  });
-
-  it('retries after a failed flux shared module load', async () => {
-    const loader = vi
-      .fn<() => Promise<unknown>>()
-      .mockRejectedValueOnce(new Error('flux-chunk-boom'))
-      .mockResolvedValueOnce({ __fluxStub: true });
-    setFluxSharedModuleLoaderForTests(loader as () => Promise<typeof import('@nop-chaos/flux')>);
-
-    await expect(ensureFluxSharedModule()).rejects.toThrow('flux-chunk-boom');
-    await expect(ensureFluxSharedModule()).resolves.toBeUndefined();
-
-    expect(loader).toHaveBeenCalledTimes(2);
+    // flux 是唯一渲染引擎，共享模块契约要求同步注册（扩展可能在模块求值期
+    // import '@nop-chaos/flux'）；重库延迟由 flux 包内异步 chunk 承担，与本
+    // 注册无关——回归守卫：契约名单里的每个名字都必须在基础注册中出现。
     expect(globalThis.__NOP_SHARED__!['@nop-chaos/flux']).toEqual({ __fluxStub: true });
   });
 

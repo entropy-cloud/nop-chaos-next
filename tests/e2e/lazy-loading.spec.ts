@@ -120,22 +120,40 @@ test.describe('Flux lazy loading optimization', () => {
     await waitForRouteRegistration(page, 'Flux Demo');
   });
 
-  // flux 引擎组（引擎 + echarts/recharts 重库）必须是异步 chunk：永不进入
-  // index.html 的急加载图。启动预热（preloadFluxRuntime）会在引导期动态拉取
-  // 这些 chunk 并由 __vitePreload 注入 modulepreload link，因此这里不查 live
-  // DOM（会混入运行时注入），而查 index.html 原文——急加载图的唯一定义处。
-  test('index.html never eager-loads the Flux renderer chunk graph', async ({ page }) => {
+  // 加载契约：flux 引擎为急加载（唯一渲染引擎），重库（echarts/recharts/
+  // three）与其懒实现 chunk 必须保持异步——永不进入 index.html 急加载图。
+  // pkg-flux-async-* 里的共享 chunk（renderer-helpers/render-nodes 等）被引擎
+  // 主入口静态需要、随引擎急加载，属合法形态；此处只禁重实现五件套。
+  // 断言取 index.html 原文（急加载图的唯一定义处），不查 live DOM
+  // （__vitePreload 会在运行时动态注入 modulepreload，属预期）。
+  const HEAVY_LAZY_CHUNK_SOURCE =
+    'assets\\/(?:vendor-echarts|vendor-recharts|vendor-three|pkg-flux-async-(?:chart-renderer|echarts-renderer|echarts-setup|esm|three-canvas)|pkg-ui-chart)';
+  // /g 版本供 String.match 使用；.test() 有 lastIndex 状态，用非全局版本
+  const HEAVY_LAZY_CHUNK_PATTERN = new RegExp(HEAVY_LAZY_CHUNK_SOURCE, 'g');
+  const HEAVY_LAZY_CHUNK_TESTER = new RegExp(HEAVY_LAZY_CHUNK_SOURCE);
+
+  test('index.html eager graph loads the flux engine but no heavy renderer libs', async ({ page }) => {
     const response = await page.request.get('/index.html');
     const html = await response.text();
 
-    const eagerEngineRefs =
-      html.match(/assets\/(?:pkg-nop-chaos-flux|vendor-echarts|vendor-recharts)[^"']*/g) ?? [];
+    const eagerEngineRefs = html.match(/assets\/pkg-nop-chaos-flux-[^"']*\.js/g) ?? [];
+    expect(eagerEngineRefs).toHaveLength(1);
 
-    expect(eagerEngineRefs).toHaveLength(0);
+    const forbiddenEagerRefs = html.match(HEAVY_LAZY_CHUNK_PATTERN) ?? [];
+    expect(forbiddenEagerRefs).toHaveLength(0);
   });
 
-  test('Flux route loads its renderer chunk and renders seeded schema path', async ({ page }) => {
-    const initialResources = await getAssetResources(page);
+  test('Flux route renders seeded schema path with the eagerly loaded engine chunk', async ({ page }) => {
+    // 引擎为急加载契约：pkg-nop-chaos-flux 在登录完成后（未进任何 flux 页）
+    // 已在资源时间线里；打开 flux 页本身不得新增任何重实现 chunk 加载
+    // （dashboard 等图表页经 pkg-ui-chart 懒加载 recharts 属各自页面的合法行为）。
+    const resourcesBeforeRoute = new Set(
+      (await getAssetResources(page)).map((resource) => resource.name),
+    );
+
+    expect(
+      [...resourcesBeforeRoute].some((name) => /\/assets\/pkg-nop-chaos-flux-.*\.js$/.test(name)),
+    ).toBe(true);
 
     await openMenuRoute(page, 'Flux Demo', /\/flux-demo$/);
     await expect(page.getByRole('main')).toContainText(
@@ -146,11 +164,11 @@ test.describe('Flux lazy loading optimization', () => {
     await expect(page.getByRole('main')).toContainText('Alice');
     await expect(page.getByRole('main')).not.toContainText('500');
 
-    const newResources = await getAssetResources(page);
+    const newlyLoadedHeavyChunks = (await getAssetResources(page))
+      .map((resource) => resource.name)
+      .filter((name) => HEAVY_LAZY_CHUNK_TESTER.test(name) && !resourcesBeforeRoute.has(name));
 
-    const fluxChunks = newResources.filter((resource) => /\/assets\/pkg-nop-chaos-flux/i.test(resource.name));
-
-    expect(fluxChunks.length).toBeGreaterThan(0);
+    expect(newlyLoadedHeavyChunks).toHaveLength(0);
   });
 });
 

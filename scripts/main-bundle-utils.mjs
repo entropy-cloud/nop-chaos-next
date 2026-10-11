@@ -424,10 +424,6 @@ function getMainHostRuntimeChunkName(filePath) {
     return 'host-entry';
   }
 
-  if (includesAny(normalizedFilePath, ['/src/router/FluxRouteEntry.tsx'])) {
-    return 'host-flux-route-entry';
-  }
-
   if (includesAny(normalizedFilePath, ['/src/flux/'])) {
     return 'host-flux-runtime';
   }
@@ -442,7 +438,7 @@ export function getMainChunkGroupName(filePath, context = createMainPackageConte
     return 'host-flux-runtime';
   }
 
-  if (includesAny(normalizedFilePath, ['/src/config/', '/src/services/', '/src/store/'])) {
+  if (includesAny(normalizedFilePath, ['/src/config/', '/src/services/', '/src/store/', '/src/styles/'])) {
     return 'host-app-state';
   }
 
@@ -480,6 +476,17 @@ export function getMainChunkGroupName(filePath, context = createMainPackageConte
   }
 
   const linkedNodeModulePackageName = getNodeModulePackageName(normalizedFilePath);
+
+  // flux 引擎包（file: tgz）自带异步 chunk（echarts-setup/chart-renderer/
+  // three-canvas 等懒实现）：每个文件独立成组，保住包内动态 import 边界——
+  // 若与 index.js 同组合并，包内懒加载会坍缩回主 chunk（重库随之急加载）。
+  // 主入口 index.js 与其 style.css 走常规 pkg-nop-chaos-flux 组。
+  if (linkedNodeModulePackageName === '@nop-chaos/flux') {
+    const fluxDistBasename = normalizedFilePath.split('/').pop() ?? '';
+    if (fluxDistBasename !== 'index.js' && !fluxDistBasename.endsWith('.css')) {
+      return `pkg-flux-async-${fluxDistBasename.replace(/\.js$/, '')}`;
+    }
+  }
 
   if (linkedNodeModulePackageName?.startsWith('@nop-chaos/')) {
     return getPackageChunkName(linkedNodeModulePackageName);

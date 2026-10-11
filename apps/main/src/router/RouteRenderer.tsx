@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@nop-chaos/ui';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import { ForbiddenPage, ServerErrorPage, getBuiltinPage } from './pageRegistry';
-import { FluxRouteEntry } from './FluxRouteEntry';
+import { FluxRouteRenderer } from '../flux/FluxRouteRenderer';
 
 const IFRAME_SANDBOX_ALLOWLIST = 'allow-scripts allow-same-origin allow-forms allow-popups';
 
@@ -41,11 +41,9 @@ export function RouteRenderer({ item }: RouteRendererProps) {
     }
 
     if (item.pageType === 'flux' && item.schemaPath) {
-      return (
-        <Suspense fallback={loadingView}>
-          <FluxRouteEntry schemaPath={item.schemaPath} title={title} />
-        </Suspense>
-      );
+      // flux 引擎为急加载契约（共享模块同步注册，echarts/three 等重库在上游
+      // tgz 内部保持异步 chunk），路由渲染无需 lazy/Suspense 边界
+      return <FluxRouteRenderer schemaPath={item.schemaPath} title={title} />;
     }
 
     if (item.pageType === 'iframe' && item.frameSrc) {

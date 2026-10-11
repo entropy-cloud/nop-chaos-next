@@ -13,16 +13,14 @@ import * as SonnerLib from 'sonner';
 import * as SharedLib from '@nop-chaos/shared';
 import { registerSharedModules } from '@nop-chaos/core';
 import * as UiLib from '@nop-chaos/ui';
+// Rendering engine: extensions must reuse the host flux instance — the host
+// flux env is wired to the host http adapter/auth, and its renderer registry
+// is a global singleton (a second copy breaks custom renderers). The engine
+// itself is eager (flux is the only rendering engine); heavy libs (echarts /
+// recharts / three) stay lazy inside the flux package's own async chunks.
+import * as FluxLib from '@nop-chaos/flux';
 
 const SHARED_MODULE_NAMES = SharedLib.SHARED_MODULE_NAMES;
-
-// flux 引擎是重库组（引擎包单文件静态依赖 echarts/recharts）：必须保持异步
-// chunk 拆分，不能静态引入宿主启动图。注册改走 ensureFluxSharedModule，在
-// 远程代码（extensions）加载前完成；扩展必须复用宿主 flux 实例——宿主 flux
-// env 接线宿主 http adapter/auth，renderer registry 是全局单例（第二份副本
-// 会让 custom renderer 注册失效）。
-const FLUX_MODULE_NAME = '@nop-chaos/flux';
-const ASYNC_SHARED_MODULE_NAMES: readonly string[] = [FLUX_MODULE_NAME];
 
 declare global {
   var __NOP_SHARED__: Record<string, unknown> | undefined;
@@ -32,11 +30,10 @@ const { setAuthConfig: _setAuthConfig, resetAuthConfig: _resetAuthConfig, setRef
 const { setI18nGetter: _setI18nGetter, ...pluginSafeUiLib } = UiLib;
 
 /**
- * Module namespace for the synchronous names in the canonical
- * `SHARED_MODULE_NAMES` contract (async names are registered via
- * `ensureFluxSharedModule` after their chunk loads). Keys must match the
- * contract exactly; drift is rejected at module initialization so the runtime
- * registration can never disagree with the documented shared-module surface.
+ * Module namespace for every name in the canonical `SHARED_MODULE_NAMES`
+ * contract. Keys must match the contract exactly; drift is rejected at
+ * module initialization so the runtime registration can never disagree with
+ * the documented shared-module surface.
  */
 const sharedModuleLibs: Record<string, unknown> = {
   react: ReactLib,
@@ -52,15 +49,12 @@ const sharedModuleLibs: Record<string, unknown> = {
   'react-i18next': ReactI18NextLib,
   'lucide-react': LucideReactLib,
   sonner: SonnerLib,
+  '@nop-chaos/flux': FluxLib,
 };
-
-const syncSharedModuleNames = SHARED_MODULE_NAMES.filter(
-  (name) => !ASYNC_SHARED_MODULE_NAMES.includes(name),
-);
 
 const baseSharedModules: Record<string, unknown> = {};
 
-for (const name of syncSharedModuleNames) {
+for (const name of SHARED_MODULE_NAMES) {
   const moduleRef = sharedModuleLibs[name];
 
   if (moduleRef === undefined) {
@@ -82,30 +76,10 @@ for (const name of Object.keys(sharedModuleLibs)) {
   }
 }
 
-for (const name of ASYNC_SHARED_MODULE_NAMES) {
-  if (!SHARED_MODULE_NAMES.includes(name)) {
-    throw new Error(
-      `Async shared module '${name}' is absent from SHARED_MODULE_NAMES (contract drift: ` +
-        'async names must stay part of the canonical shared-module contract)',
-    );
-  }
-}
-
 let didRegisterBaseModules = false;
 let didRegisterPluginExtraModules = false;
 let pluginExtraModulesPromise: Promise<void> | null = null;
 let pluginExtraModulesLoader: () => Promise<typeof import('recharts')> = () => import('recharts');
-
-async function defaultFluxModuleLoader(): Promise<typeof import('@nop-chaos/flux')> {
-  // 只加载引擎模块。flux 样式不在这里动态导入：动态 CSS 会生成 JS facade
-  // chunk，被 host 层 chunk 反向引用（analyze:chunks 的 reverse-layer 违规）；
-  // 样式由 FluxRouteRenderer 静态引入，随引擎组 chunk 一起加载。
-  return import('@nop-chaos/flux');
-}
-
-let didRegisterFluxModule = false;
-let fluxModulePromise: Promise<void> | null = null;
-let fluxModuleLoader: () => Promise<typeof import('@nop-chaos/flux')> = defaultFluxModuleLoader;
 
 export function registerHostSharedModules() {
   globalThis.__NOP_SHARED__ = {
@@ -130,9 +104,6 @@ export function resetSharedModulesForTests() {
   didRegisterPluginExtraModules = false;
   pluginExtraModulesPromise = null;
   pluginExtraModulesLoader = () => import('recharts');
-  didRegisterFluxModule = false;
-  fluxModulePromise = null;
-  fluxModuleLoader = defaultFluxModuleLoader;
   delete globalThis.__NOP_SHARED__;
 }
 
@@ -140,45 +111,6 @@ export function setPluginExtraModulesLoaderForTests(
   loader: () => Promise<typeof import('recharts')>,
 ) {
   pluginExtraModulesLoader = loader;
-}
-
-export function setFluxSharedModuleLoaderForTests(
-  loader: () => Promise<typeof import('@nop-chaos/flux')>,
-) {
-  fluxModuleLoader = loader;
-}
-
-/**
- * Loads the flux engine chunk and registers it as a shared module. Extensions
- * may import `@nop-chaos/flux` at module-evaluation time, so extension
- * bootstrap awaits this before loading any remote code.
- */
-export async function ensureFluxSharedModule(): Promise<void> {
-  if (didRegisterFluxModule) {
-    return;
-  }
-
-  if (!fluxModulePromise) {
-    fluxModulePromise = fluxModuleLoader()
-      .then((fluxLib) => {
-        const fluxRegistration: Record<string, unknown> = {
-          [FLUX_MODULE_NAME]: fluxLib,
-        };
-
-        globalThis.__NOP_SHARED__ = {
-          ...(globalThis.__NOP_SHARED__ ?? {}),
-          ...fluxRegistration,
-        };
-        registerSharedModules(fluxRegistration);
-        didRegisterFluxModule = true;
-      })
-      .catch((error: unknown) => {
-        fluxModulePromise = null;
-        throw error;
-      });
-  }
-
-  await fluxModulePromise;
 }
 
 async function ensurePluginExtraSharedModules() {

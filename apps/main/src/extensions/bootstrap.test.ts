@@ -7,7 +7,6 @@ const setDefaultLanguageMock = vi.fn();
 const registerThemesMock = vi.fn();
 const registerHostSharedModulesMock = vi.fn();
 const registerBaseSharedModulesMock = vi.fn();
-const ensureFluxSharedModuleMock = vi.fn();
 const registerBuiltinPagesMock = vi.fn();
 const setLoadedExtensionsMock = vi.fn();
 const setShellRuntimeConfigMock = vi.fn();
@@ -25,7 +24,6 @@ vi.mock('../config/themeRegistry', () => ({
 vi.mock('../plugins/sharedModules', () => ({
   registerHostSharedModules: () => registerHostSharedModulesMock(),
   registerBaseSharedModules: () => registerBaseSharedModulesMock(),
-  ensureFluxSharedModule: () => ensureFluxSharedModuleMock(),
 }));
 
 vi.mock('../router/pageRegistry', () => ({
@@ -66,7 +64,6 @@ describe('bootstrapExtensions extension contract', () => {
     registerThemesMock.mockReset();
     registerHostSharedModulesMock.mockReset();
     registerBaseSharedModulesMock.mockReset();
-    ensureFluxSharedModuleMock.mockReset();
     registerBuiltinPagesMock.mockReset();
     setLoadedExtensionsMock.mockReset();
     setShellRuntimeConfigMock.mockReset();
@@ -101,13 +98,6 @@ describe('bootstrapExtensions extension contract', () => {
     expect(registerLanguagesMock).toHaveBeenCalledWith([
       { code: 'ja-JP', labelKey: 'settings.languageOptions.ja' },
     ]);
-
-    // 远程代码可能在模块求值期 import '@nop-chaos/flux'——flux 异步注册
-    // 必须先于 loadExtensions 完成
-    expect(ensureFluxSharedModuleMock).toHaveBeenCalledTimes(1);
-    expect(ensureFluxSharedModuleMock.mock.invocationCallOrder[0]).toBeLessThan(
-      vi.mocked(loadExtensions).mock.invocationCallOrder[0],
-    );
   });
 
   it('does not re-inject stylesheets already pre-rendered by the server', async () => {
