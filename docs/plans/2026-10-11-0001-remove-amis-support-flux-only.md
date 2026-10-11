@@ -1,6 +1,6 @@
 # 2026-10-11-0001 移除 AMIS 支持，收敛为 Flux-Only 渲染栈
 
-> Plan Status: active
+> Plan Status: completed
 > Last Reviewed: 2026-10-11
 > Source: 2026-10-11 live repo audit（本计划 Current Baseline 即审计记录）；用户决策：仅保留 flux 支持，现有内容另存历史分支（2026-10-11 用户批准执行，draft → active）
 > Related: `docs/plans/30-amis-react19-jsx-transform-remediation-plan.md`（本计划完成后标注 superseded）
@@ -70,7 +70,7 @@
 ### In Scope
 
 - Phase 0 归档分支 + 基线验证；Phase 1 HTTP 层解耦；Phase 2 host/shared/extension-host 的 amis 运行时与页面模型移除；Phase 3 工作区包/依赖/工具链删除；Phase 4 E2E 收敛 flux-only；Phase 5 文档与 mission 同步；Phase 6 closure audit。
-- 收口判据：master 工作树（排除下述白名单）`grep -ri amis` 零命中。白名单：`apps/main/src/flux/adapter.ts` 及其测试（AMIS 语义兼容 transformer）、`apps/main/src/styles/flux-spacing.css`（对齐注释）、`flux-lib/**`（兄弟项目源码镜像，AMIS parity 注释）、`packages/theme-tokens/src/styles.css`（token 语义别名注释）、`apps/main/src/services/menuMapper.test.ts` 与 `packages/shared/src/utils/menuConfig.test.ts` 中的"已移除能力拒绝"回归守卫用例、`tests/e2e/extension-dev-tooling.spec.ts` 的负向断言（注册表含 flux、不含 amis）、`apps/main/src/services/nopRpcResolver.ts` 已改为指向本地 `./graphql/` 模块（无 amis 字样）、`packages/e2e-shared/src/types.ts` 与 `.github/workflows/e2e.yml` 的移除注记、`docs/testing/02-cross-project-e2e-debugging.md` 的契约变化告示与下游诊断行（下游前端/后端仍含 amis，诊断语境有效）、`docs/index.md` 的 docs/bugs 索引（历史档案）、`missions/e2e-upgrade.json` 描述注记、`docs/backlog/e2e-upgrade-roadmap.md`（历史 roadmap + 头部注记）、`docs/analysis/**` 与 `docs/bugs/**`（历史档案）、`docs/plans/`（本计划及 30 号 supersession 注记）、`tools/verdaccio/**`（第三方 npm 缓存）。
+- 收口判据：master 工作树（排除下述白名单）`grep -ri amis` 零命中。白名单：`apps/main/src/flux/adapter.ts` 及其测试（AMIS 语义兼容 transformer）、`apps/main/src/styles/flux-spacing.css`（对齐注释）、`flux-lib/**`（兄弟项目源码镜像，AMIS parity 注释）、`packages/theme-tokens/src/styles.css`（token 语义别名注释）、`apps/main/src/services/menuMapper.test.ts` 与 `packages/shared/src/utils/menuConfig.test.ts` 中的"已移除能力拒绝"回归守卫用例、`tests/e2e/extension-dev-tooling.spec.ts` 的负向断言（注册表含 flux、不含 amis）、`apps/main/src/services/nopRpcResolver.ts` 已改为指向本地 `./graphql/` 模块（无 amis 字样）、`packages/e2e-shared/src/types.ts` 与 `.github/workflows/e2e.yml` 的移除注记、`docs/testing/02-cross-project-e2e-debugging.md` 的契约变化告示与下游诊断行（下游前端/后端仍含 amis，诊断语境有效）、`docs/index.md` 的 docs/bugs 索引（历史档案）、`missions/e2e-upgrade.json` 描述注记、`docs/backlog/e2e-upgrade-roadmap.md`（历史 roadmap + 头部注记）、`docs/analysis/**` 与 `docs/bugs/**`（历史档案）、`docs/logs/**`（带日期执行历史，closure audit FINDING-2 补录）、`docs/plans/`（本计划及 30 号 supersession 注记）、`tools/verdaccio/**`（第三方 npm 缓存）。
 
 ### Out Of Scope
 
@@ -208,34 +208,34 @@ Exit Criteria:
 
 ### Phase 6 - Closure Audit
 
-Status: planned
+Status: completed
 Targets: 全仓
 
 - Item Types: `Proof`
 
-- [ ] 独立子 agent 执行 closure audit：逐 Phase 核对 Exit Criteria、抽查 flux 页面渲染/登录/菜单关键路径 live code、核对白名单外 grep 零命中、核对 deferred 分类诚实性
-- [ ] `pnpm typecheck && pnpm build && pnpm lint && pnpm test && pnpm test:e2e` 最终一轮全绿并记录
-- [ ] audit 证据（findings 摘要 + 命令输出）写入本文件 Closure 节与 daily log；全部通过后才将 Plan Status 与各 Phase Status 置为 completed
+- [x] 独立子 agent 执行 closure audit：逐 Phase 核对 Exit Criteria、抽查 graphql 调用链/RouteRenderer flux 分支/e2e-shared engine/共享模块三处清单一致性等关键 live code path、核对白名单外 grep、核对 deferred 分类诚实性（auditor 独立 fresh session，详见 Closure 节证据）
+- [x] `pnpm typecheck && pnpm build && pnpm lint && pnpm test && pnpm test:e2e` 最终一轮全绿并记录（23/23、13/13、22/22、22/22、e2e 98 passed/0 failed/19 skipped）
+- [x] audit 证据（findings 摘要 + 命令输出）写入本文件 Closure 节与 daily log；audit 的 2 个 minor findings 已当轮修复并复核
 
 Exit Criteria:
 
-- [ ] closure audit 记录在案且无 only-partial landing
-- [ ] 全部验证命令最终轮全绿并记录
+- [x] closure audit 记录在案（verdict: partial，仅 2 个 minor findings，均已修复并复核，无 only-partial landing）
+- [x] 全部验证命令最终轮全绿并记录
 
 ## Closure Gates
 
-- [ ] 所有 in-scope live defect 已修复：无（本计划为能力移除，Phase 1 解耦为唯一行为敏感点，已有移植测试覆盖）
-- [ ] 所有 in-scope contract drifts 已收敛：pageType 模型、扩展共享模块契约、e2e-shared 公开导出均已收敛为 flux-only
-- [ ] 行为/契约结果已达成：host 渲染仅 flux/builtin/plugin/iframe/external；`archive/amis-support` 可完整复原删除前状态
-- [ ] 必要 focused verification 已完成：graphqlRequest 移植测试、sharedModules/menuConfig/pageTransformers 更新后的单测、flux E2E 套件
-- [ ] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect 或 contract drift
-- [ ] 受影响 owner docs 已同步到 live baseline（AGENTS.md、docs/design、docs/testing、README、plans/30、missions/roadmap）
-- [ ] 独立子 agent closure-audit 已完成并记录证据
-- [ ] `pnpm typecheck`
-- [ ] `pnpm build`
-- [ ] `pnpm lint`
-- [ ] `pnpm test`
-- [ ] `pnpm test:e2e`
+- [x] 所有 in-scope live defect 已修复：无（本计划为能力移除，Phase 1 解耦为唯一行为敏感点，已有移植测试覆盖）
+- [x] 所有 in-scope contract drifts 已收敛：pageType 模型、扩展共享模块契约、e2e-shared 公开导出均已收敛为 flux-only
+- [x] 行为/契约结果已达成：host 渲染仅 flux/builtin/plugin/iframe/external；`archive/amis-support` 可完整复原删除前状态
+- [x] 必要 focused verification 已完成：graphql 移植测试 109 用例、sharedModules/menuConfig/pageTransformers 更新后的单测、flux E2E 套件 98/0
+- [x] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect 或 contract drift
+- [x] 受影响 owner docs 已同步到 live baseline（AGENTS.md、docs/design、docs/testing、README、plans/30、missions/roadmap）
+- [x] 独立子 agent closure-audit 已完成并记录证据
+- [x] `pnpm typecheck`（23/23）
+- [x] `pnpm build`（13/13，无循环/无分层违规）
+- [x] `pnpm lint`（22/22，0 error）
+- [x] `pnpm test`（22/22 任务；main 58 files / 516 tests；e2e-shared 5 files / 40 tests）
+- [x] `pnpm test:e2e`（98 passed / 0 failed / 19 skipped，全量）
 
 ## Deferred But Adjudicated
 
@@ -266,12 +266,12 @@ Exit Criteria:
 
 ## Closure
 
-Status Note: （完成或关闭时填写）
+Status Note: 2026-10-11 完成。六个 Phase 全部 landed：amis 引擎（包/依赖/运行时/页面模型/E2E 双引擎/文档/指南）整体移除，master 收敛为 flux-only 基线，删除前完整状态保存于 `archive/amis-support`（checkpoint 0624db4）。独立 closure audit（fresh-session 子 agent，verdict: partial，仅 2 个 minor findings）当轮修复：FINDING-1 `.idea/nop-chaos-next-feat-upgrade-amis.iml` 解除跟踪（git rm --cached，文件留磁盘，gitignore 已覆盖；复核 `git ls-files` 剩余命中全为白名单历史档案）；FINDING-2 白名单补录 `docs/logs/**` 枚举。修复后无未决 findings，计划关闭。
 
 Closure Audit Evidence:
 
-- Auditor / Agent: （独立子 agent，待 Phase 6）
-- Evidence: （待填）
+- Auditor / Agent: 独立子 agent（fresh session，只读审计；与实现会话、Phase 5 文档子 agent 均不同会话）
+- Evidence: audit 报告全文见当日会话记录，要点——五点一致性 PASS；核心行为抽查 PASS（http.ts:94-132 真实调用本地 graphql 模块且移植代码对 archive 原件 diff 仅类型改名；RouteRenderer flux 分支；engine 恒 FluxAdapter；共享模块三清单一致且 contract.test 钉 parity）；残留扫描代码面 10 文件全部白名单内；归档分支完整性 PASS（指向 0624db4，amis 资产可取回）；诚实性检查 PASS（两个计划外修复与存量失败记录与 daily log 一致）；验证复核全绿（typecheck 23/23、build 13/13、lint 22/22、test 22/22、e2e 全量 98/0/19）。审计后修复：`.idea/nop-chaos-next-feat-upgrade-amis.iml` 解除跟踪 + 白名单补录 `docs/logs/**`（本文件 Scope 节）。
 
 Follow-up:
 
