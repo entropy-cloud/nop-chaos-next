@@ -393,6 +393,12 @@ function getMainPathBasedPackageChunkName(filePath) {
   const normalizedFilePath = normalizePath(filePath);
 
   if (includesAny(normalizedFilePath, ['/flux-lib/ui/', '/node_modules/@nop-chaos/ui/'])) {
+    // chart 组件只被 flux 引擎（懒加载）和图表页消费，静态依赖 recharts——
+    // 单独成 chunk，避免整包分组把它并进急加载的 pkg-ui（recharts 随之进首屏）。
+    if (includesAny(normalizedFilePath, ['/components/ui/chart'])) {
+      return 'pkg-ui-chart';
+    }
+
     return 'pkg-ui';
   }
 

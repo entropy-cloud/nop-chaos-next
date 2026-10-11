@@ -120,16 +120,18 @@ test.describe('Flux lazy loading optimization', () => {
     await waitForRouteRegistration(page, 'Flux Demo');
   });
 
-  // TODO: flux package is currently eagerly loaded as part of shell bootstrap.
-  // Re-enable these assertions when the lazy-loading optimization lands.
-  test.fixme('shell bootstrap does not preload dedicated Flux renderer chunks', async ({ page }) => {
-    const fluxRequests = await page.evaluate(() => {
-      return performance
-        .getEntriesByType('resource')
-        .filter((entry) => /\/assets\/pkg-nop-chaos-flux/i.test((entry as any).name ?? ''));
-    });
+  // flux 引擎组（引擎 + echarts/recharts 重库）必须是异步 chunk：永不进入
+  // index.html 的急加载图。启动预热（preloadFluxRuntime）会在引导期动态拉取
+  // 这些 chunk 并由 __vitePreload 注入 modulepreload link，因此这里不查 live
+  // DOM（会混入运行时注入），而查 index.html 原文——急加载图的唯一定义处。
+  test('index.html never eager-loads the Flux renderer chunk graph', async ({ page }) => {
+    const response = await page.request.get('/index.html');
+    const html = await response.text();
 
-    expect(fluxRequests).toHaveLength(0);
+    const eagerEngineRefs =
+      html.match(/assets\/(?:pkg-nop-chaos-flux|vendor-echarts|vendor-recharts)[^"']*/g) ?? [];
+
+    expect(eagerEngineRefs).toHaveLength(0);
   });
 
   test('Flux route loads its renderer chunk and renders seeded schema path', async ({ page }) => {

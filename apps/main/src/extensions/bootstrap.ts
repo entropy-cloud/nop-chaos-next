@@ -9,7 +9,7 @@ import i18n, { initializeI18n } from '../config/i18n'
 import { registerLanguages, resetLanguages, setDefaultLanguage } from '../config/i18n/languages'
 import { getShellProfile, applyExtensionProfileOverrides } from '../config/profile'
 import { registerThemes } from '../config/themeRegistry'
-import { registerBaseSharedModules } from '../plugins/sharedModules'
+import { ensureFluxSharedModule, registerBaseSharedModules } from '../plugins/sharedModules'
 import { registerBuiltinPages } from '../router/pageRegistry'
 import { mainHttpClient } from '../services/http'
 import { getExtensionSources } from './config'
@@ -235,6 +235,10 @@ export async function bootstrapExtensions(): Promise<LoadedExtension[]> {
     await initializeI18n()
     return []
   }
+
+  // 远程代码可能在模块求值期就 import '@nop-chaos/flux'（共享单例契约），
+  // flux 引擎的异步注册必须先于 loadExtensions 完成
+  await ensureFluxSharedModule()
 
   const loaded = await loadExtensions({
     sources,

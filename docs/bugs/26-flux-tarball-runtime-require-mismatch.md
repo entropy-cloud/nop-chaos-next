@@ -1,5 +1,10 @@
 # 26 Flux Tarball Runtime Require Mismatch
 
+> Status Update (2026-10-11): 本文提到的 `apps/main/src/flux/init.ts` 已删除，
+> 其"加载 `@nop-chaos/flux/style.css`"职责由 `apps/main/src/flux/runtime.ts`
+> 接管（flux 引擎组唯一异步边界，含启动预热），见
+> `docs/design/main-bundle-dependency-spec.md` §5.2。以下为历史记录原文。
+
 ## Problem
 
 - 打开 `/#/flux-demo` 时，页面会在浏览器里报错：`Calling \`require\` for "react" in an environment that doesn't expose the \`require\` function.`
