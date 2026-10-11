@@ -1,6 +1,6 @@
 {
   "name": "e2e-upgrade",
-  "description": "跨项目 E2E 测试基础设施统一升级。统一 PageObject 模式、AMIS/Flux 双引擎适配、共享代码库、前端开发模式切换。涉及项目：nop-chaos-next（源码源）、nop-entropy（nop-entropy-e2e）、nop-app-erp。",
+  "description": "跨项目 E2E 测试基础设施统一升级。统一 PageObject 模式、flux 引擎适配（2026-10-11 起 host 移除 amis，双引擎矩阵收敛为 flux 单引擎）、共享代码库、前端开发模式切换。涉及项目：nop-chaos-next（源码源）、nop-entropy（nop-entropy-e2e）、nop-app-erp。",
   "roadmapPath": "docs/backlog/e2e-upgrade-roadmap.md",
   "plansDir": "docs/plans",
   "planGuide": "docs/plans/00-plan-authoring-and-execution-guide.md",

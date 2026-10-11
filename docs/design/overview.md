@@ -10,8 +10,8 @@
 
 - 它本身不包含硬编码的业务逻辑或业务页面内容
 - 所有页面内容来自**后端配置**（菜单 + schema）或**扩展注入**（extension / plugin）
-- 它只提供：Shell 骨架（布局/侧栏/标签页/主题/i18n）、路由分发引擎、渲染引擎（AMIS / Flux）和扩展加载机制
-- 业务团队通过**声明式 JSON Schema**（AMIS / Flux）、**远程 Plugin** 或 **Extension 注入**来填充页面内容，无需修改壳代码
+- 它只提供：Shell 骨架（布局/侧栏/标签页/主题/i18n）、路由分发引擎、渲染引擎（Flux）和扩展加载机制
+- 业务团队通过**声明式 JSON Schema**（Flux）、**远程 Plugin** 或 **Extension 注入**来填充页面内容，无需修改壳代码
 
 ### 1.1 核心原则
 
@@ -26,7 +26,7 @@
 
 | 受众 | 工作内容 | 入口文档 |
 | --- | --- | --- |
-| **业务应用开发者** | 编写 AMIS/Flux JSON Schema，配置后端菜单和 schemaPath | [backend-integration.md](./backend-integration.md) |
+| **业务应用开发者** | 编写 Flux JSON Schema，配置后端菜单和 schemaPath | [backend-integration.md](./backend-integration.md) |
 | **插件开发者** | 开发远程 SystemJS 插件 | [plugin-system.md](./plugin-system.md)、[plugin-dev-guide.md](../examples/plugin-dev-guide.md) |
 | **平台团队 / Extension 开发者** | 定制 shell 品牌、主题、语言、系统页、注入插件清单 | [extension-system.md](./extension-system.md) |
 
@@ -43,13 +43,13 @@
 │                   Routing & Dispatch Layer                    │
 │  AppRoutes → RouteRenderer                                   │
 │  按 pageType 分发到对应渲染器                                  │
-│  pageType: builtin | plugin | amis | flux | iframe | external │
+│  pageType: builtin | plugin | flux | iframe | external        │
 ├─────────────────────────────────────────────────────────────┤
 │                   Rendering Layer                             │
-│  ┌──────────┐  ┌──────────┐  ┌────────────┐  ┌───────────┐  │
-│  │ Builtin  │  │  Plugin  │  │ AMIS Schema│  │Flux Schema│  │
-│  │ (React)  │  │(SystemJS)│  │ JSON→UI    │  │ JSON→UI   │  │
-│  └──────────┘  └──────────┘  └────────────┘  └───────────┘  │
+│  ┌──────────┐  ┌──────────┐  ┌───────────┐                  │
+│  │ Builtin  │  │  Plugin  │  │Flux Schema│                  │
+│  │ (React)  │  │(SystemJS)│  │ JSON→UI   │                  │
+│  └──────────┘  └──────────┘  └───────────┘                  │
 ├─────────────────────────────────────────────────────────────┤
 │                    Extension Layer                            │
 │  Bootstrap → loadExtensions → merge ShellRuntimeConfig        │
@@ -87,12 +87,11 @@
 | --- | --- | --- |
 | `builtin` | 从 `pageRegistry` 查找 React 组件 | 壳内置的参考页面模板 + Extension 注册的 builtin 页面 |
 | `plugin` | `PluginSlot` → SystemJS 远程加载 | 独立构建部署的远程插件 |
-| `amis` | `AmisRouteEntry` → AMIS Schema 渲染 | JSON Schema 驱动的 AMIS 页面 |
 | `flux` | `FluxRouteEntry` → Flux Schema 渲染 | JSON Schema 驱动的 Flux 页面 |
 | `iframe` | `<iframe sandbox>` | 嵌入外部页面 |
 | `external` | 外链（新窗口打开） | 配置化的外链菜单项 |
 
-参见：[amis-flux-rendering-engine-integration.md](./amis-flux-rendering-engine-integration.md)
+参见：[page-json-extension-point.md](./page-json-extension-point.md)
 
 ### 2.4 Extension Layer
 
@@ -121,10 +120,10 @@ interface MenuItem {
   path: string;
   icon?: string;
   children?: MenuItem[];
-  pageType: 'builtin' | 'plugin' | 'amis' | 'flux' | 'iframe' | 'external';
+  pageType: 'builtin' | 'plugin' | 'flux' | 'iframe' | 'external';
   componentId?: string;    // builtin 页面 ID 或 plugin ID
   pluginUrl?: string;      // plugin 的 SystemJS URL
-  schemaPath?: string;     // AMIS/Flux schema 接口路径
+  schemaPath?: string;     // Flux schema 接口路径
   frameSrc?: string;       // iframe 的 src
   externalUrl?: string;    // 外链 URL
   roles?: string[];        // 权限角色
@@ -151,7 +150,7 @@ interface MenuItem {
 | **非核心** | 壳的核心能力是 Shell + Dispatch + Extension 加载，不与任何特定页面绑定 |
 
 业务团队的实际页面应通过以下方式提供：
-- **AMIS/Flux Schema**：配置后端 schemaPath，壳自动渲染
+- **Flux Schema**：配置后端 schemaPath，壳自动渲染
 - **Extension builtinPages**：注册自定义 React 组件
 - **Plugin 页面**：独立部署远程插件
 
@@ -175,7 +174,6 @@ AppShell (折叠状态 / 侧栏宽度 / 标签页 / 用户菜单 / 品牌)
 RouteRenderer
   ├─ pageType === 'builtin'   → getBuiltinPage(componentId)  → 渲染 React 组件
   ├─ pageType === 'plugin'     → PluginSlot(url)              → SystemJS 加载远程组件
-  ├─ pageType === 'amis'       → AmisRouteEntry(schemaPath)   → 从后端加载 JSON → AMIS 渲染
   ├─ pageType === 'flux'       → FluxRouteEntry(schemaPath)   → 从后端加载 JSON → Flux 渲染
   ├─ pageType === 'iframe'     → <iframe src={frameSrc}>
   └─ pageType === 'external'   → 外链跳转
@@ -189,8 +187,7 @@ RouteRenderer
 | --- | --- | --- |
 | [plugin-system.md](./plugin-system.md) | 插件系统与桥接合同 | Rendering + Dispatch |
 | [extension-system.md](./extension-system.md) | Extension 加载、归并、部署 | Extension |
-| [amis-flux-rendering-engine-integration.md](./amis-flux-rendering-engine-integration.md) | AMIS/Flux 双引擎集成 | Rendering |
-| [amis-theme-bridge.md](./amis-theme-bridge.md) | AMIS CSS 变量映射 | Shell |
+| [page-json-extension-point.md](./page-json-extension-point.md) | Flux 页面 JSON 扩展点 | Rendering |
 | [backend-integration.md](./backend-integration.md) | HTTP 合同、bootstrap、401 | Shell |
 | [layout-settings.md](./layout-settings.md) | 布局设置交互 | Shell |
 | [styling-system-specification.md](./styling-system-specification.md) | 样式系统 | Shell |

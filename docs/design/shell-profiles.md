@@ -134,7 +134,7 @@ type ShellChromeMode = 'full' | 'chromeless';
 - 决定首页路径（`home`）
 - 提供权限过滤（`roles`）
 
-典型 mobile 场景：后端只返回一条菜单项（首页），`pageType: 'amis'` 或 `'flux'`，schemaPath 指向一个全屏 JSON。
+典型 mobile 场景：后端只返回一条菜单项（首页），`pageType: 'flux'`，schemaPath 指向一个全屏 JSON。
 
 ### 4.4 可扩展性
 
@@ -253,7 +253,7 @@ data: { siteId: getShellProfile().siteId }
        "items": [{
          "id": "mobile-home",
          "path": "/home",
-         "pageType": "amis",
+         "pageType": "flux",
          "schemaPath": "/api/mobile-home.json",
          "hideInMenu": true
        }]
@@ -263,7 +263,7 @@ data: { siteId: getShellProfile().siteId }
    → 不渲染 Sidebar / TabsBar
    → 直接渲染 <Outlet />
 
-5. RouteRenderer 按 pageType="amis" 渲染 AmisRouteEntry
+5. RouteRenderer 按 pageType="flux" 渲染 FluxRouteEntry
    → 全屏渲染 mobile-home.json schema
 ```
 

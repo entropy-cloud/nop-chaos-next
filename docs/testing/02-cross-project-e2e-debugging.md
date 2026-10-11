@@ -634,8 +634,7 @@ const cellContent = await page.evaluate(() => {
 
 1. **测试访问的是后端（8080）而不是前端（4173）**：后端内置前端可能是旧版本，不包含 AMIS 渲染逻辑或路由配置过期。**修复**：设置 `BASE_URL=http://localhost:4173`。
 2. **页面路由不存在**：直接 goto 了错误的 hash route（如 `#/NopAuthUser` 而不是 `#/NopAuthUser-main`）。**诊断**：手动浏览器访问对应 URL，看是否 404。
-3. **AMIS 还没渲染完**：后端冷启动时页面 JSON 加载慢。**修复**：增加 `waitForList` 超时，或确保后端已预热。
-4. **引擎选错**：用 `FluxAdapter` 测 AMIS 页面，或反之。**修复**：确认 `E2E_ENGINE` 与被测页面一致。
+3. **schema 页面渲染 ServerErrorPage**：后端漏掉 `-Dnop.web.render-mode=flux`，host 对 amis schema 菜单落 builtin 兜底（见 §2.5）。**修复**：后端启动命令补 `-Dnop.web.render-mode=flux`。
 
 ### 错误 3：后端启动失败 `ClassNotFoundException`
 
@@ -678,7 +677,7 @@ console.log('After goto:', page.url());            // → http://localhost:8080/
 
 **根因**：nop-chaos-next 的删除确认对话框使用 `position: fixed` 的自定义 alert-dialog（`data-slot="alert-dialog-content"`）。Playwright 的 locator-based click 在这类元素上可能静默失败（`offsetParent` 为 null，click 不触发事件处理器）。
 
-**验证方法**：用 `page.evaluate()` 检查对话框 DOM 结构和按钮状态（见 [`01-e2e-developer-guide.md` §3.5 DOM 诊断方法](01-e2e-developer-guide.md#35-amis-dom-结构速查调试时必读)）。
+**验证方法**：用 `page.evaluate()` 检查对话框 DOM 结构和按钮状态（见 [`01-e2e-developer-guide.md` §3.5 DOM 选择器参考](01-e2e-developer-guide.md)）。
 
 **修复**：`CrudListPage.deleteRow()` 已改用 `page.evaluate()` 执行原生 DOM `element.click()`。如果自定义 PageObject 也遇到类似问题，使用相同模式：
 
@@ -695,13 +694,13 @@ await page.evaluate(() => {
 });
 ```
 
-### 错误 8：AMIS CRUD 搜索表单 filter 不生效
+### 错误 8：CRUD 搜索表单 filter 不生效
 
 **症状**：搜索后返回全部数据，filter 条件未应用。
 
-**根因**：代码可能点击了 `.fa-sync`（刷新）按钮而非搜索按钮。刷新按钮会**重置** filter 条件。
+**根因**：测试代码可能点了重置按钮而非查询按钮，重置会清空 filter 条件。
 
-**修复**：使用 `.cxd-Table-searchableForm button[type="submit"]` 点击搜索。filter input 命名格式为 `filter_<字段名>__contains`（如 `filter_userName__contains`）。
+**修复**：使用 flux 的查询提交控件（`[data-slot='crud-footer']` 区域）；filter 字段命名格式为 `filter_<字段名>__contains`（如 `filter_userName__contains`）。
 
 ---
 
@@ -740,7 +739,7 @@ npx playwright test tests/auth-user.spec.ts -g "创建新用户" --headed --debu
 | 前端 | Playwright 自动启动 Vite preview | 手动启动或 `FRONTEND_DEV_MODE=true` |
 | 默认 baseURL | `http://127.0.0.1:4175` | 4173（dev mode）或 8080（CI mode） |
 | 登录方式 | `MockAuthAdapter`（MSW） | 真实后端登录或 RPC login |
-| 引擎 | `amis` / `flux` / mock 都支持 | nop-entropy：`amis`（默认）/ `flux`（需 `-Dnop.web.render-mode=flux`，见 §2.5）；nop-app-erp：`amis` |
+| 引擎 | 恒 flux（host 已移除 amis） | nop-entropy / nop-app-erp：需 `-Dnop.web.render-mode=flux`（见 §2.5） |
 | PageObject | `CrudListPage` + `FormDialog` | 同上（共享库）+ 项目专属 PO |
 
 **核心差异**：本仓库用 Mock，下游项目必须接真实后端。下游项目调试时务必走 nop-chaos-next 前端 + Vite proxy 的链路。
@@ -775,11 +774,10 @@ SKIP_WEBSERVER=true npx playwright test   # ← 少了 BASE_URL！
 await page.locator('[role="alertdialog"] button:has-text("Confirm")').click();
 # → 应改用 page.evaluate() 原生 DOM click
 
-# ❌ 反模式 8：只设 E2E_ENGINE=flux，没设后端 -Dnop.web.render-mode=flux
-# → 测试侧切到 FluxAdapter，但后端仍返回 amis schema，前端渲染 .cxd-* DOM
-# → FluxAdapter 的 [data-slot] 选择器一个元素都找不到，测试全部超时失败
-SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 E2E_ENGINE=flux npx playwright test
-# ← 缺后端 -Dnop.web.render-mode=flux！必须双侧切换，见 §2.5
+# ❌ 反模式 8：schema 页面测试没给后端设 -Dnop.web.render-mode=flux
+# → 后端返回 amis schema 菜单，host 落 builtin 兜底，页面渲染 ServerErrorPage
+SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 npx playwright test
+# ← 缺后端 -Dnop.web.render-mode=flux！见 §2.5
 ```
 
 ---
@@ -796,5 +794,4 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 E2E_ENGINE=flux npx playwrigh
   - `../nop-entropy/docs-for-ai/02-core-guides/e2e-testing.md` — E2E 测试模式
   - `../nop-entropy/docs-for-ai/02-core-guides/e2e-testing-troubleshooting.md` — E2E 排障指南
 - Flux 引擎 DOM 选择器源码：`packages/e2e-shared/src/FluxAdapter.ts`
-- AMIS/Flux 双渲染引擎集成：`docs/design/amis-flux-rendering-engine-integration.md`
 - Mission roadmap：`docs/backlog/e2e-upgrade-roadmap.md`

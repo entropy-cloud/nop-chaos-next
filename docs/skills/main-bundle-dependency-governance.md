@@ -76,10 +76,9 @@
 典型顺序：
 
 1. `node scripts/analyze-main-package-graph.mjs --check`
-2. `node scripts/ensure-amis-file-deps-built.mjs`
-3. `node scripts/check-main-external-runtime-deps.mjs --check`
-4. `pnpm --filter @nop-chaos/main build:analyze`
-5. `node scripts/analyze-main-chunk-graph.mjs --check`
+2. `node scripts/check-main-external-runtime-deps.mjs --check`
+3. `pnpm --filter @nop-chaos/main build:analyze`
+4. `node scripts/analyze-main-chunk-graph.mjs --check`
 
 如果需要看可视化或体积：
 

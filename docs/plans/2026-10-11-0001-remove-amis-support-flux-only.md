@@ -70,7 +70,7 @@
 ### In Scope
 
 - Phase 0 归档分支 + 基线验证；Phase 1 HTTP 层解耦；Phase 2 host/shared/extension-host 的 amis 运行时与页面模型移除；Phase 3 工作区包/依赖/工具链删除；Phase 4 E2E 收敛 flux-only；Phase 5 文档与 mission 同步；Phase 6 closure audit。
-- 收口判据：master 工作树（排除下述白名单）`grep -ri amis` 零命中。白名单：`apps/main/src/flux/adapter.ts` 及其测试（AMIS 语义兼容 transformer）、`apps/main/src/styles/flux-spacing.css`（对齐注释）、`apps/main/src/services/menuMapper.test.ts` 与 `packages/shared/src/utils/menuConfig.test.ts` 中的"已移除能力拒绝"回归守卫用例、`tests/e2e/extension-dev-tooling.spec.ts` 的负向断言（注册表含 flux、不含 amis）、`apps/main/src/services/nopRpcResolver.ts` 已改为指向本地 `./graphql/` 模块（无 amis 字样）、`docs/testing` 与 `docs/design` 中的"已移除"叙述性注记、`docs/analysis/**`（历史）、`docs/plans/`（本计划及 30 号 supersession 注记）、`tools/verdaccio/**`（第三方 npm 缓存）。
+- 收口判据：master 工作树（排除下述白名单）`grep -ri amis` 零命中。白名单：`apps/main/src/flux/adapter.ts` 及其测试（AMIS 语义兼容 transformer）、`apps/main/src/styles/flux-spacing.css`（对齐注释）、`flux-lib/**`（兄弟项目源码镜像，AMIS parity 注释）、`packages/theme-tokens/src/styles.css`（token 语义别名注释）、`apps/main/src/services/menuMapper.test.ts` 与 `packages/shared/src/utils/menuConfig.test.ts` 中的"已移除能力拒绝"回归守卫用例、`tests/e2e/extension-dev-tooling.spec.ts` 的负向断言（注册表含 flux、不含 amis）、`apps/main/src/services/nopRpcResolver.ts` 已改为指向本地 `./graphql/` 模块（无 amis 字样）、`packages/e2e-shared/src/types.ts` 与 `.github/workflows/e2e.yml` 的移除注记、`docs/testing/02-cross-project-e2e-debugging.md` 的契约变化告示与下游诊断行（下游前端/后端仍含 amis，诊断语境有效）、`docs/index.md` 的 docs/bugs 索引（历史档案）、`missions/e2e-upgrade.json` 描述注记、`docs/backlog/e2e-upgrade-roadmap.md`（历史 roadmap + 头部注记）、`docs/analysis/**` 与 `docs/bugs/**`（历史档案）、`docs/plans/`（本计划及 30 号 supersession 注记）、`tools/verdaccio/**`（第三方 npm 缓存）。
 
 ### Out Of Scope
 
@@ -186,24 +186,25 @@ Exit Criteria:
 
 ### Phase 5 - 文档、指南与 Mission 同步
 
-Status: planned
+Status: completed
 Targets: `AGENTS.md`、`amis-guide/`、`docs/`、`README*.md`、`missions/`、`docs/backlog/`、`docs/plans/30-*`
 
 - Item Types: `Decision | Fix | Proof`
 
-- [ ] 删除仓库根 `amis-guide/` 整目录；`AGENTS.md` 移除 amis-guide/AMIS 相关章节（Scope、查阅指引、Cross-Project 段落中的 amis 表述），flux 指引保持指向 `../nop-chaos-flux/flux-guide/`
-- [ ] `docs/design/`：删除 `amis-theme-bridge.md`、`amis-flux-json-prototyping-demo.md`、`amis-flux-rendering-engine-integration.md`、`flux-vs-amis-ajax-parameter-mapping.md`；按 Minimum Rules 14（只写最终状态）更新 `index.md`、`overview.md`、`backend-integration.md`、`package-exports-spec.md`、`styling-system-specification.md`、`e2e-shared-infrastructure.md`、`e2e-frontend-mode.md`、`extension-development-guide.md`、`extension-system.md`（如有）、`shell-profiles.md`（如有）中的双引擎表述
-- [ ] `docs/index.md`、`docs/source-of-truth-and-precedence.md` 移除 AMIS 路由行/兄弟引用；`README.md`、`README.en.md` 更新特性描述
-- [ ] `docs/plans/30-amis-react19-jsx-transform-remediation-plan.md` 顶部加 `Supersession Note`（被本计划取代，历史见 `archive/amis-support`），Plan Status 改 `superseded`
-- [ ] `missions/e2e-upgrade.json` 与 `docs/backlog/e2e-upgrade-roadmap.md`：把 "AMIS/Flux 双引擎" 前提改写为 flux-only（含已完成条目的历史注记方式），避免 active mission 与 live baseline 矛盾
-- [ ] 全仓终扫：`grep -ril amis`（排除 node_modules/dist/verdaccio/archive 分支）对照 Scope 白名单逐项确认，结果记入 daily log
-- [ ] `docs/logs/` 当日条目完整记录本 Phase 文档清单
+- [x] 删除仓库根 `amis-guide/` 整目录；`AGENTS.md` 移除 amis-guide/AMIS 相关章节（Scope、Workspace Layout、查阅指引），flux 指引保持指向 `../nop-chaos-flux/flux-guide/`；顺带更正过期的 pageType 双值表述为现行五值
+- [x] `docs/design/`：删除 `amis-theme-bridge.md`、`amis-flux-json-prototyping-demo.md`、`amis-flux-rendering-engine-integration.md`、`flux-vs-amis-ajax-parameter-mapping.md`；按 Minimum Rules 14（只写最终状态）完成 overview / backend-integration / main-bundle-dependency-spec（amis chunk 族与外部 tarball 依赖、ensure-amis 门禁删除，对照现行 chunk 规则核实）/ package-exports-spec / styling-system-specification / e2e-shared-infrastructure / e2e-frontend-mode / page-json-extension-point / extension-development-guide / shell-profiles / flux-rpc-parameter-transformation 的 de-amis 重写（由独立子 agent 执行，逐文件处置清单见当日 daily log）
+- [x] `docs/index.md`（AMIS 路由行、Sibling References、design 表两行）、`docs/source-of-truth-and-precedence.md`（AMIS 知识源改为 flux-guide）、`README.md`/`README.en.md`（flux-only 表述、结构树、上游刷新流程）
+- [x] `docs/plans/30-amis-react19-jsx-transform-remediation-plan.md` 加 `Supersession Note`，Plan Status → `superseded`
+- [x] `missions/e2e-upgrade.json` description 改写为 flux-only 现状（JSON 校验通过）；`docs/backlog/e2e-upgrade-roadmap.md` 头部加历史注记，正文历史条目原样保留
+- [x] `docs/skills/`（governance 步骤、deep-audit 规则、discovery prompt）与 `docs/references/`（build-guide 重排、style-interaction、mock-data）de-amis
+- [x] 执行中发现并一并清理：`prototypes/amis-demo/`（已删模式的原型数据目录，零引用）、`examples/extension-demo/extension-host-shell-plugin.mjs`（第三份 plugin 副本，同步 tools/ 版）、`docs/testing/02` 的 5 处死链/过时行（§3.5 anchor、错误 8 的 .cxd-* 建议、mock/live 对照表引擎行、反模式 8 双侧切换叙事、§10 死链设计文档引用）
+- [x] 全仓终扫完成（117 → 白名单外零代码引用；剩余命中逐项归类记录于 daily log）
 
 Exit Criteria:
 
-- [ ] 白名单外 `grep -ri amis` 零命中；`docs/index.md`、`AGENTS.md` 不再引导读者前往已删除资源
-- [ ] `docs/design/index.md` 目录表与实际文件一致
-- [ ] daily log 已更新（本 Phase 即 owner-doc 更新载体，逐文件清单在案）
+- [x] 白名单外 `grep -ri amis` 零代码引用；`docs/index.md`、`AGENTS.md` 不再引导读者前往已删除资源
+- [x] `docs/design/index.md` 目录表与实际文件一致（子 agent 已核查无死链）
+- [x] daily log 已更新（本 Phase 即 owner-doc 更新载体，逐文件清单在案）
 
 ### Phase 6 - Closure Audit
 

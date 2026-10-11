@@ -4,8 +4,8 @@
 > 参数需要从 CRUD 控件的 `page`/`perPage`/`filter_XX` 格式变换为后端
 > Nop RPC 协议要求的 `{ query: { offset, limit, filter }, data: {...} }` 格式。
 >
-> 本文档定义变换逻辑，不依赖 AMIS 的 `transformGraphQLRequest` 实现，
-> 但遵循相同的参数构建模式。
+> 本文档定义变换逻辑。GraphQL 请求方向的同类参数变换独立实现于
+> `apps/main/src/services/graphql/`。
 
 ---
 
@@ -56,7 +56,7 @@ POST /r/NopAuthUser__findPage   ← body 已符合后端格式
 
 | 格式 | 示例 | 来源 |
 |------|------|------|
-| `@query:OperationName?params` | `@query:NopAuthUser__findPage?page=1` | AMIS 组件 |
+| `@query:OperationName?params` | `@query:NopAuthUser__findPage?page=1` | flux schema `api.url` |
 | `/r/OperationName?params` | `/r/NopAuthUser__findPage?page=1` | Flux CRUD |
 
 两种格式都需要提取：
@@ -207,7 +207,7 @@ return result
 
 如果 URL 前缀是 `@mutation:`，说明调用者明确要求走 mutation 语义，此时已有 `data` 参数不额外包装。
 
-注意：AMIS 的 `@mutation:` 路径会自动对所有非 `data` 参数做一层 `{ data: originalData }` 包装。在 REST RPC 路径下，`operationRegistry` 已经通过 `argDataMap` builder 正确构建了 `data` 参数，所以不需要额外包装。
+注意：REST RPC 路径下，`operationRegistry` 已经通过 `argDataMap` builder 正确构建了 `data` 参数，所以不需要额外包装。
 
 ---
 
@@ -230,7 +230,7 @@ function buildRpcParams(
 }
 ```
 
-`operationRegistry`、`guessDefinition`、builder 函数都是本地实现，不依赖 AMIS-core 包。
+`operationRegistry`、`guessDefinition`、builder 函数都是 `apps/main/src/services/` 下的本地实现。
 
 对于 `@query: findPage`：
 - `data` = `{ query: { filter: { ... } }, page: "1", perPage: "10" }`
@@ -269,22 +269,7 @@ function resolveNopRpcUrl(rawUrl, rawData, selection) → NopRpcResolution | nul
    → 返回 { url: "/r/OperationName", method: "POST", data: params }
 ```
 
-## 5. 与 AMIS 路径的关系
-
-| 维度 | AMIS 路径 | Flux/REST RPC 路径 |
-|------|-----------|-------------------|
-| 入口 | `ajaxFetch` → `buildRequestOptions` | `nopRpcRequest` → `resolveNopRpcUrl` |
-| URL 格式 | `@query:Op?params` | `@query:Op?params` 或 `/r/Op?params` |
-| 参数变换 | `operationRegistry` + `buildGraphQLVariables` | 本地 `operationRegistry` + `buildRpcParams` |
-| Builder | `argQuery` / `argDataMap` / 等 | 相同的逻辑，本地实现 |
-| 输出 | GraphQL query + variables → `/graphql` | `{ query: {...} }` → `/r/Op` |
-| filter_XX 处理 | `toFilter()` | 相同逻辑 |
-
-两个路径使用**相同的参数变换模式**（操作注册表 + builder 函数链），但输出目标不同。
-
----
-
-## 6. 边界情况
+## 5. 边界情况
 
 ### 6.1 未注册的操作
 

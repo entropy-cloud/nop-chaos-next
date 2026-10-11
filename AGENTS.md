@@ -6,7 +6,6 @@
 - This repo is a PNPM workspace monorepo.
 - Primary host app: `apps/main`.
 - Shared packages: `packages/shared`, `packages/ui`, `packages/core`.
-- AMIS framework reference: `amis-guide/` (repo-root sibling of `docs/`).
 - Mission driver available at `tools/mission-driver.sh` — see `missions/` for active mission configs.
 
 ### Mission Driver
@@ -35,7 +34,7 @@ Mission Driver 工作流：
 
 ### Sibling Project: nop-chaos-flux
 
-`nop-chaos-flux`（flux 编辑器/渲染器项目）是与本项目同级的兄弟项目。`flux-guide/` 是其面向 AI 的精简开发指南，与本项目对 AMIS 的 `amis-guide/` 同构，是查 flux 组件字段、schema、表达式、事件、设计模式时的权威来源。路径以 `../nop-chaos-flux/`（兄弟目录）为基准，仅引用 `flux-guide/`；flux 的其余目录（`docs/`、`AGENTS.md` 等）是其内部开发文档，不属于本项目需要参考的范围。
+`nop-chaos-flux`（flux 编辑器/渲染器项目）是与本项目同级的兄弟项目。`flux-guide/` 是其面向 AI 的精简开发指南，是查 flux 组件字段、schema、表达式、事件、设计模式时的权威来源。路径以 `../nop-chaos-flux/`（兄弟目录）为基准，仅引用 `flux-guide/`；flux 的其余目录（`docs/`、`AGENTS.md` 等）是其内部开发文档，不属于本项目需要参考的范围。
 
 **何时阅读：** 在实现任何涉及 flux 组件字段、flux schema、flux 事件机制、flux 渲染器集成、或 host 与 flux 之间 bridge 协同的功能之前，先查 `../nop-chaos-flux/flux-guide/`。
 
@@ -47,7 +46,6 @@ Mission Driver 工作流：
 - `packages/core`: shell components, permission helpers, SystemJS utilities.
 - `tests/e2e`: Playwright tests.
 - `docs`: project documentation.
-- `amis-guide/`: AMIS (百度低代码 JSON-to-React 框架) 开发参考，面向 AI 的精简指南。查 AMIS 组件字段、表达式、API、事件、设计模式时先看这里。包含 `README.md`(架构与类型索引)、`01-quickstart.md`(常用代码段)、`02-reference.md`(核心机制)、`amis-types/*.d.ts`(组件 TypeScript 接口，字段知识源)、`design-patterns/`(业务场景 cookbook)。
 - `extensions/`（仓库根）: 本地联调外部业务 extension 的预留目录。其中的子目录是独立项目，不纳入本仓库版本控制（见 `.gitignore` 的 `/extensions/*` 规则，仅保留 `.gitkeep`）。注意区分：宿主源码目录 `apps/main/src/extensions/` 是版本化代码，**不得**被 gitignore 覆盖；同仓管理的示例 extension 放在 `examples/`（用 `pnpm generate:extension` 生成）。
 
 ## Package Manager
@@ -159,7 +157,7 @@ Mission Driver 工作流：
 
 ## Routing, Permissions, Extensions
 
-- Current menu model supports `pageType: 'builtin' | 'plugin'`.
+- Current menu model supports `pageType: 'builtin' | 'plugin' | 'flux' | 'iframe' | 'external'`.
 - Builtin pages resolve through `apps/main/src/router/pageRegistry.tsx`.
 - Permission checks happen both in menu filtering and route rendering; preserve both layers.
 

@@ -4,7 +4,7 @@
 
 <div align="center">
 
-**A frontend application framework built on AMIS, with extension and plugin capabilities.**
+**A frontend application framework built on the Flux rendering engine, with extension and plugin capabilities.**
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
@@ -19,7 +19,7 @@
 
 ## What This Repo Is
 
-NOP Chaos Next is a frontend application framework built on AMIS, providing a complete extension system and plugin architecture. It serves as a business application scaffold that allows teams to rapidly build complex enterprise applications through declarative configuration and plugin mechanisms.
+NOP Chaos Next is a frontend application framework built on the Flux rendering engine, providing a complete extension system and plugin architecture. It serves as a business application scaffold that allows teams to rapidly build complex enterprise applications through declarative configuration and plugin mechanisms.
 
 Target audience:
 
@@ -33,24 +33,24 @@ Target audience:
 | ------------- | ----------------------------------- | ---------------------------- |
 | **Purpose**   | Low-code runtime and rendering framework | Frontend application framework and scaffold |
 | **Core**      | Runtime built on seven primitives   | Extension system + Plugin system |
-| **Rendering** | Custom renderer architecture        | Based on AMIS (React 19 migration) |
+| **Rendering** | Custom renderer architecture        | Based on the Flux rendering engine |
 | **Use case**  | Platform teams building low-code infrastructure | Business teams building enterprise apps |
 
 - **Flux** = "How to generate UI from JSON" (low-level runtime)
 - **Next** = "How to build extensible business applications" (application framework)
 
-Next currently syncs three packages (`ui`, `theme-tokens`, `tailwind-preset`) from Flux, and will integrate the Flux rendering engine as an optional page renderer in the future.
+Next currently syncs three packages (`ui`, `theme-tokens`, `tailwind-preset`) from Flux and uses the Flux rendering engine as its page renderer.
 
 ## At a Glance
 
-- Declarative UI powered by AMIS, migrated to React 19; Flux as an optional renderer being phased in
+- Declarative page rendering (JSON → UI) powered by the Flux rendering engine, on React 19
 - Extension system: unified configuration for branding, themes, menus, languages, and built-in pages
 - Plugin system: SystemJS-based remote plugin loading and isolation
 - Complete business page templates: Dashboard, AI Workbench, Flow Editor, Master-Detail CRUD
 - Multi-tenant and multi-theme support with runtime switching
 - Full internationalization (i18n) support
 - Mock data and developer tooling
-- Bundle optimization: AMIS/Flux loaded on demand based on menu configuration
+- Bundle optimization: the Flux rendering engine is loaded on demand based on menu configuration
 
 ## Project Structure
 
@@ -60,8 +60,6 @@ nop-chaos-next/
 ├── packages/
 │   ├── core/               # Core utilities and types
 │   ├── shared/             # Shared type definitions
-│   ├── amis-core/          # AMIS host bridge layer
-│   ├── amis-react/         # AMIS React integration
 │   ├── plugin-bridge/      # Plugin communication bridge
 │   ├── theme-tokens/       # Theme tokens (synced from nop-chaos-flux)
 │   ├── tailwind-preset/    # Tailwind preset (synced from nop-chaos-flux)
@@ -156,11 +154,10 @@ pnpm site             # build and sync to the nop-web-site deploy directory
 
 ### 3. Refresh upstream baselines (optional)
 
-Sibling repos are not needed for daily development. Only when you need to repack and refresh `libs/*.tgz` from upstream, clone `amis-react19` / `nop-chaos-flux` under the same parent:
+Sibling repos are not needed for daily development. Only when you need to repack and refresh `libs/*.tgz` from upstream, clone `nop-chaos-flux` under the same parent:
 
 ```bash
 cd /path/to/parent
-git clone https://gitee.com/canonical-entropy/amis-react19.git
 git clone https://gitee.com/canonical-entropy/nop-chaos-flux.git
 git clone <this-repo-url>
 ```
@@ -168,11 +165,10 @@ git clone <this-repo-url>
 | Scenario | Command |
 | -------- | -------- |
 | Update Flux (most common) | `pnpm rebuild:flux:build` |
-| Update AMIS + Flux together | `pnpm rebuild:amis-flux:build` |
 
 `pnpm rebuild:flux:build` does it all in one shot: pack upstream → copy `tgz` to `libs/` → sync `ui/theme-tokens/tailwind-preset` source baseline → refresh `file` dependency cache → full `build`.
 
-For atomic commands (`import:amis`, `import:flux`, `refresh:libs`, `sync:flux:src`, etc.), AMIS development workflow, CI pipeline, and troubleshooting, see the [Build Guide](docs/references/build-guide.md).
+For atomic commands (`import:flux`, `refresh:libs`, `sync:flux:src`, etc.), the Flux development workflow, CI pipeline, and troubleshooting, see the [Build Guide](docs/references/build-guide.md).
 
 ## Extension Development
 
@@ -220,13 +216,12 @@ Example location: `examples/plugin-demo/`
 - [Mock Data](docs/07-mock-data.md)
 - [Style & Interaction Guidelines](docs/09-style-interaction-guidelines.md)
 - [Backend Integration](docs/16-backend-integration.md)
-- [AMIS Theme Bridge](docs/18-amis-theme-bridge.md)
 
 ## Tech Stack
 
 - **Framework**: React 19
 - **Build**: Vite 8, TypeScript 6
-- **UI**: AMIS (React 19 migration), TailwindCSS 4
+- **UI**: Flux rendering engine, TailwindCSS 4
 - **State**: Zustand, React Query
 - **Routing**: React Router 7
 - **i18n**: i18next
@@ -249,5 +244,3 @@ Example location: `examples/plugin-demo/`
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
-Built on [Baidu AMIS](https://github.com/baidu/amis), migrated to React 19.

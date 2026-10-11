@@ -27,8 +27,6 @@ These packages use `"build": "tsc -p tsconfig.json --noEmit"` (type-check only, 
 | `@nop-chaos/shared`  | Pure types and utilities; leaf dependency          |
 | `@nop-chaos/core`    | Shell components and helpers; consumed by apps     |
 | `@nop-chaos/plugin-bridge` | Bridge hooks; consumed by host app and plugins |
-| `@nop-chaos/amis-core`  | AMIS adapter types and helpers                 |
-| `@nop-chaos/amis-react`  | AMIS React wrapper components                 |
 | `@nop-chaos/extension-host` | Extension loading and runtime config       |
 
 ## Strategy B: dist-style exports (build step required)
@@ -62,7 +60,7 @@ These packages use a build script that compiles TypeScript to JS and copies/asse
 React and React-related packages (`react`, `react-dom`, `lucide-react`) are declared as **peerDependencies** in library packages to avoid duplicate React instances at runtime:
 
 - `react` and `react-dom` are peerDeps in all `@nop-chaos/*` packages that use React.
-- `lucide-react` is a peerDep in `@nop-chaos/core` and `@nop-chaos/amis-react` (it is re-exported via `@nop-chaos/ui` components).
+- `lucide-react` is a peerDep in `@nop-chaos/core` (it is re-exported via `@nop-chaos/ui` components).
 - The host app (`apps/main`) declares these as regular `dependencies` since it is the runtime provider.
 
 ## Adding a new package

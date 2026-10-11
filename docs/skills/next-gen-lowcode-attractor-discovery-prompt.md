@@ -13,7 +13,7 @@
 - **吸引子**：不是"最佳答案"，而是一组会持续约束系统演化方向的稳定结构。只要系统在它附近展开，很多局部实现最终都会回到同一类概念切分、边界组织和术语系统中。
 - **旧吸引子**：当前系统和主流框架默认回流到的结构盆地。它通常不是显式写下来的设计图，而是一组已经被训练语料、现有代码、团队习惯和主流框架反复强化的默认前提。
 - **新吸引子**：能够重新定义问题空间的结构语言。它不是旧方案的局部优化、重命名或重新组合，而是会改变核心边界、最小术语系统、评价函数或实现收敛方向的候选结构。
-- **主流盆地**：当前训练语料和公共知识中已经高度稳定的方案集合，例如 AMIS、Formily、React Hook Form、JSON Schema Form、BPMN-like action graph、Retool、Appsmith 等的平均路径。AI 很容易回流到这里。
+- **主流盆地**：当前训练语料和公共知识中已经高度稳定的方案集合，例如 Formily、React Hook Form、JSON Schema Form、BPMN-like action graph、Retool、Appsmith 等的平均路径。AI 很容易回流到这里。
 - **发现新吸引子**：不是要求 AI 凭空发明架构，而是要求它帮助暴露旧吸引子的隐含前提，枚举替代切分，并判断某个候选是否真的重写了问题空间。
 
 判别规则：
@@ -34,7 +34,7 @@
 
 - 你已经意识到当前方案"能做出来"，但概念边界仍然脏
 - 你怀疑某几个概念被混在一起，但还说不清应该怎么拆
-- 你需要从 AMIS / Formily / React Hook Form / JSON Schema form / BPMN-like action graph 等主流盆地里跳出来
+- 你需要从 Formily / React Hook Form / JSON Schema form / BPMN-like action graph 等主流盆地里跳出来
 - 你想验证某个新方向到底是"换个说法的旧方案"，还是"真正的新吸引子"
 
 ---
@@ -68,7 +68,7 @@
    - 当前已知的复杂点、脏点、重复模式
 
 2. **上游/主流盆地样本**
-   - 例如 AMIS、Formily、React Hook Form、JSON Schema Form、BPMN/action graph 等
+   - 例如 Formily、React Hook Form、JSON Schema Form、BPMN/action graph 等
    - 不要求完整调研，但至少列出当前系统最像哪些主流路径
 
 3. **当前不满意的症状**
@@ -126,7 +126,7 @@ AI 的输出必须严格包含以下 13 个部分，缺一不可：
 你必须遵守以下规则：
 
 1. 不要直接给"最佳方案"。
-2. 不要只总结 AMIS / Formily / JSON Schema Form / React Hook Form 等主流路径。
+2. 不要只总结 Formily / JSON Schema Form / React Hook Form 等主流路径。
 3. 不要把"略微不同的主流方案变体"误报为新吸引子。
 4. 你的目标不是优化现有解，而是暴露旧吸引子的隐含前提，并寻找是否存在重新定义问题空间的切分方式。
 5. 如果你认为某个候选方案本质上仍然回流到主流盆地，必须明确指出，不允许为了"显得有创意"而保留它。

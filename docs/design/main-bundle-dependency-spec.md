@@ -20,25 +20,19 @@
 
 1. `@nop-chaos/shared`
 2. `@nop-chaos/ui`
-3. `@nop-chaos/core` / `@nop-chaos/plugin-bridge` / `@nop-chaos/amis-core`
-4. `@nop-chaos/amis-react`
-5. `@nop-chaos/main`
+3. `@nop-chaos/core` / `@nop-chaos/plugin-bridge`
+4. `@nop-chaos/main`
 
 外部 file/tarball 包重点包括：
 
-- `amis`
-- `amis-core`
-- `amis-ui`
-- `amis-formula`
-- `office-viewer`
 - `@nop-chaos/flux`
 
-当前这些外部 tarball 依赖统一从仓库内 `libs/*.tgz` 解析，而不是直接依赖 sibling repo 路径；这样 `pnpm install` / `pnpm build` 不再要求 `../amis-react19` 或 `../nop-chaos-flux` 在场。更新上游基线时，再通过导入脚本刷新 `libs/`。
+当前这些外部 tarball 依赖统一从仓库内 `libs/*.tgz` 解析，而不是直接依赖 sibling repo 路径；这样 `pnpm install` / `pnpm build` 不再要求 `../nop-chaos-flux` 在场。更新上游基线时，再通过导入脚本刷新 `libs/`。
 
 说明：
 
 - `@nop-chaos/ui` 实际来源于 `flux-lib/ui`，但在规划层仍属于稳定基础 workspace 包
-- `AMIS` 与 `Flux` 都是当前 bundle 治理中的重点能力族
+- `Flux` 渲染引擎是当前 bundle 治理中的重点能力族
 
 ## 3. Current Chunk Layers
 
@@ -48,9 +42,8 @@
 2. `vendor-*`
 3. `pkg-*`
 4. `host-*` / `shell-core`
-5. `bridge`
-6. `page-*`
-7. `facade` / `entry`
+5. `page-*`
+6. `facade` / `entry`
 
 禁止的典型关系：
 
@@ -58,20 +51,6 @@
 - `host -> page`
 - `vendor -> host`
 - `workspace -> host/page`
-
-AMIS 例外族：
-
-- `host-amis-*`
-- `vendor-amis-*`
-- `vendor-amis-bridge-*`
-
-这些在当前仓库中合并视为 `bridge` 层，不按普通 `host` 或普通 `vendor` 处理。
-
-选择这一分层的原因：
-
-- 普通 `vendor/host/page` 三层不足以表达 AMIS 宿主桥接运行时
-- 如果不引入 `bridge` 语义，分析器会把当前合法依赖误报为反向依赖
-- 把 AMIS bridge 单独成层，比继续追加零散豁免规则更稳定
 
 ## 4. Shared Tooling
 
@@ -109,60 +88,30 @@ AMIS 例外族：
 - `src/main.tsx`、`src/App.tsx` -> `host-entry`
 - `src/router/AppShell*` -> `shell-core`
 
-### 5.2 AMIS Host Runtime Split
-
-- `src/router/AmisRouteEntry.tsx` -> `host-amis-route-entry`
-- `src/amis/init.ts` / `src/amis/xuiComponents.ts` -> `host-amis-bootstrap`
-- `src/amis/adapter.ts` / `src/amis/providers.ts` -> `host-amis-adapter`
-- `src/amis/AmisRouteRenderer.tsx` -> `host-amis-route-runtime`
-- `src/amis/testSchema.ts` -> `host-amis-preview`
-
-### 5.3 Flux Route Split
+### 5.2 Flux Route Split
 
 - `src/router/FluxRouteEntry.tsx` -> `host-flux-route-entry`
 - `src/flux/*` -> `host-flux-runtime`
 
-### 5.4 Page Families
+### 5.3 Page Families
 
 - `src/pages/dashboard/*` -> `page-dashboard`
 - `src/pages/flow-editor/*` -> `page-flow-editor`
 - `src/pages/ai-workbench/*` -> `page-ai-workbench`
 - `src/pages/help/*`、`src/pages/settings/*`、`src/pages/plugins/*`、`src/pages/data-management/*` -> `page-secondary`
 
-### 5.5 AMIS Renderer Families
-
-当前已稳定拆出的 renderer/vendor 族包括：
-
-- `vendor-amis-core`
-- `vendor-amis-bridge`
-- `vendor-amis-chart`
-- `vendor-amis-renderer`
-- `vendor-amis-json`
-- `vendor-amis-office-viewer`
-- `vendor-amis-pdf-viewer`
-- `vendor-amis-rich-text`
-- `vendor-amis-ui`
-- `vendor-amis-formula`
-
-选择这些 renderer family split 的原因：
-
-- 它们是当前已验证能独立落盘、又不会破坏层级约束的稳定能力边界
-- 比继续扩大通用 `vendor-amis-*` 更能减少未命中能力场景的下载面
-
 ## 6. Build Gates
 
 `apps/main` build 当前串联以下门禁：
 
-1. `node ../../scripts/ensure-amis-file-deps-built.mjs`
-2. `node ../../scripts/check-main-external-runtime-deps.mjs --check`
-3. `tsc --noEmit`
-4. `vite build`
-5. `pnpm analyze:imports`
-6. `pnpm analyze:chunks`
+1. `node ../../scripts/check-main-external-runtime-deps.mjs --check`
+2. `tsc --noEmit`
+3. `vite build`
+4. `pnpm analyze:imports`
+5. `pnpm analyze:chunks`
 
 含义：
 
-- 外部构建前置条件满足
 - 关键共享运行时没有未治理的多实例分裂
 - 源码依赖图合规
 - chunk 图合规
@@ -224,15 +173,12 @@ AMIS 例外族：
 - `react` / `react-dom` 必须由宿主统一收口
 - 对外部 `file:` / tarball 渲染器依赖，不能默认假设它们与宿主天然共享相同运行时实例
 
-### 8.5 AMIS / Flux Isolation
+### 8.5 Flux Runtime Isolation
 
 已验证：
 
-- `Flux -> AMIS` 真实依赖路径已消除
-- `AMIS -> Flux` 真实依赖路径已消除
-- `sharedImporters` 已收敛为空
-
-这是通过 route entry split、host shared state split 和 renderer family split 一起达成的。
+- Flux 渲染引擎（外部 tarball 依赖 `@nop-chaos/flux`）通过独立 chunk 与宿主运行时隔离
+- 宿主共享运行时通过 route entry split 和 host shared state split 保持单一来源
 
 ## 9. Scenario Optimization Guidance
 
@@ -241,7 +187,7 @@ AMIS 例外族：
 1. `apps/main/src/plugins/sharedModules.ts`
 2. `apps/main/src/App.tsx`
 3. `packages/core/src/utils/iconMap.tsx`
-4. 各重量级页面能力入口（flow editor、code editor、dashboard charts、AMIS renderer）
+4. 各重量级页面能力入口（flow editor、code editor、dashboard charts）
 
 原则：
 
@@ -254,4 +200,3 @@ AMIS 例外族：
 - `./index.md`
 - `../skills/main-bundle-dependency-governance.md`
 - `../bugs/24-main-bundle-chunk-boundary-regression.md`
-- `../bugs/25-amis-file-dependency-runtime-split.md`

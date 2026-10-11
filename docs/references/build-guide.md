@@ -10,7 +10,6 @@
 |------|---------|-------|
 | Node.js | 20+ | Tested on Node 25 |
 | pnpm | 10.0.0 | Set via `packageManager` field; `corepack enable` recommended |
-| npm | bundled with Node | Required by amis-react19 (uses npm workspaces) |
 | Git | any | |
 
 ---
@@ -24,11 +23,6 @@
   nop-chaos-next/        # This repo (pnpm workspaces)
     apps/main/
     libs/
-      amis-6.13.1-fix.0.tgz
-      amis-core-6.13.1-fix.0.tgz
-      amis-formula-6.13.1-fix.0.tgz
-      amis-ui-6.13.1-fix.0.tgz
-      office-viewer-0.3.14.tgz
       nop-chaos-flux-0.1.0.tgz
     packages/
     flux-lib/ui/         # synced from nop-chaos-flux
@@ -37,7 +31,6 @@
 
 | Sibling repo | Integration method | What it provides |
 |-------------|-------------------|------------------|
-| `amis-react19` | Imported into `libs/*.tgz` via `pnpm import:amis` | AMIS renderer (React 19 fork) |
 | `nop-chaos-flux` | Imported into `libs/*.tgz` via `pnpm import:flux`; optional source sync via `pnpm sync:flux:src` | Flux bundle plus source baselines for `flux-lib/ui`, `packages/theme-tokens`, and `packages/tailwind-preset` |
 
 Without the tgz files in `libs/`, `pnpm install` / `pnpm build` will fail. `flux-lib` remains in-repo so local customization does not require the sibling Flux repo after the baseline is synced.
@@ -51,12 +44,11 @@ Repository rule:
 
 ## 3. Standard Build (First-Time Setup)
 
-### Step 1: Clone all three repositories
+### Step 1: Clone the repositories
 
 ```bash
 cd /path/to/parent
 
-git clone https://gitee.com/canonical-entropy/amis-react19.git
 git clone https://gitee.com/canonical-entropy/nop-chaos-flux.git
 git clone <nop-chaos-next-repo-url>
 ```
@@ -66,25 +58,13 @@ git clone <nop-chaos-next-repo-url>
 ```bash
 cd nop-chaos-next
 
-# Import AMIS tarballs into libs/
-pnpm import:amis
-
 # Import Flux tarball into libs/
 pnpm import:flux
 ```
 
-These commands build upstream packages from the sibling repos and copy the resulting tgz files into this repo's `libs/` directory.
+This command builds the upstream package from the sibling repo and copies the resulting tgz file into this repo's `libs/` directory.
 
-Those copied `libs/*.tgz` files are expected to remain in git so other developers and CI can build this repo without first cloning sibling upstream repos.
-
-1. Clean `dist-packages/`
-2. Build `amis-formula` -> pack -> `amis-formula-6.13.1-fix.0.tgz`
-3. Build `amis-core` -> pack -> `amis-core-6.13.1-fix.0.tgz`
-4. Build `amis-ui` -> pack -> `amis-ui-6.13.1-fix.0.tgz`
-5. Build `office-viewer` -> pack -> `office-viewer-0.3.14.tgz`
-6. Build `amis` (custom build) -> pack -> `amis-6.13.1-fix.0.tgz`
-
-All steps run with `SKIP_SDK_BUILD=1` to skip SDK generation.
+The copied `libs/*.tgz` files are expected to remain in git so other developers and CI can build this repo without first cloning sibling upstream repos.
 
 ### Step 3: Install, optionally sync Flux source baselines, and build
 
@@ -111,12 +91,11 @@ It also strips upstream test files and refreshes the workspace install, but it i
 
 `pnpm build` for `apps/main` runs the full pipeline:
 
-1. `ensure-amis-file-deps-built.mjs` -- verifies tgz files exist (auto-triggers `pack:nop-chaos` if missing)
-2. `check-main-external-runtime-deps.mjs --check` -- verifies shared runtime singletons (react, react-dom, echarts)
-3. `tsc --noEmit` -- type check
-4. `vite build` -- bundle with code splitting
-5. `analyze-main-package-graph.mjs --check` -- source dependency graph validation
-6. `analyze-main-chunk-graph.mjs --check` -- chunk layering validation
+1. `check-main-external-runtime-deps.mjs --check` -- verifies shared runtime singletons (react, react-dom, echarts)
+2. `tsc --noEmit` -- type check
+3. `vite build` -- bundle with code splitting
+4. `analyze-main-package-graph.mjs --check` -- source dependency graph validation
+5. `analyze-main-chunk-graph.mjs --check` -- chunk layering validation
 
 ### Step 4: Start development server
 
@@ -134,31 +113,19 @@ pnpm dev:main     # Main app only
 | Command | Description |
 |---------|-------------|
 | `pnpm install` | Install all workspace dependencies |
-| `pnpm import:amis` | Build and copy AMIS tgz files into `libs/` |
 | `pnpm import:flux` | Build and copy Flux tgz file into `libs/` |
-| `pnpm import:upstreams` | Import both AMIS and Flux tgz artifacts into `libs/` |
+| `pnpm import:upstreams` | Alias for `pnpm import:flux` |
 | `pnpm refresh:libs` | Refresh lockfile/install from `libs/*.tgz` |
 | `pnpm sync:flux:src` | Sync UI packages from `../nop-chaos-flux` |
-| `pnpm rebuild:amis-flux:build` | Repack AMIS, repack Flux, sync Flux packages, then build this repo |
+| `pnpm rebuild:flux:build` | Repack Flux, sync Flux packages, then build this repo |
 | `pnpm dev` | Start dev server (all packages) |
 | `pnpm dev:main` | Start main app dev server only |
-| `pnpm build` | Build all packages (includes AMIS pre-build check) |
+| `pnpm build` | Build all packages |
 | `pnpm typecheck` | TypeScript type check |
 | `pnpm lint` | ESLint + source artifact check |
 | `pnpm test` | Unit tests (Vitest) |
 | `pnpm test:e2e` | E2E tests (Playwright) |
-| `pnpm pack:amis:deps` | Check that required tgz files exist in `libs/` |
 | `pnpm clean:dist-packages` | Clean repo-local `libs/` tgz cache |
-
-### amis-react19 (sibling repo)
-
-| Command | Description |
-|---------|-------------|
-| `npm install` | Install AMIS workspace dependencies |
-| `npm run pack:nop-chaos` | Build + pack all AMIS packages into tgz |
-| `npm run build --workspace=packages/amis-formula` | Build single package |
-
-**React 19 JSX runtime:** AMIS packages are built with `jsx: "react-jsx"` (modern JSX transform). The ESM build (`esm/` directory) is the path consumed by `nop-chaos-next`'s Vite pipeline. ESM builds skip the `transpileReactCreateElement()` post-processing plugin (CJS-only). Additionally, a `normalizeEsmJsxRuntime()` post-processing step ensures any spurious `createElement` imports/calls introduced by `@rollup/plugin-typescript` are replaced with `jsx()` from `react/jsx-runtime`. This guarantees ESM output produces no mixed-runtime React 19 warnings. Before rebuilding `dist-packages/*.tgz`, run `npm run pack:nop-chaos` from the repo root.
 
 ### nop-chaos-flux (sibling repo)
 
@@ -169,19 +136,18 @@ Two flows exist for Flux integration:
 
 The canonical sync policy now lives in `docs/references/flux-sync-spec.md`.
 
-For a full local refresh across both sibling repos, use the root command in `nop-chaos-next`:
+For a full local refresh of the sibling repo baseline, use the root command in `nop-chaos-next`:
 
 ```bash
-pnpm rebuild:amis-flux:build
+pnpm rebuild:flux:build
 ```
 
 This runs, in order:
 
-1. `pnpm import:amis`
-2. `pnpm import:flux`
-3. `pnpm sync:flux:src`
-4. `pnpm refresh:libs`
-5. `pnpm build`
+1. `pnpm import:flux`
+2. `pnpm sync:flux:src`
+3. `pnpm refresh:libs`
+4. `pnpm build`
 
 ### Guardrails and examples
 
@@ -193,39 +159,7 @@ This runs, in order:
 
 ---
 
-## 5. AMIS Development Workflow
-
-When you need to modify AMIS source code and iterate:
-
-### Option A: Re-import tgz into `libs/` (recommended baseline flow)
-
-Build in amis-react19, then import the rebuilt tgz files into `libs/`:
-
-```bash
-# From nop-chaos-next
-pnpm import:amis
-pnpm refresh:libs
-```
-
-`pnpm import:amis` runs `pack:nop-chaos` in the sibling repo and copies the resulting tgz files into `libs/`.
-
-Override the default amis-react19 path with `AMIS_ROOT`:
-
-```bash
-AMIS_ROOT=/custom/path/to/amis-react19 pnpm import:amis
-```
-
-### Option B: Full tgz rebuild plus refresh
-
-```bash
-pnpm import:amis
-pnpm refresh:libs
-pnpm build
-```
-
----
-
-## 6. Flux Development Workflow
+## 5. Flux Development Workflow
 
 When you need to modify Flux UI components:
 
@@ -240,7 +174,7 @@ pnpm refresh:libs
 pnpm sync:flux:src
 
 # 4. When both tgz baseline and source baseline are involved, rebuild everything end-to-end
-pnpm rebuild:amis-flux:build
+pnpm rebuild:flux:build
 ```
 
 Sync specific packages only:
@@ -268,7 +202,7 @@ Important: this is a runtime-oriented sync, not a full upstream mirror. Test sou
 
 ---
 
-## 7. CI/CD Pipeline
+## 6. CI/CD Pipeline
 
 A minimal CI pipeline:
 
@@ -276,13 +210,11 @@ A minimal CI pipeline:
 # 1. Clone this repo
 git clone <nop-chaos-next-repo-url>
 
-# 2. Optionally clone sibling repos when you need to refresh upstream baselines
-git clone https://gitee.com/canonical-entropy/amis-react19.git
+# 2. Optionally clone the sibling repo when you need to refresh the upstream baseline
 git clone https://gitee.com/canonical-entropy/nop-chaos-flux.git
 
 # 3. Import upstream tgz artifacts into libs/
 cd nop-chaos-next
-pnpm import:amis
 pnpm import:flux
 pnpm refresh:libs
 
@@ -302,7 +234,7 @@ pnpm test:e2e
 
 ---
 
-## 8. Troubleshooting
+## 7. Troubleshooting
 
 ### `pnpm install` fails with tgz not found
 
@@ -310,7 +242,6 @@ pnpm test:e2e
 
 **Fix**:
 ```bash
-pnpm import:amis
 pnpm import:flux
 pnpm refresh:libs
 ```
@@ -327,16 +258,6 @@ cd nop-chaos-next
 pnpm sync:flux:src
 ```
 
-### `ensure-amis-file-deps-built` fails
-
-**Cause**: required AMIS tgz files are not present in `libs/`.
-
-**Fix**:
-```bash
-pnpm import:amis
-pnpm refresh:libs
-```
-
 ### `check-main-external-runtime-deps` reports violations
 
 **Cause**: Shared runtimes (react, react-dom, echarts) resolved to multiple copies.
@@ -349,24 +270,18 @@ pnpm refresh:libs
 
 **Fix**: The build pipeline should catch this. If it happens during dev, check that `resolve.dedupe` and alias entries in `apps/main/vite.config.ts` are active.
 
-### `sync-amis.sh` fails on Windows
-
-**Cause**: Script requires bash (Git Bash, WSL, etc.).
-
-**Fix**: Use Git Bash or WSL. Alternatively, import the tarballs into `libs/`: `pnpm import:amis`.
-
 ---
 
-## 9. Architecture Notes
+## 8. Architecture Notes
 
 ### Why tgz instead of directory links?
 
-Previous versions used `file:../amis-react19/packages/amis` (directory links). The tgz approach was introduced to:
+External upstream artifacts are consumed as tgz files rather than directory links. The tgz approach:
 
 - Provide a hermetic, reproducible dependency artifact
 - Avoid pnpm treating directory links as workspace packages with special resolution
 - Enable CI to cache and verify exact build outputs via integrity hashes
-- Separate the AMIS build concern from nop-chaos-next's build
+- Separate the upstream build concern from nop-chaos-next's build
 
 ### Why source sync for Flux packages?
 
@@ -380,7 +295,7 @@ The long-term plan is to transition Flux packages to a tarball-based distributio
 
 ### Runtime singleton enforcement
 
-`apps/main` and its external AMIS dependencies both depend on shared runtimes like `react` and `echarts`. Without enforcement, pnpm may install separate copies, causing dual-instance crashes at runtime.
+`apps/main` and its external tarball dependencies both depend on shared runtimes like `react` and `echarts`. Without enforcement, pnpm may install separate copies, causing dual-instance crashes at runtime.
 
 The enforcement strategy has two layers:
 

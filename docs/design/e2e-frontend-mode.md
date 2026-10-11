@@ -291,7 +291,7 @@ nop-chaos-next e2e                     nop-entropy e2e
 ```
 
 这两种 e2e 层服务于不同目的且相互补充：
-- **nop-chaos-next e2e**：测试前端行为、模拟边界、AMIS 渲染、CSS 隔离等。纯前端，仅轻量级模拟。
+- **nop-chaos-next e2e**：测试前端行为、模拟边界、Flux 渲染、CSS 隔离等。纯前端，仅轻量级模拟。
 - **nop-entropy e2e**：测试完整集成——真实后端 + 前端渲染。有状态、数据库回溯、RPC 互操作性。
 - **开发模式桥接**：`FRONTEND_DEV_MODE` 允许 nop-entropy e2e 从 nop-chaos-next 的 Vite dev server 获取前端，弥合纯前端测试和完整集成测试之间的差距，无需完整构建周期。
 

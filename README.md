@@ -4,7 +4,7 @@
 
 <div align="center">
 
-**基于 AMIS 的前端应用框架，提供扩展系统和插件化能力。**
+**基于 flux 渲染引擎的前端应用框架，提供扩展系统和插件化能力。**
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
@@ -19,7 +19,7 @@
 
 ## 项目简介
 
-NOP Chaos Next 是基于 AMIS 的前端应用框架，提供完整的扩展系统和插件化能力。它是一个业务应用开发脚手架，允许团队通过声明式配置和插件机制快速构建复杂的企业级应用。
+NOP Chaos Next 是基于 flux 渲染引擎的前端应用框架，提供完整的扩展系统和插件化能力。它是一个业务应用开发脚手架，允许团队通过声明式配置和插件机制快速构建复杂的企业级应用。
 
 适合以下受众：
 
@@ -33,24 +33,24 @@ NOP Chaos Next 是基于 AMIS 的前端应用框架，提供完整的扩展系�
 | ------------ | ------------------------------ | ---------------------------- |
 | **定位**     | 低代码 Runtime 和渲染框架      | 前端应用框架和脚手架         |
 | **核心能力** | 七个 primitives 构建的 runtime | Extension 系统 + Plugin 系统 |
-| **渲染层**   | 自研 renderer 架构             | 基于 AMIS（React 19 迁移版） |
+| **渲染层**   | 自研 renderer 架构             | 基于 flux 渲染引擎           |
 | **使用场景** | 平台团队构建低代码基础设施     | 业务团队构建企业级应用       |
 
 - **Flux** = "如何从 JSON 生成 UI"（底层 runtime）
 - **Next** = "如何构建可扩展的业务应用"（应用框架）
 
-Next 当前从 Flux 同步 `ui`、`theme-tokens`、`tailwind-preset` 三个包，后续将引入 Flux 渲染引擎作为可选的页面渲染层。
+Next 当前从 Flux 同步 `ui`、`theme-tokens`、`tailwind-preset` 三个包，并以 Flux 渲染引擎作为页面渲染层。
 
 ## 核心特性一览
 
-- AMIS 驱动的声明式 UI，已迁移到 React 19；Flux 作为可选渲染层逐步引入
+- Flux 渲染引擎驱动的声明式页面（JSON → UI），基于 React 19
 - Extension 系统：品牌、主题、菜单、语言、系统页的统一配置
 - Plugin 系统：基于 SystemJS 的远程插件加载和隔离
 - 完整的业务页面模板：Dashboard、AI Workbench、Flow Editor、主子表 CRUD
 - 多租户和多主题支持，运行时可切换
 - 国际化（i18n）完整支持
 - Mock 数据和开发工具链
-- 打包优化：AMIS/Flux 按需加载，基于菜单配置动态决定加载策略
+- 打包优化：Flux 渲染引擎按需加载，基于菜单配置动态决定加载策略
 
 ## 项目结构
 
@@ -60,8 +60,6 @@ nop-chaos-next/
 ├── packages/
 │   ├── core/               # 核心工具和类型
 │   ├── shared/             # 共享类型定义
-│   ├── amis-core/          # AMIS 宿主桥接层
-│   ├── amis-react/         # AMIS React 集成
 │   ├── plugin-bridge/      # 插件通信桥
 │   ├── theme-tokens/       # 主题 token（来自 nop-chaos-flux）
 │   ├── tailwind-preset/    # Tailwind 预设（来自 nop-chaos-flux）
@@ -73,8 +71,7 @@ nop-chaos-next/
 │   └── extension-demo/     # Extension 示例
 ├── tests/e2e/              # E2E 测试
 ├── scripts/                # 构建、分析、同步脚本
-├── docs/                   # 文档
-└── amis-guide/             # AMIS 低代码框架开发参考（面向 AI 的精简指南）
+└── docs/                   # 文档
 ```
 
 ## 核心特性
@@ -157,23 +154,21 @@ pnpm site             # 构建并同步到 nop-web-site 部署目录
 
 ### 3. 刷新上游基线（可选）
 
-日常开发无需兄弟仓库。仅当需要从上游重新打包并刷新 `libs/*.tgz` 时，才需把 `amis-react19` / `nop-chaos-flux` 克隆到同一父目录：
+日常开发无需兄弟仓库。仅当需要从上游重新打包并刷新 `libs/*.tgz` 时，才需把 `nop-chaos-flux` 克隆到同一父目录：
 
 ```bash
 cd /path/to/parent
-git clone https://gitee.com/canonical-entropy/amis-react19.git
 git clone https://gitee.com/canonical-entropy/nop-chaos-flux.git
 git clone <本仓库地址>
 ```
 
-| 场景                 | 命令                          |
-| -------------------- | ----------------------------- |
-| 更新 Flux（最常用）  | `pnpm rebuild:flux:build`     |
-| 同时更新 AMIS + Flux | `pnpm rebuild:amis-flux:build` |
+| 场景                | 命令                      |
+| ------------------- | ------------------------- |
+| 更新 Flux（最常用） | `pnpm rebuild:flux:build` |
 
 `pnpm rebuild:flux:build` 一次性完成：上游打包 → 拷贝 `tgz` 到 `libs/` → 同步 `ui/theme-tokens/tailwind-preset` 源码基线 → 刷新 `file` 依赖缓存 → 全量 `build`。
 
-原子命令（`import:amis`、`import:flux`、`refresh:libs`、`sync:flux:src` 等）、AMIS 开发工作流、CI 流水线与常见问题，详见 [构建指南](docs/references/build-guide.md)。
+原子命令（`import:flux`、`refresh:libs`、`sync:flux:src` 等）、Flux 开发工作流、CI 流水线与常见问题，详见 [构建指南](docs/references/build-guide.md)。
 
 ## E2E 测试
 
@@ -184,7 +179,6 @@ E2E 测试使用 Playwright 框架，测试文件位于 `tests/e2e/`。共享测
 | 模式 | 命令 | 说明 |
 |------|------|------|
 | **Mock（默认）** | `pnpm test:e2e` | MSW 拦截 API，纯前端行为测试，无需后端 |
-| **AMIS Prototype** | `pnpm test:e2e:amis-prototype` | 使用 AMIS JSON 原型文件渲染测试 |
 | **Flux Prototype** | `pnpm test:e2e:flux-prototype` | 使用 Flux JSON 原型文件渲染测试 |
 | **Extension Demo** | `pnpm test:e2e:extension-demo` | 测试 extension 系统的 Harbor login 和内置页面 |
 
@@ -250,13 +244,12 @@ pnpm dev:extensions
 - [Mock 数据说明](docs/07-mock-data.md)
 - [样式与交互规则](docs/09-style-interaction-guidelines.md)
 - [后端联调指南](docs/16-backend-integration.md)
-- [AMIS 主题桥接](docs/18-amis-theme-bridge.md)
 
 ## 技术栈
 
 - **框架**：React 19
 - **构建**：Vite 8、TypeScript 6
-- **UI**：AMIS（React 19 迁移版）、TailwindCSS 4
+- **UI**：Flux 渲染引擎、TailwindCSS 4
 - **状态**：Zustand、React Query
 - **路由**：React Router 7
 - **国际化**：i18next
@@ -279,8 +272,6 @@ pnpm dev:extensions
 ## 许可证
 
 MIT — 详见 [LICENSE](LICENSE)。
-
-基于 [Baidu AMIS](https://github.com/baidu/amis) 构建，已迁移到 React 19。
 
 ## 作者微信和微信讨论群
 

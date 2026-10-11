@@ -1,5 +1,7 @@
 # E2E 升级路线图
 
+> **注记**：2026-10-11 起本仓库移除 AMIS 渲染引擎，本文档中双引擎（AMIS/Flux）相关条目为历史记录，当前基线为 flux 单引擎（见 docs/plans/2026-10-11-0001-remove-amis-support-flux-only.md）。
+
 > Mission: `e2e-upgrade` (`missions/e2e-upgrade.json`)
 > 状态：进行中
 > 开始日期：2026-07-20

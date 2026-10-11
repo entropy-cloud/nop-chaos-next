@@ -427,25 +427,7 @@ import { getTableRowClassName } from '@nop-chaos/ui'
 
 ## 7. 第三方样式边界
 
-### 7.1 Amis 集成
-
-Amis 组件拥有独立的 CSS 变量体系，通过两层桥接与宿主主题对接：
-
-| 文件                                         | 职责                                                                        |
-| -------------------------------------------- | --------------------------------------------------------------------------- |
-| `apps/main/src/styles/amis-theme-bridge.css` | 将 Amis CSS 变量（`--colors-brand-*` 等）映射到宿主 Token（`--primary` 等） |
-| `apps/main/src/styles/amis-fix.css`          | 组件级样式修复（Tooltip、Dialog、Table 等）                                 |
-
-**规则**：
-
-- Amis 样式覆盖限定在 `.amis` 和 `.amis-dialog-widget` 选择器内
-- `amis-theme-bridge.css` 只映射 AMIS 自己消费的变量，不允许在局部作用域重写宿主语义 token（如 `--background`）
-- 不全局引入 `amis/lib/helper.css`（会导致类名冲突，详见 `docs/12-amis-helper-css-conflict.md`）
-- 新增 Amis 组件适配写在 `amis-fix.css` 中
-- dialog / modal overlay 与 shared UI overlay 统一使用 `--surface-overlay` 对应的语义色，而不是 `black/xx` 裸色
-- `amis-fix.css` 中不再允许无差别 `transition: all`；如必须保留 `!important`，应仅用于第三方层叠覆盖边界并在 owner 文档中保持说明
-
-### 7.2 通用第三方库规则
+### 7.1 通用第三方库规则
 
 1. 优先使用宿主应用的 Token 和 utility
 2. 避免引入会污染全局类名空间的第三方 helper 样式
@@ -506,8 +488,6 @@ apps/main/src/styles/tailwind.css         ← Tailwind 入口（@import + @confi
 apps/main/src/styles/flux-host-token-extension.css ← host token extension
 apps/main/src/styles/fluxHostTailwindExtension.ts ← host Tailwind extension wiring
 apps/main/src/styles/index.css            ← 应用级工具类和覆盖
-apps/main/src/styles/amis-theme-bridge.css ← Amis 主题映射
-apps/main/src/styles/amis-fix.css          ← Amis 组件修复
 ```
 
 ### 9.2 添加新 CSS 的决策树
@@ -524,9 +504,6 @@ apps/main/src/styles/amis-fix.css          ← Amis 组件修复
 │   └── flux-lib/ui/src/styles/base.css
 ├── 是应用级工具类/覆盖？
 │   └── apps/main/src/styles/index.css
-├── 是 Amis 兼容样式？
-│   ├── amis-theme-bridge.css (变量映射)
-│   └── amis-fix.css (组件修复)
 └── 是扩展包主题？
     └── 扩展包内独立 CSS 文件 + registerThemes()
 ```
@@ -583,7 +560,5 @@ apps/main/src/styles/amis-fix.css          ← Amis 组件修复
 ## 相关文档
 
 - `docs/09-style-interaction-guidelines.md` — 交互反馈与布局规则
-- `docs/12-amis-helper-css-conflict.md` — Amis helper.css 冲突案例
-- `docs/18-amis-theme-bridge.md` — Amis 主题桥接方案
 - `nop-chaos-flux/docs/architecture/styling-system.md` — 参考设计（语义 props、classAliases）
 - `nop-chaos-flux/docs/architecture/theme-compatibility.md` — 参考设计（主题兼容性）

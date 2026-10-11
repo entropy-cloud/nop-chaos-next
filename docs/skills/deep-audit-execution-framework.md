@@ -350,11 +350,9 @@
    b. @nop-chaos/ui 不能依赖 @nop-chaos/core、@nop-chaos/plugin-bridge、apps/*
    c. @nop-chaos/core 只能依赖 @nop-chaos/shared 和 @nop-chaos/ui
    d. @nop-chaos/plugin-bridge 只能依赖 @nop-chaos/shared
-   e. @nop-chaos/amis-core 只能依赖 @nop-chaos/shared
-   f. @nop-chaos/amis-react 只能依赖 @nop-chaos/amis-core、@nop-chaos/shared 和 @nop-chaos/ui（amis-react 使用 ui 组件进行 amis 表单渲染桥接，属于合理架构依赖）
-   g. @nop-chaos/theme-tokens 和 @nop-chaos/tailwind-preset 不能依赖任何运行时包
-   h. apps/main 可以依赖所有 @nop-chaos/* 包
-   i. examples/plugin-demo 只能依赖 peerDependencies 中声明的包
+   e. @nop-chaos/theme-tokens 和 @nop-chaos/tailwind-preset 不能依赖任何运行时包
+   f. apps/main 可以依赖所有 @nop-chaos/* 包
+   g. examples/plugin-demo 只能依赖 peerDependencies 中声明的包
 4. 对每个违规或可疑依赖，指出：
    - 哪个包的 package.json
    - 违规的依赖声明
@@ -671,7 +669,7 @@
    b. RouteRenderer 中的权限检查是否与 Sidebar 的菜单过滤使用了相同的逻辑
    c. 是否有绕过权限守卫直接访问路由的路径
 3. 检查 pageType 分发：
-   a. 每种 pageType（builtin/plugin/amis/flux/iframe/external）的渲染逻辑是否正确
+   a. 每种 pageType（builtin/plugin/flux/iframe/external）的渲染逻辑是否正确
    b. 未知的 pageType 是否有合理的 fallback
    c. 是否有 pageType 判断遗漏
 4. 检查页面注册：
@@ -868,7 +866,7 @@
 目标：识别 any 使用中真正有运行时错误风险的场景，以及公共接口的文档化程度。
 
 特别说明：
-- 动态插件加载边界、SystemJS import map、amis schema 等场景的 any/Record<string, unknown> 是合理的。
+- 动态插件加载边界、SystemJS import map、flux schema 等场景的 any/Record<string, unknown> 是合理的。
 - 不要把"出现 any"本身当成问题，要关注 any 是否导致了真实的运行时错误风险。
 - ShellExtension 的动态配置对象天然是 unknown 语义。
 
@@ -877,7 +875,7 @@
 1. 搜索所有 explicit any 使用（: any, as any, <any>, any[]）：
    a. 按包分组统计 any 使用频率
    b. 对每个 any 判断其合理性：
-      - 合理：动态插件配置、SystemJS 返回值、amis schema、第三方库回调
+      - 合理：动态插件配置、SystemJS 返回值、flux schema、第三方库回调
       - 可疑：内部已有更精确类型但未使用、类型断言链过长
       - 危险：有证据表明导致了运行时错误的 any
 2. 检查类型断言链：

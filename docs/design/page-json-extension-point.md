@@ -2,10 +2,9 @@
 
 > 本文档定义 extension 系统对页面 JSON 的后处理扩展机制。
 
-> **上下文**：ShellExtension 当前仅支持启动时配置注入（品牌、主题、语言、内置页面等）。页面 JSON 在加载后直接经过内部转换流水线（AMIS 的 `transformPageJson` / Flux 的直接渲染），不支持 extension 级运行时后处理。
+> **上下文**：ShellExtension 当前仅支持启动时配置注入（品牌、主题、语言、内置页面等）。页面 JSON 在加载后直接进入 Flux 渲染流水线，不支持 extension 级运行时后处理。
 
 > **重要**：本设计经过代码库审计后更新。关键发现：
-> - `AmisPageRoute.tsx` 实际位于 `packages/amis-react` 包中，该包**不**依赖 `@nop-chaos/extension-host`，因此 AMIS 侧的 extension point 必须提升到 `apps/main` 层
 > - Flux 侧 page 加载有两条路径（`FluxRouteRenderer` 直接调用 + 内部 `loadPage`），两者都需要 transformer 覆盖
 > - 详见下文 §5.3 应用位置
 
@@ -31,13 +30,13 @@ export interface PageTransformerContext {
   /** 页面 schema 路径 */
   schemaPath: string;
   /** 页面渲染引擎类型 */
-  pageType: 'amis' | 'flux';
+  pageType: 'flux';
 }
 
 /**
  * 转换函数，接收页面 JSON，返回修改后的 JSON。
  * 返回 undefined 或 void 表示不修改（保持输入不变）。
- * 使用泛型 T 以保留具体 schema 类型信息（AMIS Schema / FluxSchema）。
+ * 使用泛型 T 以保留具体 schema 类型信息（如 FluxSchema）。
  */
 export type PageTransformFn<T = Record<string, unknown>> = (
   schema: T,
@@ -146,16 +145,7 @@ Transformer 一旦注册即全局生效，直到页面卸载。注册顺序按 e
 
 ### 5.2 执行时机
 
-Transformer 在页面 JSON 加载完成后立即执行。具体管道因渲染引擎而异：
-
-**AMIS 流水线**：
-```
-provider.getPage(schemaPath)
-  → fetchAmisPage(schemaPath)
-    → withPageCache(...) → 返回深拷贝 ← applyPageTransformers 在此应用
-  → AmisPageRoute setSchema
-    → AmisSchemaPage transformPageJson + bindActions → render
-```
+Transformer 在页面 JSON 加载完成后立即执行：
 
 **Flux 流水线（初始加载）**：
 ```
@@ -172,51 +162,11 @@ loadPage(path, signal)
   → Flux 渲染器接收 transform 后的 schema
 ```
 
-> **缓存说明**：`fetchAmisPage` 使用 `withPageCache`（LRU 缓存），返回的是缓存值的深拷贝（`cloneValue`）。Transformer 修改深拷贝后的对象，不影响缓存。每次页面访问都从头执行 transformer。
+> **缓存说明**：内部导航通过 `adapter.loadPage` 走 `withPageCache`，返回的是缓存值的深拷贝。Transformer 修改深拷贝后的对象，不影响缓存。每次页面访问都从头执行 transformer。
 >
-> `fetchFluxPage` 当前在 `FluxRouteRenderer` 中**不经过缓存**直接调用（初始加载）；内部 Flux 导航通过 `adapter.loadPage` 走 `withPageCache`。详见 §5.3 的集成位置说明。
+> `fetchFluxPage` 在 `FluxRouteRenderer` 中**不经过缓存**直接调用（初始加载）；内部 Flux 导航通过 `adapter.loadPage` 走 `withPageCache`。详见 §5.3 的集成位置说明。
 
 ### 5.3 应用位置
-
-#### AMIS 侧
-
-**不可行方案（已否决）**：在 `packages/amis-react/src/components/AmisPageRoute.tsx` 中直接导入 `@nop-chaos/extension-host`。
-
-原因：`packages/amis-react/package.json` 不依赖 `@nop-chaos/extension-host`，且不应新增该依赖——`amis-react` 是通用 AMIS 渲染包，不应引入 extension 系统概念。
-
-**采用方案**：在 `apps/main/src/amis/providers.ts` 中包装 `mainAmisPageProvider.getPage`，拦截 API 返回后立即应用 transformer：
-
-```ts
-// apps/main/src/amis/providers.ts
-import { applyPageTransformers } from '@nop-chaos/extension-host';
-
-export const mainAmisPageProvider: AmisPageProvider = {
-  async getPage(schemaPath) {
-    const schema = await fetchAmisPage(schemaPath);
-    return applyPageTransformers(schema, {
-      schemaPath,
-      pageType: 'amis',
-    });
-  },
-};
-```
-
-选择此位置的理由：
-
-| 条件 | 满足情况 |
-|------|---------|
-| `apps/main` 可以依赖 `@nop-chaos/extension-host` | ✅（已存在于 `package.json`） |
-| 无包边界违规 | ✅（都在 `apps/main` 内） |
-| 不侵入共享包 `packages/amis-react` | ✅ |
-| 对 `AmisPageRoute` 透明（无需改动） | ✅ |
-| transformer 执行时机位于 API 返回后、setSchema 前 | ✅ |
-| 可复用现有缓存（`fetchAmisPage` 的 `withPageCache`） | ✅ |
-
-**替代方案**：在 `apps/main/src/services/pageApi.ts` 的 `fetchAmisPage` 返回前应用 transformer。
-优点：集中一处，所有调用方（包括未来新增的 AMIS 页面加载方式）都自动获得 transformer。
-缺点：`pageApi.ts` 是通用服务层，引入 extension 概念可能造成职责混淆。当前选择 provider 层更符合关注点分离原则。
-
-#### Flux 侧
 
 Flux 的页面加载有两条路径，需要全面覆盖：
 
@@ -261,19 +211,7 @@ loadPage: (path: string, signal?: AbortSignal) =>
 
 ## 6. 与现有机制的关系
 
-### 6.1 与 AMIS transformPageJson 的关系
-
-| 维度 | `applyPageTransformers` | `transformPageJson` |
-|------|------------------------|---------------------|
-| 所有者 | extension 系统 | amis-core 内部 |
-| 执行阶段 | API 返回后立即 | 渲染前，在 AmisSchemaPage 内 |
-| 可见范围 | 全 page JSON | 递归遍历每个节点 |
-| 覆盖范围 | AMIS + Flux | 仅 AMIS |
-| 注册方 | 任意 ShellExtension | 仅宿主代码通过 `registerXuiComponent` |
-
-`applyPageTransformers` 先于 `transformPageJson` 执行。Extension transformer 可以修改 schema 后再进入 AMIS 的角色守卫 / XUI 组件解析流程。
-
-### 6.2 与 XUI Component Registry 的关系
+### 6.1 与 XUI Component Registry 的关系
 
 `registerXuiComponent` 是节点级组件替换，作用于 `xui:component` 标记的单个节点。
 
@@ -293,7 +231,6 @@ loadPage: (path: string, signal?: AbortSignal) =>
 
 - `packages/extension-host` 当前依赖 `packages/shared`（类型），新增 `pageTransformers.ts` 不引入额外依赖
 - `apps/main`（渲染器、provider、bootstrap）已经依赖 `@nop-chaos/extension-host`（通过 `package.json`），因此可以直接 import
-- `packages/amis-react/src/components/AmisPageRoute.tsx` **不导入** `@nop-chaos/extension-host`，也不应导入——transformer 应用点位于 `apps/main` 层的 provider 包装中
 - 如果未来其他包的渲染器（如 `packages/core` 中的通用页面路由）需要应用 transformer，考虑将 registry 下移到 `packages/shared` 或 `packages/core`
 
 ### 8.2 类型安全
@@ -305,15 +242,11 @@ loadPage: (path: string, signal?: AbortSignal) =>
 
 ### 8.3 当前选择
 
-为保持最小改动，当前选择在 `apps/main` 层（`apps/main/src/amis/providers.ts` 和 `apps/main/src/flux/FluxRouteRenderer.tsx` / `adapter.ts`）调用 `applyPageTransformers`。registry 位于 `packages/extension-host`。
-
-AMIS 侧不修改 `packages/amis-react` 的 `AmisPageRoute.tsx`，而是包装 provider 层——该方式对共享渲染器透明，无包边界违规。
+为保持最小改动，当前选择在 `apps/main` 层（`apps/main/src/flux/FluxRouteRenderer.tsx` / `adapter.ts`）调用 `applyPageTransformers`。registry 位于 `packages/extension-host`。
 
 ### 8.4 缓存一致性
 
-`fetchAmisPage` 内部有 LRU 缓存（`pageCache`），返回的是缓存值的深拷贝（`cloneValue`）。Transformer 修改深拷贝后的对象，不影响缓存。每次应用 transformer 都产生新的转换结果。
-
-Flux 侧，`FluxRouteRenderer` 直接调用 `fetchFluxPage`（无缓存），transformer 每次执行。内部 Flux 导航通过 `adapter.loadPage` 走 `withPageCache`（返回深拷贝），同样不影响缓存。
+内部 Flux 导航通过 `adapter.loadPage` 走 `withPageCache`（返回深拷贝），Transformer 修改深拷贝后的对象，不影响缓存。`FluxRouteRenderer` 直接调用 `fetchFluxPage`（无缓存），transformer 每次执行。
 
 ## 9. 相关文件
 
@@ -324,7 +257,5 @@ Flux 侧，`FluxRouteRenderer` 直接调用 `fetchFluxPage`（无缓存），tra
 | `packages/extension-host/src/pageTransformers.ts` | Registry + 执行引擎（新增） |
 | `packages/extension-host/src/index.ts` | 导出公共 API（修改） |
 | `apps/main/src/extensions/bootstrap.ts` | Bootstrap 注册 transformer（修改） |
-| `apps/main/src/amis/providers.ts` | AMIS 流水线应用点：包装 `mainAmisPageProvider.getPage`（修改） |
 | `apps/main/src/flux/FluxRouteRenderer.tsx` | Flux 初始加载流水线应用点（修改） |
 | `apps/main/src/flux/adapter.ts` | Flux 内部导航 `loadPage` 流水线应用点（修改） |
-| `packages/amis-react/src/components/AmisPageRoute.tsx` | **不修改**——共享包无需感知 extension 机制 |

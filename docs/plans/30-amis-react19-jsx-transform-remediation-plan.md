@@ -1,9 +1,10 @@
 # 30 AMIS React 19 JSX Transform Remediation Plan
 
-> Plan Status: completed
-> Last Reviewed: 2026-07-20
+> Plan Status: superseded
+> Last Reviewed: 2026-10-11
+> Supersession Note: 2026-10-11 本仓库移除 AMIS 渲染引擎（plan `2026-10-11-0001-remove-amis-support-flux-only.md`），AMIS JSX transform 治理随引擎一并失效；本计划的历史价值保留，完整 amis 实现见 `archive/amis-support` 分支。
 > Source: `docs/analysis/2026-05-27-amis-react19-outdated-jsx-transform/summary.md`, `docs/references/build-guide.md`, `C:\can\nop\amis-react19` current live baseline
-> Related: `docs/design/amis-flux-rendering-engine-integration.md`, `docs/design/amis-theme-bridge.md`, `docs/references/build-guide.md`
+> Related: `docs/design/amis-flux-rendering-engine-integration.md`, `docs/design/amis-theme-bridge.md`, `docs/references/build-guide.md`（均已于 2026-10-11 删除，见归档分支）
 
 ## Purpose
 

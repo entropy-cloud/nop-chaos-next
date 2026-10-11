@@ -84,6 +84,6 @@ apps/main/src/services/
 
 - 验证真实接口字段结构
 - 验证真实鉴权与会话恢复
-- 验证 amis schema/dict 协议兼容性
+- 验证 flux schema/dict 协议兼容性
 
 这些场景应参考：`docs/16-backend-integration.md`

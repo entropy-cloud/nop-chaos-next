@@ -31,7 +31,6 @@ This `docs/` tree is the durable memory and routing surface for `nop-chaos-next`
 | Look up a past subtle regression                                | `docs/bugs/00-bug-fix-note-writing-guide.md`          | the relevant file in `docs/bugs/`                                            |
 | Check build and setup workflow                                  | `docs/references/build-guide.md`                      | the relevant design/spec file                                                |
 | Record or review testing notes                                  | `docs/testing/index.md`                               | the relevant dated testing note                                              |
-| Look up AMIS component fields, expressions, events, or patterns | `../amis-guide/README.md`                             | the relevant file under `../amis-guide/`                                     |
 
 ## Directory Roles
 
@@ -46,10 +45,6 @@ This `docs/` tree is the durable memory and routing surface for `nop-chaos-next`
 - `docs/input/` - raw external input material
 - `docs/backlog/` - mission roadmap files (work item queues for mission-driven development)
 - `missions/` - mission configuration files (project root, not `docs/`)
-
-## Sibling References (outside `docs/`)
-
-- `../amis-guide/` - AMIS (JSON-to-React 低代码框架) 面向 AI 的精简开发参考。组件字段查 `amis-guide/amis-types/*.d.ts`（字段知识源），常用代码段看 `amis-guide/01-quickstart.md`，跨组件机制（表达式/API/事件/数据流）看 `amis-guide/02-reference.md`，业务场景解法看 `amis-guide/design-patterns/`。入口为 `amis-guide/README.md`。
 
 ## Design (`design/`)
 
@@ -67,8 +62,6 @@ Feature and page design documents. See [`design/index.md`](./design/index.md) fo
 | [layout-settings.md](./design/layout-settings.md)                                               | Layout settings design                 |
 | [extension-system.md](./design/extension-system.md)                                             | Extension system                       |
 | [backend-integration.md](./design/backend-integration.md)                                       | Backend integration guide              |
-| [amis-theme-bridge.md](./design/amis-theme-bridge.md)                                           | AMIS theme bridge                      |
-| [amis-flux-rendering-engine-integration.md](./design/amis-flux-rendering-engine-integration.md) | AMIS/Flux rendering engine integration |
 | [icon-system.md](./design/icon-system.md)                                                       | Icon system design                     |
 | [submit-concurrency-guard.md](./design/submit-concurrency-guard.md)                             | Submit concurrency guard spec          |
 | [index.md](./design/index.md)                                                                   | Design docs purpose and rules          |
@@ -76,7 +69,7 @@ Feature and page design documents. See [`design/index.md`](./design/index.md) fo
 | [package-exports-spec.md](./design/package-exports-spec.md)                                     | Package exports spec                   |
 | [styling-system-specification.md](./design/styling-system-specification.md)                     | Styling system specification           |
 | [e2e-frontend-mode.md](./design/e2e-frontend-mode.md)                                           | E2E 测试前端模式：Vite dev vs nop-web-site JAR |
-| [e2e-shared-infrastructure.md](./design/e2e-shared-infrastructure.md)                           | E2E 测试共享基础设施：PageObject、双引擎适配器、代码分发 |
+| [e2e-shared-infrastructure.md](./design/e2e-shared-infrastructure.md)                           | E2E 测试共享基础设施：PageObject、引擎适配器、代码分发 |
 
 ## References (`references/`)
 
@@ -176,8 +169,7 @@ External reference material and design inputs.
 - **Setup and build**: `references/build-guide.md` for full build instructions
 - **Flux sync policy**: `references/flux-sync-spec.md`
 - **Plugin development**: `examples/plugin-dev-guide.md` with `design/plugin-system.md` as reference
-- **Rendering engines**: `design/amis-flux-rendering-engine-integration.md`, `design/amis-theme-bridge.md`
-- **AMIS framework reference**: `../amis-guide/README.md` for framework knowledge; fields in `../amis-guide/amis-types/`, patterns in `../amis-guide/design-patterns/`
+- **Flux rendering engine**: `design/overview.md` for the rendering architecture, `design/page-json-extension-point.md` for flux pages
 - **Bundle dependency optimization**: `skills/README.md`, `skills/main-bundle-dependency-governance.md`, `design/main-bundle-dependency-spec.md`
 - **Backend integration**: `design/backend-integration.md`
 - **Extension system**: `design/extension-system.md`, `examples/extension-generator.md`

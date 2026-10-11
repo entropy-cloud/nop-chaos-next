@@ -1,6 +1,6 @@
 # E2E 测试共享基础设施设计
 
-> 当前生效的设计文档，定义跨项目统一的 E2E 测试基础设施：PageObject 模式、AMIS/Flux 双引擎适配、共享代码存放与分发策略。
+> 当前生效的设计文档，定义跨项目统一的 E2E 测试基础设施：PageObject 模式、flux 引擎适配、共享代码存放与分发策略。
 >
 > 实施路线图见 `docs/backlog/e2e-upgrade-roadmap.md`，由 Mission `e2e-upgrade`（`missions/e2e-upgrade.json`）驱动。
 
@@ -14,7 +14,7 @@ Nop 平台生态中有三个独立项目各自维护 E2E 测试：
 | **nop-entropy** | `nop-entropy-e2e/` (3 pkg) | ~15 spec | `nop-web-site` JAR (Quarkus) | Quarkus real backend |
 | **nop-app-erp** | `tests/e2e/` | ~180 spec | `app-erp-all` uber-jar（含 `nop-web-site` 依赖） | Quarkus uber-jar real backend |
 
-三个项目存在大量重复的基础设施代码——页面交互的定位器逻辑、AMIS/Flux 的 DOM 差异、登录认证、RPC/GraphQL 客户端。同时，它们都在向双引擎（AMIS + Flux）迁移，需要一个统一抽象层。
+三个项目存在大量重复的基础设施代码——页面交互的定位器逻辑、渲染引擎的 DOM 差异、登录认证、RPC/GraphQL 客户端，需要一个统一抽象层。
 
 ## Current State 分析
 
@@ -22,26 +22,24 @@ Nop 平台生态中有三个独立项目各自维护 E2E 测试：
 
 - 无 PageObject，全部 ad-hoc 选择器内联在 spec 中
 - 唯一共享工具：`support/auth.ts`（mock 登录 + route interception）
-- 选择器模式混乱：`data-testid`、`data-slot`、AMIS `.cxd-*` CSS 类混用
+- 选择器模式：`data-testid`、`data-slot` 混用
 - 通过 `PLAYWRIGHT_APP_MODE` env var 切换 mock/prototype/extension-demo 模式
 - 前端 dev 模式：Vite dev server（port 4173，代理 API 到 `localhost:8080`）
 
 ### nop-entropy-e2e 现状
 
-- `packages/e2e-shared` 提供 `LoginPage`、`BasePage`、`AmisCrudPage`
-- AMIS 专用：通过 `AMIS` 常量导出 `.cxd-*` CSS 选择器
+- `packages/e2e-shared` 提供 `LoginPage`、`BasePage` 与本地 CRUD PageObject
 - 提供 `loginRpc()` / `rpc()` RPC 辅助函数（Nop RPC 协议）
-- 无 Flux 适配器，无引擎切换能力
 - 每个 e2e 包的 `playwright.config.ts` 各自重复
 
 ### nop-app-erp 现状
 
-- 最成熟的架构：`tests/e2e/pages/` 完整的 PageObject + 双引擎适配器
-- `EngineAdapter` 接口：`AmisAdapter` + `FluxAdapter` 实现
+- 最成熟的架构：`tests/e2e/pages/` 完整的 PageObject + 引擎适配器
+- `EngineAdapter` 接口：`FluxAdapter` 实现
 - `BasePage` → `CrudListPage` + `FormDialog`
 - `GraphQLClient`：中心化 GraphQL 操作（增删改查、自定义 mutation/query）
 - `Navigation`：登录 + hash 路由导航
-- 引擎切换：`E2E_ENGINE=flux` env var，`getEngine()` 全局工厂
+- 引擎适配：`getEngine()` 全局工厂
 - 自定义 Playwright fixtures：`engine` 注入、console error 捕获
 - `Navigation.login()` 在每个 `BasePage.goto()` 调用时执行完整浏览器登录（暂未实现全局 setup + storageState 复用）
 - 纯 RPC 测试（无浏览器）和浏览器测试混用
@@ -49,8 +47,8 @@ Nop 平台生态中有三个独立项目各自维护 E2E 测试：
 ### 共同问题
 
 1. **PageObject 模式不统一** — 有的有、有的无、有的不完整
-2. **AMIS/Flux 双引擎无统一抽象** — 除了 nop-app-erp，其他项目只能测 AMIS
-3. **选择器重复** — `.cxd-*`、`data-testid`、`data-slot` 等常量散落各处
+2. **引擎适配无统一抽象** — 各项目引擎适配能力不均，需要统一的 `EngineAdapter` 抽象
+3. **选择器重复** — `data-testid`、`data-slot` 等常量散落各处
 4. **登录认证各自实现** — mock/RPC/浏览器三种模式不共享
 5. **API 客户端不统一** — RPC 协议 vs GraphQL，各自封装
 6. **前端来源切换无统一方案** — nop-chaos-next 有 `PLAYWRIGHT_APP_MODE`，nop-entropy-e2e 规划了 `FRONTEND_DEV_MODE`，nop-app-erp 使用 `nop-web-site` JAR
@@ -65,8 +63,8 @@ Nop 平台生态中有三个独立项目各自维护 E2E 测试：
 │  ┌─────────────┐  ┌──────────────┐  ┌───────────────────────┐  │
 │  │ EngineAdapter│  │  PageObjects │  │    API Clients        │  │
 │  │  (interface) │  │              │  │                       │  │
-│  │  AmisAdapter │  │  BasePage    │  │  GraphQLClient        │  │
-│  │  FluxAdapter │  │  CrudListPage│  │  RpcClient            │  │
+│  │  FluxAdapter │  │  BasePage    │  │  GraphQLClient        │  │
+│  │              │  │  CrudListPage│  │  RpcClient            │  │
 │  │              │  │  FormDialog  │  │  (Nop RPC protocol)   │  │
 │  └──────┬───────┘  └──────┬───────┘  └──────────┬────────────┘  │
 │         │                 │                      │               │
@@ -125,38 +123,27 @@ export interface CrudPageConfig {
 }
 ```
 
-### 引擎选择器分界
+### 引擎选择器分界（FluxAdapter）
 
-| 交互 | AMIS 适配器 | Flux 适配器 |
-|------|------------|------------|
-| CRUD 容器 | `#main-content, main, .cxd-Page` | `[data-slot="crud-table"]` |
-| 表格 | `.cxd-Crud, .cxd-Table` | `[data-slot="crud-table"] .nop-table` |
-| 行 | `tr, .cxd-Table-row` | `tbody tr[data-slot="table-row"]` |
-| 单元格 | `> td:nth-child(N)` | `[data-field="fieldName"]` |
-| 新增按钮 | `button:has(.fa-plus)` | `[data-testid="btn-add"]` |
-| 行操作 | AMIS popover dropdown | `getByRole('button')` / `data-testid` |
-| 对话框 | `.cxd-Modal, .cxd-Dialog` | `[data-slot="dialog-surface"]` |
-| 表单字段 | `input[name="fieldName"]` | `getByLabel('Field Label')` |
-| 提交按钮 | `getByRole('button', { name: /确定|确认|保存|Confirm|Save/ })` | 同上 |
-| 下拉选择 | `document.querySelectorAll` AMIS menu | `getByRole('option')` |
-| 日期输入 | `.cxd-Form-item` + label + input | `getByLabel(labelText)` |
+| 交互 | Flux 适配器 |
+|------|------------|
+| CRUD 容器 | `[data-slot="crud-table"]` |
+| 表格 | `[data-slot="crud-table"] .nop-table` |
+| 行 | `tbody tr[data-slot="table-row"]` |
+| 单元格 | `[data-field="fieldName"]` |
+| 新增按钮 | `[data-testid="btn-add"]` |
+| 行操作 | `getByRole('button')` / `data-testid` |
+| 对话框 | `[data-slot="dialog-surface"]` |
+| 表单字段 | `getByLabel('Field Label')` |
+| 提交按钮 | `getByRole('button', { name: /确定|确认|保存|Confirm|Save/ })` |
+| 下拉选择 | `getByRole('option')` |
+| 日期输入 | `getByLabel(labelText)` |
 
-### 实现注意事项（AMIS 引擎实战经验）
+### 实现注意事项
 
-以下经验来自 nop-entropy-e2e 全量适配（38/38 通过）的实战调试。
+以下经验来自跨项目 E2E 适配的实战调试。
 
-#### 1. 三种 AMIS 下拉组件不可混用
-
-| 组件 | DOM 结构 | 用途 |
-|------|---------|------|
-| `Select` | `.cxd-Select` → `.cxd-Select-menu` → `.cxd-Select-option` | 表单字段下拉选择 |
-| `DropDownButton` | `button:has-text("更多")` → `.cxd-DropDown-menu` → `li.cxd-DropDown-button` | 行操作折叠菜单 |
-| `.cxd-DropDown-menuItem` | **不存在于 AMIS 源码** | — |
-
-`AmisAdapter.selectOption()` 用 `[data-amis-name="字段名"]` 定位 form-item 后选 `.cxd-Select-option`。
-`AmisAdapter.rowAction()` 先找行内直接按钮，找不到则展开"更多"后找 `li.cxd-DropDown-button`。
-
-#### 2. `position: fixed` 对话框需原生 DOM click
+#### 1. `position: fixed` 对话框需原生 DOM click
 
 nop-chaos-next 的删除确认对话框使用自定义 alert-dialog（`data-slot="alert-dialog-content"`，`position: fixed`）。Playwright 的 locator click 在这类元素上可能**静默失败**（不抛异常但不触发事件处理器）。
 
@@ -175,15 +162,11 @@ await page.evaluate(() => {
 });
 ```
 
-#### 3. AMIS CRUD 搜索表单
+#### 2. CRUD 搜索表单
 
-搜索表单在 `.cxd-Table-searchableForm` 内，filter input 命名为 `filter_<字段名>__contains`。搜索按钮是 `button[type="submit"]`。**不要**点 `.fa-sync` 刷新按钮——它会重置 filter。
+搜索表单的 filter input 命名为 `filter_<字段名>__contains`。搜索按钮是 `button[type="submit"]`。**不要**点刷新按钮——它会重置 filter。
 
-#### 4. AMIS 表单字段定位用 `data-amis-name`
-
-AMIS form-item 元素有 `data-amis-name="字段名"` 属性。编辑表单中的输入框：`[data-amis-name="字段名"] input`。查看（只读）对话框中的静态值：`[data-amis-name="字段名"] .cxd-Form-static`。
-
-#### 5. DOM 诊断优先于截图
+#### 3. DOM 诊断优先于截图
 
 调试 Playwright locator 问题时，优先用 `page.evaluate()` 检查 `innerHTML`、`getComputedStyle`、`getBoundingClientRect`、`offsetParent`，而非截图。截图只能看到视觉效果，无法判断 `pointer-events`、`z-index`、`display` 等影响点击的 CSS 属性。
 
@@ -277,9 +260,9 @@ export class RpcClient {
 
 ```typescript
 // engine.ts
-export type EngineType = 'amis' | 'flux';
-export function getEngineType(): EngineType;          // 读 E2E_ENGINE env var
-export function createEngine(type?: EngineType): EngineAdapter;
+export type EngineType = 'flux';
+export function getEngineType(): EngineType;          // 恒返回 'flux'（2026-10-11 起 host 移除 AMIS，双引擎矩阵收敛为 flux 单引擎）
+export function createEngine(type?: EngineType): EngineAdapter;  // 恒返回 FluxAdapter
 export function getEngine(): EngineAdapter;           // 缓存单例
 
 // fixtures.ts
@@ -321,7 +304,6 @@ const baseURL = process.env.BASE_URL ?? (
 
 | 变量 | 默认值 | 描述 | 适用范围 |
 |------|--------|------|---------|
-| `E2E_ENGINE` | `amis` | 引擎选择：`amis` / `flux` | 所有项目 |
 | `E2E_AUTH_MODE` | `browser` | 登录方式：`browser` / `rpc` | 有真实后端的项目 |
 | `FRONTEND_DEV_MODE` | (unset) | 启用 Vite dev server 模式 | 需要调试前端的项目 |
 | `FRONTEND_PORT` | `4173` | Vite dev server 端口 | 同上 |
@@ -352,7 +334,6 @@ nop-chaos-next/
     src/index.ts
     src/types.ts
     src/engine.ts
-    src/AmisAdapter.ts
     src/FluxAdapter.ts
     src/Page.ts
     src/CrudListPage.ts
@@ -396,13 +377,12 @@ nop-chaos-next/
 1. 创建 `packages/e2e-shared/` 目录，从 nop-app-erp 的 `pages/` 提取核心接口 + 适配器
 2. 适配 nop-chaos-next 的 mock 登录模式（`support/auth.ts` 的 login pattern 作为 `MockAuthAdapter`）
 3. 改造 `tests/e2e/` 中的 spec 文件逐步采用 PageObject
-4. 新增 `playwright.config.ts` 中的 `E2E_ENGINE` 支持
-5. 在 `playwright.config.ts` 中增加 `BASE_URL` 作为 `PLAYWRIGHT_BASE_URL` 的别名，两者任一设置均可跳过内置 webServer
+4. 在 `playwright.config.ts` 中增加 `BASE_URL` 作为 `PLAYWRIGHT_BASE_URL` 的别名，两者任一设置均可跳过内置 webServer
 
 ### Phase 2：nop-entropy-e2e 升级
 
 1. 通过 sync 脚本将共享库同步到 `nop-entropy-e2e/packages/e2e-shared/`
-2. 替换现有 AMIS-only 的 `AmisCrudPage` 为双引擎 `CrudListPage`
+2. 替换现有本地 CRUD PageObject 为共享库的 `CrudListPage`
 3. 加入 `FRONTEND_DEV_MODE` 支持（见 `docs/design/e2e-frontend-mode.md`）
 4. 统一登录方式（`RpcClient.loginRpc` → 与 Navigation 集成）
 
@@ -410,21 +390,21 @@ nop-chaos-next/
 
 1. 通过 sync 脚本将共享库同步到 `tests/e2e/pages/`
 2. nop-app-erp 现有的 `pages/` 代码已经是共享库的基础——迁移意味着：
-   - 删除本地 `AmisAdapter.ts`、`FluxAdapter.ts`、`types.ts`、`engine.ts`、`Page.ts`、`CrudListPage.ts`、`FormDialog.ts`、`GraphQLClient.ts`
+   - 删除本地 `FluxAdapter.ts`、`types.ts`、`engine.ts`、`Page.ts`、`CrudListPage.ts`、`FormDialog.ts`、`GraphQLClient.ts`
    - 改为 import from shared package
    - 保留项目特有的 `_helper.ts`、`Navigation.ts`（如果覆盖了默认行为）
 3. 统一 env var 命名（如有不兼容，做重命名过渡）
 
 ### 兼容性保障
 
-- `nop-app-erp` 现有的 `E2E_ENGINE` env var 保持兼容，共享库继续使用同名变量
+- 引擎适配已收敛为 flux 单引擎：`createEngine()` 恒返回 `FluxAdapter`，历史 `E2E_ENGINE` 变量不再影响适配器选择
 - `nop-entropy-e2e` 现有 `loginRpc()` / `rpc()` 导出保持兼容（共享库提供相同签名）
 - 每个项目的 `playwright.config.ts` 保持不变形（配置模板由各项目维护，不放入共享库）
 - 项目特有 `_helper.ts` 模式保留——共享库提供基础设施，业务逻辑辅助函数在各项目本地定义
 
 ## 设计原则
 
-1. **引擎差异封装在 Adapter 内** — spec 代码不出现 `if (amis) ... else ...`
+1. **引擎差异封装在 Adapter 内** — spec 代码不出现引擎分支判断
 2. **测试按业务字段名操作** — `setField('userName', 'nop')`，不直接操作 DOM
 3. **条件等待** — 使用 engine 提供的容器定位器，消除硬编码 timeouts
 4. **API 操作中心化** — GraphQL/RPC 客户端统一管理，不在 spec 中拼接查询
@@ -443,7 +423,6 @@ packages/e2e-shared/
 │   ├── index.ts                  # 公共导出
 │   ├── types.ts                  # EngineAdapter 接口 + CrudPageConfig + 常量
 │   ├── engine.ts                 # getEngine() / createEngine() 工厂
-│   ├── AmisAdapter.ts            # AMIS 引擎实现 (.cxd-* selectors)
 │   ├── FluxAdapter.ts            # Flux 引擎实现 (data-slot / data-testid)
 │   ├── Page.ts                   # BasePage 抽象基类
 │   ├── CrudListPage.ts           # CRUD 列表页面对象
@@ -469,8 +448,7 @@ packages/e2e-shared/
 现有 `e2e-shared` 中的：
 - `rpc/rpc-helper.ts` → 迁移到共享库的 `RpcClient`
 - `pages/login-page.ts` → 迁移到共享库的 `Navigation` + `BasePage`
-- `pages/amis-crud-page.ts` → 被共享库的 `CrudListPage` + `FormDialog` 替代
-- `helpers/amis-selectors.ts` → 合并到 `AmisAdapter`
+- 本地 CRUD PageObject → 被共享库的 `CrudListPage` + `FormDialog` 替代
 - `helpers/modal-helper.ts` → 合并到 `FormDialog`
 - `helpers/table-helper.ts` → 合并到 `CrudListPage`
 - `helpers/form-helper.ts` → 合并到 `FormDialog`
@@ -481,13 +459,13 @@ packages/e2e-shared/
 现有的 `pages/` 代码是共享库的直接前身。迁移后：
 - 共享库取走通用部分（EngineAdapter、BasePage、CrudListPage、FormDialog、GraphQLClient、Navigation）
 - nop-app-erp 保留项目特有的 `_helper.ts` 和 spec
-- `Navigation.ts` 中的 `login()` 实现（填 `input[name="username"]` / `input[name="password"]`）可作为 `AmisAdapter` 的默认实现进入共享库
+- `Navigation.ts` 中的 `login()` 实现（填 `input[name="username"]` / `input[name="password"]`）可作为共享库 `Navigation` 的默认登录实现
 
 ## Env Var 兼容性
 
 | 项目现有变量 | 统一变量 | 兼容措施 |
 |-------------|---------|---------|
-| nop-app-erp: `E2E_ENGINE` | `E2E_ENGINE` | 同名，完全兼容 |
+| nop-app-erp: `E2E_ENGINE` | （已失效） | 共享库已收敛为 flux 单引擎，该变量不再影响适配器选择 |
 | nop-app-erp: `E2E_USER` / `E2E_PASSWORD` | `E2E_USER` / `E2E_PASSWORD` | 同名，完全兼容 |
 | nop-entropy-e2e: `PORT` | `PORT` | 保留，`FRONTEND_DEV_MODE` 时读 `FRONTEND_PORT` |
 | nop-entropy-e2e: `BASE_URL` | `BASE_URL` | 同名，语义不变 |
@@ -510,4 +488,4 @@ packages/e2e-shared/
 | `NOP_*` | `NOP_CHAOS_NEXT_DIR` | 与项目路径相关，非测试语义配置 |
 | 无前缀 | `BASE_URL`、`SKIP_WEBSERVER`、`PORT` | 已有 Playwright 常用变量名，保留不重名以降低迁移成本 |
 
-其中 `FRONTEND_*` 与 `E2E_*` 的区分是刻意的：`E2E_ENGINE=flux` 改变的是引擎适配器（测试逻辑如何解析页面结构），而 `FRONTEND_DEV_MODE=true` 改变的是前端静态资源的服务方式（从 Quarkus JAR 切换到 Vite dev server）。两者正交——可以 `FRONTEND_DEV_MODE=true E2E_ENGINE=flux` 用 Vite dev server + Flux 适配器测试。后文 `docs/design/e2e-frontend-mode.md` 对此有独立详细设计。
+其中 `FRONTEND_*` 只影响前端静态资源的服务方式（从 Quarkus JAR 切换到 Vite dev server），与测试逻辑正交——可以 `FRONTEND_DEV_MODE=true` 用 Vite dev server + Flux 适配器测试。后文 `docs/design/e2e-frontend-mode.md` 对此有独立详细设计。

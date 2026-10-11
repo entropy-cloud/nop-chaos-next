@@ -63,7 +63,6 @@
 |------|---------|------|
 | `examples/extension-demo/` | `workspace:*`（monorepo 内部） | E2E 测试、CI 冒烟、参考 ShellExtension 写法 |
 | `examples/extension-demo-external/` | `file:./sdks/*.tgz`（**完全独立**） | **外部开发者的真实入口**——模拟拿到 SDK 后的开发环境，含 `dev`（真实后端）与 `dev:mock`（前端 mock）双模式 |
-| `examples/amis-prototype-demo/` | `workspace:*` | AMIS schema 原型（演示 amis 在主项目中的渲染） |
 | `examples/flux-prototype-demo/` | `workspace:*` | Flux schema 原型 |
 | `setup-extension.mjs init` 生成的项目 | `file:.../sdks/*.tgz` | 与 `extension-demo-external` 等价，用于快速初始化新项目 |
 
@@ -121,7 +120,7 @@ type ExtensionSource =
 | 路径 | 是什么 | 对扩展开发者的意义 |
 | --- | --- | --- |
 | `index.html` | 宿主页面入口，内含 `<!--nop-shared-import-map-->` 注入的原生 `<script type="importmap">`（在一切 module script 之前） | 扩展的裸名 import（react、@nop-chaos/ui…）就在这里解析 |
-| `nop-shared/<name>.mjs`（19 个，含渲染引擎 flux/amis 系） | `scripts/build-nop-shared.mjs` 生成的 **facade**：转发 `window.__NOP_SHARED__` 上的宿主实例，导出清单自动枚举 | 扩展通过 import map 最终拿到宿主同一份 react/ui 实例 |
+| `nop-shared/<name>.mjs`（14 个，含渲染引擎 flux） | `scripts/build-nop-shared.mjs` 生成的 **facade**：转发 `window.__NOP_SHARED__` 上的宿主实例，导出清单自动枚举 | 扩展通过 import map 最终拿到宿主同一份 react/ui 实例 |
 | `nop-shared/_registry.js` + `*.js` | 旧的 SystemJS shim（插件通道兼容，`.system.js` 插件使用） | 一般无需关心 |
 | `assets/*` | 宿主自身的 ESM 分块/CSS（react 等共享包**内嵌**其中，不单独暴露） | **不要**直接引用这些 chunk；共享依赖一律走 import map |
 | `extensions/<id>/` | 由 `prebuild` + `scripts/sync-extension-demo.sh` 同步进来的**已部署形态扩展产物**（extension.json + assets） | 上线产物的参照物；外部扩展最终也以同样布局部署 |
@@ -150,8 +149,8 @@ SDK = 6 个包：`@nop-chaos/{shared, plugin-bridge, ui, theme-tokens, tailwind-
 
 ```bash
 # 1) 打出全部 SDK tarball（自动构建各包 dist + 组装发布 manifest + npm pack）
-pnpm pack:sdk          # → dist/sdks/*.tgz × 11（6 个 SDK + 5 个渲染引擎 vendored）
-#     （flux/amis 系 tgz 直接复用 libs/ 上游产物，版本跟随上游）
+pnpm pack:sdk          # → dist/sdks/*.tgz × 7（6 个 SDK + 1 个渲染引擎 vendored）
+#     （flux tgz 直接复用 libs/ 上游产物，版本跟随上游）
 #     同时生成 version-manifest.json（宿主依赖版本）+ setup-extension.mjs（项目初始化脚本）
 
 # 2a) 形态一：tarballs 目录直接分发
@@ -197,7 +196,7 @@ cd /path/to/project && pnpm install
 ```
 
 脚本自动完成：
-- 安装 6 个 SDK 包 + 5 个 vendored 渲染引擎（flux/amis）用于编译期类型
+- 安装 6 个 SDK 包 + vendored flux 渲染引擎（用于编译期类型）
 - 设置 React/ReactDOM 版本与宿主一致（从 `apps/main/package.json` 读取）
 - 添加 `@types/react`、`@types/react-dom`、vite、typescript 等 devDependencies
 - 生成 `tsconfig.json`、`vite.config.ts`（init 模式）
@@ -379,27 +378,25 @@ nop-extension-dev build && nop-extension-dev serve --dir dist --port 4180
 
 扩展最终在宿主页面内**渲染 React 组件树**。如果扩展自带一份 React，宿主一份 React，会触发 `Cannot read properties of null (reading 'useSyncExternalStore')` 一类的双 React 崩溃（React hooks 的 dispatcher 存在各自包的内部全局上，两份实例互不感知）。统一 ESM 的解法是让扩展**不携带共享依赖**：
 
-- `nop-extension-dev build` 以 `SHARED_MODULE_NAMES`（react、react-dom、@nop-chaos/ui、@nop-chaos/shared、@nop-chaos/plugin-bridge、i18next、zustand……以及渲染引擎 @nop-chaos/flux、amis/amis-core/amis-ui/amis-formula，共 19 个）为 external 名单，rollup + esbuild 输出 **标准 ESM**（`format: 'es'`，入口 `assets/index.js`），产物里保留 `import { useState } from "react"` 这类裸名；
+- `nop-extension-dev build` 以 `SHARED_MODULE_NAMES`（react、react-dom、@nop-chaos/ui、@nop-chaos/shared、@nop-chaos/plugin-bridge、i18next、zustand……以及渲染引擎 @nop-chaos/flux，共 14 个）为 external 名单，rollup + esbuild 输出 **标准 ESM**（`format: 'es'`，入口 `assets/index.js`），产物里保留 `import { useState } from "react"` 这类裸名；
 - 宿主构建后运行 `scripts/build-nop-shared.mjs`：为每个共享名生成 `nop-shared/<name>.mjs` **facade 文件**（`import { getSharedModule } from './_registry.js'` → 转发宿主 bootstrap 时注册在 `window.__NOP_SHARED__` 上的**同一实例**，导出清单由构建期枚举自动生成——CJS 包用 Node require，TS 包用 esbuild 打包枚举），并在 `index.html` 的 `<head>` 之后注入原生 `<script type="importmap">`（在一切 module script 之前）；
 - 浏览器加载扩展时，裸名 `react`、`@nop-chaos/ui` 等经 import map 解析到 facade 文件 → 得到宿主实例 → **宿主与扩展共享同一份 React/UI 单实例**；
 - 时间线安全：宿主先在 bootstrap 里调用 `registerBaseSharedModules()` 填充 `__NOP_SHARED__`，之后才加载扩展，facade 求值时注册表必然可读；
 - 产物体积因此很小（示例扩展 74KB → 14KB），且 **不依赖 SystemJS**——旧的 `.system.js` 扩展入口仍被兼容（`packages/extension-host` 保留 SystemJS 分支），但新产物全是标准 ESM。
 
-### 5.1.1 扩展内渲染 flux / amis 页面
+### 5.1.1 扩展内渲染 flux 页面
 
-`SHARED_MODULE_NAMES` 同样覆盖渲染引擎（`@nop-chaos/flux`、`amis`、`amis-core`、`amis-ui`、`amis-formula`）。**扩展内渲染 flux/amis schema 时必须使用宿主实例**，原因不只是双实例崩溃：
+`SHARED_MODULE_NAMES` 同样覆盖渲染引擎（`@nop-chaos/flux`）。**扩展内渲染 flux schema 时必须使用宿主实例**，原因不只是双实例崩溃：
 
-- **flux**：宿主的 flux 环境由 `createDefaultFluxEnv` + 宿主 http adapter（走 nop RPC/认证/统一错误处理）构建。扩展自己 `createDefaultFluxEnv` 出的环境会**绕过宿主请求层**（请求不带认证、不走统一拦截）。
-- **amis**：`amis-core` 的渲染器注册表是**全局单例**——扩展注册自定义 renderer 必须写进宿主那份 `amis-core`，第二份实例的注册表宿主永远看不到。
+- 宿主的 flux 环境由 `createDefaultFluxEnv` + 宿主 http adapter（走 nop RPC/认证/统一错误处理）构建。扩展自己 `createDefaultFluxEnv` 出的环境会**绕过宿主请求层**（请求不带认证、不走统一拦截）。
 
 用法（扩展构建自动 external，运行期经 import map 落到宿主实例）：
 
 ```ts
 import { createFluxSchemaRenderer } from '@nop-chaos/flux'; // 类型来自 vendored tarball
-import { Renderer } from 'amis-core';                       // 注册自定义 amis renderer → 宿主注册表
 ```
 
-类型与 standalone 预览来源：`pnpm pack:sdk` 产出的 11 个 tarball 里有 5 个 vendored 渲染引擎包（`nop-chaos-flux-*.tgz`、`amis*-6.13.1-fix.0.tgz`，直接复用 `libs/` 上游产物，版本跟随上游），安装后仅用于**编译期类型与 standalone 预览**；扩展产物构建时它们全部 external，不进 bundle。
+类型与 standalone 预览来源：`pnpm pack:sdk` 产出的 7 个 tarball 里有 1 个 vendored 渲染引擎包（`nop-chaos-flux-*.tgz`，直接复用 `libs/` 上游产物，版本跟随上游），安装后仅用于**编译期类型与 standalone 预览**；扩展产物构建时它们全部 external，不进 bundle。
 
 ### 5.2 命令
 
