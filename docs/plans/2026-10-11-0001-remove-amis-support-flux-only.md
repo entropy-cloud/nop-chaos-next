@@ -82,38 +82,38 @@
 
 ### Phase 0 - 归档分支与基线验证
 
-Status: planned
+Status: completed
 Targets: git branches / 未提交 WIP
 
 - Item Types: `Decision | Proof`
 
-- [ ] 在 master 上把当前工作树全部内容（含未跟踪文件）提交为一个 checkpoint commit（如 `chore: checkpoint before amis removal (flux sync WIP + walkthrough)`），使 master 主线连续且工作树干净
-- [ ] 在该 checkpoint 上创建分支 `archive/amis-support`（`git branch archive/amis-support`），确认 `git log -1 archive/amis-support` 即 checkpoint，且 `libs/amis-*.tgz`、`amis-guide/`、`packages/amis-*` 均在分支内
-- [ ] 基线记录：跑 `pnpm typecheck && pnpm test` 记录当前通过基线写入 `docs/logs/2026/10-*.md`（后续 Phase 以此为回归参照）
+- [x] 在 master 上把当前工作树全部内容（含未跟踪文件）提交为一个 checkpoint commit（如 `chore: checkpoint before amis removal (flux sync WIP + walkthrough)`），使 master 主线连续且工作树干净
+- [x] 在该 checkpoint 上创建分支 `archive/amis-support`（`git branch archive/amis-support`），确认 `git log -1 archive/amis-support` 即 checkpoint，且 `libs/amis-*.tgz`、`amis-guide/`、`packages/amis-*` 均在分支内
+- [x] 基线记录：跑 `pnpm typecheck && pnpm test` 记录当前通过基线写入 `docs/logs/2026/10-*.md`（后续 Phase 以此为回归参照）
 
 Exit Criteria:
 
-- [ ] `git status` 干净；`archive/amis-support` 存在且指向含全部 amis 资产与 WIP 的 commit
-- [ ] 基线验证结果已记录到 daily log
-- [ ] No owner-doc update required（纯 git 操作）
+- [x] `git status` 干净；`archive/amis-support` 存在且指向含全部 amis 资产与 WIP 的 commit
+- [x] 基线验证结果已记录到 daily log
+- [x] No owner-doc update required（纯 git 操作）
 
 ### Phase 1 - HTTP 层与 amis-core 解耦
 
-Status: planned
+Status: completed
 Targets: `apps/main/src/services/http.ts`、`apps/main/src/services/`（新模块）、`packages/amis-core/src/core/graphql*`（只读移植源）
 
 - Item Types: `Fix | Proof`
 
-- [ ] 新建 `apps/main/src/services/graphqlRequest.ts`（命名可在执行时调整）：从 `packages/amis-core/src/core/graphql.ts` 移植 `transformGraphQLRequest`、`normalizeGraphQLResponse` 及 `AmisRequestOptions` 等所需类型，作为主应用自有代码（不再依赖 amis-core）
-- [ ] 将 `packages/amis-core/src/core/graphql.test.ts` 的用例移植为 `graphqlRequest.test.ts`，保持断言语义（GraphQL 探测/operationName/URL 改写/响应归一）
-- [ ] `http.ts` 改为 import 本地模块（含动态 import 行为可保留以维持分包），删除对 `@nop-chaos/amis-core` 的类型与运行时引用；`httpAjax.test.ts` 的 vi.mock 目标同步替换
-- [ ] 复核 `packages/amis-core` 其余导出（`fetchAmisRequest`、`splitPrefixUrl`、`ajaxMessages/ajaxSpecial`、page/registry 等）在 `apps/main/src`、`packages/{shared,core,ui,extension-host,extension-dev,e2e-shared}` 内确无其他消费者（grep 证明，当前审计仅见 `apps/main/src/amis/` 使用，将在 Phase 2 一并删除）
+- [x] 新建 `apps/main/src/services/graphql/`（执行时调整为目录而非单文件，保持与归档分支的可 diff 性）：`graphql.ts`、`graphqlArgs.ts`、`graphqlFilter.ts`、`url.ts`、`types.ts`（类型更名 `AmisRequestOptions` → `GraphQLRequestOptions`，去除 `_page`/`AmisPageObject` 运行时耦合），移植 `transformGraphQLRequest`、`normalizeGraphQLResponse`
+- [x] 将 `packages/amis-core/src/core/graphql.test.ts`、`graphqlArgs.test.ts`、`graphqlFilter.test.ts` 移植为同名 colocated tests（31+11+67=109 用例，断言语义保持）
+- [x] `http.ts` 改为 import 本地模块（保留动态 import 分包行为，`getAmisRequestTransforms` → `getGraphQLTransforms`），删除对 `@nop-chaos/amis-core` 的类型与运行时引用；`httpAjax.test.ts` 的 vi.mock 目标同步替换为 `./graphql/graphql`
+- [x] 复核 `packages/amis-core` 其余导出在 `apps/main/src`、`packages/{shared,core,ui,extension-host,extension-dev,e2e-shared}` 内确无其他消费者（grep 证明，2026-10-11 执行记录：仅 `apps/main/src/amis/` 使用，Phase 2 删除）
 
 Exit Criteria:
 
-- [ ] `grep -rn "@nop-chaos/amis-core" apps/main/src packages/*/src --include="*.ts*"` 在排除 `apps/main/src/amis/` 后零命中
-- [ ] 移植后的 graphql focused tests 绿；`pnpm --filter @nop-chaos/main test` 全绿
-- [ ] No owner-doc update required（行为不变的重构；如执行中发现语义偏差，回写 `docs/design/backend-integration.md` 并在此勾选项注明）
+- [x] `grep -rn "@nop-chaos/amis-core" apps/main/src packages/*/src --include="*.ts*"` 在排除 `apps/main/src/amis/` 后零命中
+- [x] 移植后的 graphql focused tests 绿；`pnpm --filter @nop-chaos/main test` 全绿（59 files / 522 tests，含移植的 109 用例）
+- [x] No owner-doc update required（行为不变的重构；如执行中发现语义偏差，回写 `docs/design/backend-integration.md` 并在此勾选项注明）
 
 ### Phase 2 - host 应用与 shared/extension-host 页面模型移除 amis
 

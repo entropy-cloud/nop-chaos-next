@@ -38,7 +38,7 @@ vi.mock('../config/i18n', () => ({
 
 const mockRequest = vi.fn();
 
-vi.mock('@nop-chaos/amis-core', () => ({
+vi.mock('./graphql/graphql', () => ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   transformGraphQLRequest: (req: any) => {
     if (req.url.startsWith('@query:') || req.url.startsWith('@mutation:')) {

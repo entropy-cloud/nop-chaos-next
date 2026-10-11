@@ -1,4 +1,4 @@
-import type { AmisRequestOptions } from '@nop-chaos/amis-core';
+import type { GraphQLRequestOptions } from './graphql/graphql';
 import type { ApiResponse } from '@nop-chaos/flux';
 import {
   createHttpClient,
@@ -91,8 +91,8 @@ export const mainHttpClient = createHttpClient({
   },
 });
 
-async function getAmisRequestTransforms() {
-  return import('@nop-chaos/amis-core');
+async function getGraphQLTransforms() {
+  return import('./graphql/graphql');
 }
 
 async function buildRequestOptions(
@@ -100,16 +100,16 @@ async function buildRequestOptions(
   options: AjaxRequestOptions,
 ): Promise<{ request: AjaxRequestOptions & { url: string }; operationName?: string }> {
   const { data, headers, query, ...requestOptions } = options;
-  const { transformGraphQLRequest } = await getAmisRequestTransforms();
-  const amisRequest: AmisRequestOptions = {
+  const { transformGraphQLRequest } = await getGraphQLTransforms();
+  const graphQLRequest: GraphQLRequestOptions = {
     method: requestOptions.method,
     url: path,
     headers,
     data,
     query,
   };
-  const transformed = transformGraphQLRequest(amisRequest);
-  const request = transformed?.request ?? amisRequest;
+  const transformed = transformGraphQLRequest(graphQLRequest);
+  const request = transformed?.request ?? graphQLRequest;
 
   return {
     operationName: transformed?.operationName,
@@ -125,7 +125,7 @@ async function buildRequestOptions(
 }
 
 export async function ajaxFetch<T>(path: string, options: AjaxRequestOptions = {}): Promise<T> {
-  const { normalizeGraphQLResponse } = await getAmisRequestTransforms();
+  const { normalizeGraphQLResponse } = await getGraphQLTransforms();
   const request = await buildRequestOptions(path, options);
   const response = await mainHttpClient.request(request.request);
   const normalizedData = request.operationName
