@@ -4,7 +4,8 @@ export const DEFAULT_LIST_TIMEOUT = 15_000;
 export const DEFAULT_DIALOG_TIMEOUT = 15_000;
 export const DEFAULT_NAV_TIMEOUT = 30_000;
 
-export type EngineType = 'amis' | 'flux';
+/** host 已移除 amis 渲染引擎；类型保留仅为下游兼容，恒为 'flux'。 */
+export type EngineType = 'flux';
 
 export interface EngineAdapter {
   engineName: string;
@@ -61,4 +62,4 @@ export interface CrudPageConfig {
   columnHeaders?: string[];
 }
 
-export const ENGINE_TYPES: EngineType[] = ['amis', 'flux'];
+export const ENGINE_TYPES: EngineType[] = ['flux'];

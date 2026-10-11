@@ -2,6 +2,12 @@
 
 > 调试 nop-entropy-e2e、nop-app-erp 等下游项目 E2E 测试时的必读手册。
 >
+> **🚨 2026-10-11 契约变化（下游必读）**：nop-chaos-next 已**移除 AMIS 渲染引擎**（plan `docs/plans/2026-10-11-0001-remove-amis-support-flux-only.md`，历史实现见 `archive/amis-support` 分支）：
+>
+> - 前端只渲染 flux schema；`pageType: 'amis'` 菜单/路由不再是合法模型，后端返回 AMIS 组件的菜单会落入 builtin 兜底 → 渲染 ServerErrorPage。
+> - `packages/e2e-shared` 的 `AmisAdapter` 已删除；`E2E_ENGINE` 环境变量失效（引擎恒为 flux），`createEngine()` 恒返回 `FluxAdapter`。
+> - **下游影响**：下游 E2E 中 `E2E_ENGINE=amis` 用例、`.cxd-*` 选择器用例、`render-mode=amis` 的页面断言对本仓库前端（4173）不再可用，必须切换为 `E2E_ENGINE=flux` + 后端 `-Dnop.web.render-mode=flux`。该迁移属于下游项目自身 scope。
+>
 > **⚠️ 边界说明：本手册只覆盖跨项目链路（端口/proxy/前后端启动/引擎切换）。下游项目自身的 E2E 调试知识（Nop RPC 错误处理、SiteMapApi `children:null` 崩溃、`waitForMenuLoaded` 选择器、`page.content()` 调试法等）在下游项目自己的 AI 必读文档中，调试前必须一并通读：**
 >
 > - **nop-entropy**（调试 nop-entropy-e2e 必读）：
@@ -223,19 +229,19 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 npx playwright test
 
 ---
 
-## 2.5 切换到 Flux 引擎模式（关键：双侧切换）
+## 2.5 Flux 引擎模式（2026-10-11 起 host 仅支持 Flux）
 
-> ⚠️ 上述方式 A/B/C 默认都是 AMIS 引擎。切换到 Flux 需要 **测试侧 + 后端侧 双管齐下**，只设 `E2E_ENGINE=flux` 不够——这是最容易踩的坑。
+> 2026-10-11 起 nop-chaos-next 前端**只渲染 Flux**（AMIS 引擎已移除）。历史上"测试侧 + 后端侧 双管齐下"的双侧切换收敛为**只需后端侧**：测试侧恒为 `FluxAdapter`，`E2E_ENGINE` 环境变量保留但已无效（恒为 flux）。
 
-### 双侧切换原理
+### 引擎分发现状
 
-| 层 | AMIS 模式 | Flux 模式 | 控制方式 |
-|----|----------|----------|---------|
-| 测试侧 DOM 选择器 | `AmisAdapter`（`.cxd-*`、`input[name]`） | `FluxAdapter`（`[data-slot]`、`.nop-crud`） | env `E2E_ENGINE=flux` |
-| 后端返回的页面 schema | amis JSON | flux JSON | JVM 参数 `-Dnop.web.render-mode=flux` |
-| 前端 `RouteRenderer` 分发 | `pageType: 'amis'` → AMIS 渲染器 | `pageType: 'flux'` → `FluxRouteRenderer` | 由后端菜单决定，前端无需额外 env |
+| 层 | 现状 | 控制方式 |
+|----|------|---------|
+| 测试侧 DOM 选择器 | 恒为 `FluxAdapter`（`[data-slot]`、`.nop-crud`） | 无需 env（`E2E_ENGINE` 失效） |
+| 后端返回的页面 schema | 必须是 flux JSON | JVM 参数 `-Dnop.web.render-mode=flux`（**schema 页面必需**） |
+| 前端 `RouteRenderer` 分发 | `pageType: 'flux'` → `FluxRouteRenderer`；AMIS 组件菜单落 builtin 兜底 → ServerErrorPage | 由后端菜单决定 |
 
-**关键事实**：`E2E_ENGINE=flux` **只切换测试侧 Adapter**。如果后端仍返回 amis schema，前端会渲染 amis DOM（`.cxd-*`），而 `FluxAdapter` 全部使用 `[data-slot="..."]` 选择器（见 `packages/e2e-shared/src/FluxAdapter.ts`），**一个元素都匹配不到**，所有浏览器测试会大面积 `TimeoutError`。
+**关键事实**：后端若仍返回 amis schema（漏掉 `-Dnop.web.render-mode=flux`），前端不会再渲染 amis DOM——菜单组件 `AMIS` 落入 builtin 兜底，schema 页面直接渲染 ServerErrorPage。症状是"菜单可见但页面报服务器错误"，而不是历史上的 amis DOM + 选择器超时。
 
 **注入逻辑来源**：`packages/nop-auth-e2e/playwright.config.ts:47`：
 
@@ -350,7 +356,7 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 npx playwright test
 | `PORT` | Java 后端端口 | `8080`（nop-entropy）/ `8011`（nop-app-erp） |
 | `BACKEND_TIMEOUT` | 后端启动超时（毫秒） | `120000` |
 | `NOP_CHAOS_NEXT_DIR` | nop-chaos-next 源码目录（相对路径） | `../../../nop-chaos-next` |
-| `E2E_ENGINE` | 引擎选择：`amis` / `flux` | `amis`（nop-entropy 默认 AMIS） |
+| `E2E_ENGINE` | 历史引擎选择（已失效） | 恒为 `flux`（host 已移除 amis 引擎，env 保留仅为兼容） |
 | `E2E_USER` / `E2E_PASSWORD` | 登录凭据 | `nop` / `123`（默认） |
 
 ### 优先级
@@ -369,7 +375,7 @@ BASE_URL (env)  >  playwright.config.ts 计算值
 
 | 参数 | 作用 | 何时需要 |
 |------|------|---------|
-| `-Dnop.web.render-mode=flux` | 让后端返回 Flux schema 而非 amis | **`E2E_ENGINE=flux` 时必需**；方式 A 自动注入，方式 B/C 必须手动加（见 §2.5） |
+| `-Dnop.web.render-mode=flux` | 让后端返回 Flux schema | **schema 页面必需**（host 不再渲染 amis schema；漏掉时页面渲染 ServerErrorPage）；方式 A 自动注入，方式 B/C 必须手动加（见 §2.5） |
 | `-Dquarkus.profile=dev` | 用 H2 内存库 + 自动建表 | 本地调试总是需要（见 §2 方式 B/C） |
 
 > ⚠️ 漏掉 `-Dnop.web.render-mode=flux` 是 Flux 模式调试最常见的失败原因：测试侧切到 FluxAdapter，但页面仍是 amis DOM，所有 `[data-slot]` 选择器找不到元素。

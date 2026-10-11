@@ -3,12 +3,11 @@ import { test, mockLogin as login } from '@nop-chaos/e2e-shared';
 
 const MODE = process.env.PLAYWRIGHT_APP_MODE ?? '';
 const isFlux = MODE === 'flux-prototype';
-const isAmis = MODE === 'amis-prototype';
 
 test.describe('table ↔ pagination gap measurement', () => {
   test.skip(
-    () => !isFlux && !isAmis,
-    'Requires PLAYWRIGHT_APP_MODE=amis-prototype or PLAYWRIGHT_APP_MODE=flux-prototype',
+    () => !isFlux,
+    'Requires PLAYWRIGHT_APP_MODE=flux-prototype',
   );
 
   test('measure gap between last table row and pagination', async ({ page }) => {
@@ -20,14 +19,12 @@ test.describe('table ↔ pagination gap measurement', () => {
     await expect(page.getByText('无线蓝牙耳机')).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(800);
 
-    const data = await page.evaluate((mode) => {
-      const isFlux = mode === 'flux-prototype';
+    const data = await page.evaluate(() => {
       const out: Record<string, unknown> = {};
 
-      const lastRowSel = isFlux
-        ? "[data-slot='crud-table'] .nop-table tbody tr[data-slot='table-row']:last-child"
-        : 'main table tbody tr:last-child';
-      const lastRow = document.querySelector(lastRowSel);
+      const lastRow = document.querySelector(
+        "[data-slot='crud-table'] .nop-table tbody tr[data-slot='table-row']:last-child",
+      );
       if (lastRow) {
         const r = lastRow.getBoundingClientRect();
         out.lastRow = {
@@ -37,12 +34,7 @@ test.describe('table ↔ pagination gap measurement', () => {
         };
       }
 
-      // AMIS splits thead/tbody into separate tables when sticky; the body
-      // table is the one containing a <tbody> with rows.
-      const tableSel = isFlux
-        ? "[data-slot='crud-table'] .nop-table"
-        : 'main table:has(tbody tr)';
-      const tableEl = document.querySelector(tableSel);
+      const tableEl = document.querySelector("[data-slot='crud-table'] .nop-table");
       if (tableEl) {
         const r = tableEl.getBoundingClientRect();
         out.table = {
@@ -54,12 +46,7 @@ test.describe('table ↔ pagination gap measurement', () => {
         out.tableStyle = { marginBottom: cs.marginBottom, paddingBottom: cs.paddingBottom };
       }
 
-      // AMIS wraps pagination in .cxd-Crud-footToolbar; flux uses
-      // [data-slot='crud-footer'].
-      const pagWrapperSel = isFlux
-        ? "[data-slot='crud-footer']"
-        : '.cxd-Crud-footToolbar, .cxd-Crud-toolbar';
-      const pagWrapper = document.querySelector(pagWrapperSel);
+      const pagWrapper = document.querySelector("[data-slot='crud-footer']");
       if (pagWrapper) {
         const r = pagWrapper.getBoundingClientRect();
         out.paginationWrapper = {
@@ -78,10 +65,9 @@ test.describe('table ↔ pagination gap measurement', () => {
       }
 
       // Inner pagination element (actual page buttons).
-      const pagInnerSel = isFlux
-        ? "[data-slot='pagination'], [data-slot='pagination-item']"
-        : '.cxd-Pagination';
-      const pagInner = document.querySelector(pagInnerSel);
+      const pagInner = document.querySelector(
+        "[data-slot='pagination'], [data-slot='pagination-item']",
+      );
       if (pagInner) {
         const r = pagInner.getBoundingClientRect();
         out.paginationInner = {
@@ -104,7 +90,7 @@ test.describe('table ↔ pagination gap measurement', () => {
         );
       }
       return out;
-    }, MODE);
+    });
 
     console.log(`\n========== [${MODE}] table↔pagination gap ==========`);
     console.log(JSON.stringify(data, null, 2));

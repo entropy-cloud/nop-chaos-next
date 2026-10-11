@@ -4,7 +4,6 @@
 >
 > 基于 `nop-chaos-flux/packages/` 源码（`data-widget-markers-contract.test.tsx` 契约 + 组件 JSX）分析。
 >
-> 配套文档：[`03-amis-dom-selector-reference.md`](03-amis-dom-selector-reference.md)（AMIS 对应版本）
 
 ## 目录
 

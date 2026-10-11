@@ -108,15 +108,6 @@ const defaultSiteMapResponse = {
         ],
       },
       {
-        id: 'amis-preview',
-        displayName: 'Amis Preview',
-        routePath: '/amis/preview',
-        component: 'AMIS',
-        hidden: false,
-        url: '/data/amis-preview.json',
-        meta: { sort: 6 },
-      },
-      {
         id: 'settings',
         displayName: 'Settings',
         routePath: '/settings',
@@ -272,15 +263,6 @@ const defaultMenuResponse = {
           pluginUrl: '/plugins/plugin-demo.system.js',
         },
       ],
-    },
-    {
-      id: 'amis-preview',
-      title: 'Amis Preview',
-      path: '/amis/preview',
-      icon: 'workflow',
-      pageType: 'amis',
-      schemaPath: '/data/amis-preview.json',
-      sort: 6,
     },
     {
       id: 'settings',

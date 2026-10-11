@@ -70,7 +70,7 @@
 ### In Scope
 
 - Phase 0 归档分支 + 基线验证；Phase 1 HTTP 层解耦；Phase 2 host/shared/extension-host 的 amis 运行时与页面模型移除；Phase 3 工作区包/依赖/工具链删除；Phase 4 E2E 收敛 flux-only；Phase 5 文档与 mission 同步；Phase 6 closure audit。
-- 收口判据：master 工作树（排除下述白名单）`grep -ri amis` 零命中。白名单：`apps/main/src/flux/adapter.ts` 及其测试（AMIS 语义兼容 transformer）、`apps/main/src/styles/flux-spacing.css`（对齐注释）、`apps/main/src/services/menuMapper.test.ts` 与 `packages/shared/src/utils/menuConfig.test.ts` 中的"已移除能力拒绝"回归守卫用例、`apps/main/src/services/nopRpcResolver.ts` 已改为指向本地 `./graphql/` 模块（无 amis 字样）、`docs/analysis/**`（历史）、`docs/plans/`（本计划及 30 号 supersession 注记）、`tools/verdaccio/**`（第三方 npm 缓存）。
+- 收口判据：master 工作树（排除下述白名单）`grep -ri amis` 零命中。白名单：`apps/main/src/flux/adapter.ts` 及其测试（AMIS 语义兼容 transformer）、`apps/main/src/styles/flux-spacing.css`（对齐注释）、`apps/main/src/services/menuMapper.test.ts` 与 `packages/shared/src/utils/menuConfig.test.ts` 中的"已移除能力拒绝"回归守卫用例、`tests/e2e/extension-dev-tooling.spec.ts` 的负向断言（注册表含 flux、不含 amis）、`apps/main/src/services/nopRpcResolver.ts` 已改为指向本地 `./graphql/` 模块（无 amis 字样）、`docs/testing` 与 `docs/design` 中的"已移除"叙述性注记、`docs/analysis/**`（历史）、`docs/plans/`（本计划及 30 号 supersession 注记）、`tools/verdaccio/**`（第三方 npm 缓存）。
 
 ### Out Of Scope
 
@@ -165,22 +165,24 @@ Exit Criteria:
 
 ### Phase 4 - E2E 收敛为 Flux-Only
 
-Status: planned
-Targets: `packages/e2e-shared`、`tests/e2e/`、`playwright*.config.ts`、`docs/testing/02-cross-project-e2e-debugging.md`
+Status: completed
+Targets: `packages/e2e-shared`、`tests/e2e/`、`playwright*.config.ts`、`.github/workflows/e2e.yml`、`docs/testing/`
 
 - Item Types: `Fix | Proof`
 
-- [ ] `packages/e2e-shared`：删除 `AmisAdapter.ts`；`types.ts` `EngineType` 收敛为 `'flux'`、`ENGINE_TYPES` 同步；`engine.ts` 默认引擎改为 `'flux'` 并删除 amis 分支；`engine.test.ts`、`MockAuthAdapter.ts`、`fixtures.ts`、`index.ts` 导出同步收敛（删除 amis 专属导出，保留 flux/通用 PageObject 契约）
-- [ ] 删除 amis 专属 spec：`amis-css-isolation / amis-demo / amis-preview-crud / amis-prototype / amis-react19-transition / amis-tabs-rendering / tmp-amis-jsx-warning`；对 `lazy-loading / c1a-visual-acceptance / extension-dev-tooling / ai-workbench-styles / crud-style-parity / crud-pagination-gap / crud-visual-diagnostic` 逐 spec 裁决：amis-only → 删，双引擎 → 迁为 flux-only（裁决清单记录进 daily log）
-- [ ] `tests/e2e/support/auth.ts` mock sitemap 移除 `/amis/preview` 条目；任何残留 engine 选择辅助改为 flux 固定值
-- [ ] 跨项目影响显式落档：`docs/testing/02-cross-project-e2e-debugging.md` 增补 "host 已移除 amis 渲染引擎，`E2E_ENGINE=amis` / `render-mode=amis` 用例对 4173 前端不再可用，下游需切换 flux 引擎" 的契约变化说明；`docs/testing/index.md`、`01-e2e-developer-guide.md`、`04-flux-dom-selector-reference.md` 同步，删除 `03-amis-dom-selector-reference.md`
-- [ ] `pnpm test:e2e`（flux 套件）全绿
+- [x] `packages/e2e-shared`：删除 `AmisAdapter.ts`；`types.ts` `EngineType` 收敛为 `'flux'`（保留类型别名供下游兼容，附迁移注记）、`ENGINE_TYPES=['flux']`；`engine.ts` 重写为 flux-only（`getEngineType()` 恒 `'flux'`、`createEngine()` 恒 `FluxAdapter`）；`engine.test.ts` 重写为 flux-only 断言；`MockAuthAdapter.ts` mock sitemap 移除 amis 条目（legacy + MenuItem 两种形态）；`index.ts` 移除 AmisAdapter 导出
+- [x] 删除 amis 专属 spec：`amis-css-isolation / amis-demo / amis-preview-crud / amis-prototype / amis-react19-transition / amis-tabs-rendering / tmp-amis-jsx-warning`；逐 spec 裁决（清单）：`c1a-visual-acceptance`（AMIS 视觉基线对比，前提消失）→ 删；`crud-style-parity`（flux vs amis 原型对比）→ 删；`lazy-loading` → 移除 AMIS describe 块与 mock amis 菜单项，保留 Flux/Bundle 两个 describe；`crud-pagination-gap`、`crud-visual-diagnostic` → 迁为 flux-prototype 单模式（剥 amis 分支）；`ai-workbench-styles` → 删除"AMIS 全局 css 污染"用例（污染源已不存在）；`extension-dev-tooling` → 改为负向断言（注册表含 flux、不含 amis/amis-core）——加入白名单
+- [x] `tests/e2e/support/auth.ts` mock sitemap 移除 `/amis/preview` 条目（legacy + MenuItem 两种形态）
+- [x] 跨项目契约落档：`docs/testing/02-cross-project-e2e-debugging.md` 头部增"2026-10-11 契约变化"告示（E2E_ENGINE=amis 失效、AmisAdapter 删除、render-mode=amis 页面落 ServerErrorPage、下游需迁移）；§2.5 重写为 flux-only 现状；env 表更新；删除 `03-amis-dom-selector-reference.md`；`01-e2e-developer-guide.md` 整体 de-amis（架构图/组件表/引擎章节/环境变量/CI 章节含双引擎矩阵收敛说明）；`04` 移除 03 配套引用；`index.md` 移除 AMIS Prototype 行
+- [x] `.github/workflows/e2e.yml`：双引擎矩阵（e2e-amis + e2e-flux job 与 engine 手动输入）收敛为单 e2e job
+- [x] 附带修复存量 e2e 失败（checkpoint 上已失败，非本计划引入；证据：stash 后在 checkpoint 状态复跑同样失败）：`permission.spec.ts` —— checkpoint WIP 为 usePermissionGuard 增平台 admin 直通后，mock 模式登录响应（应用内 MSW，`apps/main/src/services/mockApi/auth.ts`）默认角色含 `admin`，默认用户绕过全部角色过滤。修复：mock 用户角色改为按用户名推导（`admin`/`nop-admin` 才带平台 admin），默认 `nop` 为非 admin；spec 注释更新。WIP 的直通语义（及其单测）不受影响
+- [x] `pnpm test:e2e` 全绿：98 passed / 0 failed / 19 skipped（flux 套件）；`pnpm --filter @nop-chaos/main test` 58 files / 516 tests 全绿；`pnpm --filter @nop-chaos/e2e-shared test` 40 tests 全绿
 
 Exit Criteria:
 
-- [ ] `grep -rni amis packages/e2e-shared/src tests/e2e/` 零命中（或仅剩裁决记录中明确保留的 flux 注释）
-- [ ] `pnpm test:e2e` 全绿，结果记入 daily log（AGENTS.md 要求 unit+e2e 双绿记录）
-- [ ] `docs/testing/02-cross-project-e2e-debugging.md` 含跨项目契约变化章节；`No owner-doc update required` 不适用（已更新）
+- [x] `grep -rni amis packages/e2e-shared/src tests/e2e/` 仅剩白名单（extension-dev-tooling 的负向断言字面量）
+- [x] `pnpm test:e2e` 全绿，结果记入 daily log（AGENTS.md 要求 unit+e2e 双绿记录）
+- [x] `docs/testing/02-cross-project-e2e-debugging.md` 含跨项目契约变化章节（已落地）
 
 ### Phase 5 - 文档、指南与 Mission 同步
 

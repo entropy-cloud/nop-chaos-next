@@ -14,15 +14,6 @@ const fluxEnabledSiteMapResponse = {
         meta: { sort: 1 },
       },
       {
-        id: 'amis-preview',
-        displayName: 'Amis Preview',
-        routePath: '/amis/preview',
-        component: 'AMIS',
-        hidden: false,
-        url: '/data/amis-preview.json',
-        meta: { sort: 6 },
-      },
-      {
         id: 'flux-demo',
         displayName: 'Flux Demo',
         routePath: '/flux-demo',
@@ -48,15 +39,6 @@ const fluxEnabledMenuResponse = {
       pageType: 'builtin',
       componentId: 'dashboard',
       sort: 1,
-    },
-    {
-      id: 'amis-preview',
-      title: 'Amis Preview',
-      path: '/amis/preview',
-      icon: 'workflow',
-      pageType: 'amis',
-      schemaPath: '/data/amis-preview.json',
-      sort: 6,
     },
     {
       id: 'flux-demo',
@@ -130,92 +112,6 @@ async function getDocumentBaselineStyles(page: import('@playwright/test').Page) 
     };
   });
 }
-
-test.describe('AMIS lazy loading optimization', () => {
-  test.beforeEach(async ({ page }) => {
-    await login(page);
-    await page.waitForLoadState('networkidle');
-    await waitForRouteRegistration(page, 'Amis Preview');
-  });
-
-  test('AMIS route injects bridge modulepreload links when opened', async ({ page }) => {
-    await openMenuRoute(page, 'Amis Preview', /\/amis\/preview$/);
-    await expect(page.getByRole('button', { name: 'Trigger host toast' })).toBeVisible({
-      timeout: 30_000,
-    });
-
-    const amisPreloads = (await getPreloadLinks(page)).filter((href) =>
-      /\/assets\/(?:vendor|host)-amis|\/assets\/host-amis-route/i.test(href),
-    );
-
-    expect(amisPreloads.length).toBeGreaterThan(0);
-  });
-
-  test('AMIS route renders after menu registration and loads bridge assets', async ({ page }) => {
-    const initialAmisAssets = (await getAssetResources(page)).filter((resource) =>
-      /\/assets\/(?:vendor|host)-amis|\/assets\/host-amis-route/i.test(resource.name),
-    );
-
-    const initialAmisRouteAssets = initialAmisAssets.filter((resource) =>
-      /\/assets\/host-amis-route/i.test(resource.name),
-    );
-
-    // Shell bootstrap should not need to eagerly download AMIS bridge/runtime chunks.
-    // The important invariant is that the route chunk is absent before navigation and
-    // that the AMIS asset family appears only after the AMIS route is opened.
-    expect(initialAmisRouteAssets).toHaveLength(0);
-
-    await openMenuRoute(page, 'Amis Preview', /\/amis\/preview$/);
-    await expect(page.getByRole('button', { name: 'Trigger host toast' })).toBeVisible({
-      timeout: 30_000,
-    });
-
-    const loadedAmisAssets = (await getAssetResources(page)).filter((resource) =>
-      /\/assets\/(?:vendor|host)-amis|\/assets\/host-amis-route/i.test(resource.name),
-    );
-
-    expect(loadedAmisAssets.length).toBeGreaterThan(0);
-    expect(
-      loadedAmisAssets.some((resource) => /\/assets\/host-amis-route/i.test(resource.name)),
-    ).toBe(true);
-  });
-
-  test('AMIS bridge chunk transfer size is measurable', async ({ page }) => {
-    await openMenuRoute(page, 'Amis Preview', /\/amis\/preview$/);
-    await expect(page.getByRole('button', { name: 'Trigger host toast' })).toBeVisible({
-      timeout: 30_000,
-    });
-
-    const amisChunks = (await getAssetResources(page)).filter(
-      (resource) => /amis/i.test(resource.name) && resource.name.endsWith('.js'),
-    );
-
-    const vendorChunks = amisChunks.filter(
-      (chunk) => chunk.name.includes('vendor-amis') || chunk.name.includes('host-amis'),
-    );
-
-    expect(vendorChunks.length).toBeGreaterThan(0);
-
-    const totalVendorSize = vendorChunks.reduce((sum, chunk) => sum + chunk.transferSize, 0);
-
-    console.log(`Total AMIS vendor chunks size: ${(totalVendorSize / 1024).toFixed(2)} KB`);
-
-    expect(totalVendorSize).toBeGreaterThan(0);
-  });
-
-  test('opening AMIS route does not change host document baseline styles', async ({ page }) => {
-    const baselineBefore = await getDocumentBaselineStyles(page);
-
-    await openMenuRoute(page, 'Amis Preview', /\/amis\/preview$/);
-    await expect(page.getByRole('button', { name: 'Trigger host toast' })).toBeVisible({
-      timeout: 30_000,
-    });
-
-    const baselineAfter = await getDocumentBaselineStyles(page);
-
-    expect(baselineAfter).toEqual(baselineBefore);
-  });
-});
 
 test.describe('Flux lazy loading optimization', () => {
   test.beforeEach(async ({ page }) => {
@@ -312,7 +208,7 @@ test.describe('Bundle size validation', () => {
     expect(vendorChunks.length).toBeGreaterThan(0);
     expect(hostChunks.length).toBeGreaterThan(0);
 
-    // Route chunk loading is already asserted directly in the AMIS/Flux lazy-loading
+    // Route chunk loading is already asserted directly in the Flux lazy-loading
     // tests above. This aggregate smoke check only needs to confirm that the build
     // still emits split vendor/host families and that route-like chunks, when present
     // on the current page, are detectable.

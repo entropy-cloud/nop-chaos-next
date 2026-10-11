@@ -74,6 +74,9 @@ test('permission routes hide restricted menus but reject direct URL access with 
   page,
 }) => {
   await login(page, {
+    // mock 模式登录响应来自应用内 MSW（page.route 拦截不到），
+    // 用户角色由 mockApi/auth.ts 按用户名推导：默认 'nop' 为非平台 admin，
+    // usePermissionGuard 的 admin 直通不会触发，角色过滤路径可被本用例验证。
     setup: async () => {
       await page.route('**/r/SiteMapApi__getSiteMap', async (route) => {
         await route.fulfill({

@@ -3,12 +3,11 @@ import { test, mockLogin as login } from '@nop-chaos/e2e-shared';
 
 const MODE = process.env.PLAYWRIGHT_APP_MODE ?? '';
 const isFlux = MODE === 'flux-prototype';
-const isAmis = MODE === 'amis-prototype';
 
-test.describe('flux/amis CRUD visual diagnostic', () => {
+test.describe('flux CRUD visual diagnostic', () => {
   test.skip(
-    () => !isFlux && !isAmis,
-    'Requires PLAYWRIGHT_APP_MODE=amis-prototype or PLAYWRIGHT_APP_MODE=flux-prototype',
+    () => !isFlux,
+    'Requires PLAYWRIGHT_APP_MODE=flux-prototype',
   );
 
   test('inspect header bg / borders / pagination padding / checkbox alignment', async ({ page }) => {
@@ -20,13 +19,10 @@ test.describe('flux/amis CRUD visual diagnostic', () => {
     await expect(page.getByText('无线蓝牙耳机')).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(1500);
 
-    const data = await page.evaluate((mode) => {
-      const isFlux = mode === 'flux-prototype';
+    const data = await page.evaluate(() => {
       const out: Record<string, unknown> = {};
 
-      const thSel = isFlux
-        ? "[data-slot='crud-table'] .nop-table thead th"
-        : 'main table thead th';
+      const thSel = "[data-slot='crud-table'] .nop-table thead th";
       const th = document.querySelector(thSel) as HTMLElement | null;
       if (th) {
         const cs = getComputedStyle(th);
@@ -37,8 +33,7 @@ test.describe('flux/amis CRUD visual diagnostic', () => {
         out.thead_th_textAlign = cs.textAlign;
       }
 
-      const wrapperSel = isFlux ? '.nop-crud' : '.cxd-Crud';
-      const crudWrapper = document.querySelector(wrapperSel) as HTMLElement | null;
+      const crudWrapper = document.querySelector('.nop-crud') as HTMLElement | null;
       if (crudWrapper) {
         const cs = getComputedStyle(crudWrapper);
         out.crudWrapper = {
@@ -48,10 +43,9 @@ test.describe('flux/amis CRUD visual diagnostic', () => {
         };
       }
 
-      const firstRowSel = isFlux
-        ? "[data-slot='crud-table'] .nop-table tbody tr[data-slot='table-row']"
-        : 'main table tbody tr';
-      const firstRow = document.querySelector(firstRowSel) as HTMLElement | null;
+      const firstRow = document.querySelector(
+        "[data-slot='crud-table'] .nop-table tbody tr[data-slot='table-row']",
+      ) as HTMLElement | null;
       if (firstRow) {
         const cells = Array.from(firstRow.querySelectorAll('td'));
         out.firstRow_cellCount = cells.length;
@@ -69,12 +63,10 @@ test.describe('flux/amis CRUD visual diagnostic', () => {
       }
 
       // Footer / pagination alignment
-      const footerSel = isFlux
-        ? "[data-slot='crud-footer']"
-        : '.cxd-Crud-footToolbar, .cxd-Crud-toolbar';
-      const footer = document.querySelector(footerSel) as HTMLElement | null;
-      const tableSel = isFlux ? "[data-slot='crud-table'] .nop-table" : 'main table:has(tbody tr)';
-      const tableEl = document.querySelector(tableSel) as HTMLElement | null;
+      const footer = document.querySelector("[data-slot='crud-footer']") as HTMLElement | null;
+      const tableEl = document.querySelector(
+        "[data-slot='crud-table'] .nop-table",
+      ) as HTMLElement | null;
       if (footer && tableEl) {
         const fcs = getComputedStyle(footer);
         const fr = footer.getBoundingClientRect();
@@ -93,13 +85,13 @@ test.describe('flux/amis CRUD visual diagnostic', () => {
         };
       }
 
-      const allHeaders = Array.from(
-        document.querySelectorAll(isFlux ? thSel : 'main table thead th'),
-      ).map((h) => h.textContent?.trim());
+      const allHeaders = Array.from(document.querySelectorAll(thSel)).map((h) =>
+        h.textContent?.trim(),
+      );
       out.allColumnHeaders = allHeaders;
 
       return out;
-    }, MODE);
+    });
 
     console.log(`\n========== [${MODE}] visual diagnostic ==========`);
     console.log(JSON.stringify(data, null, 2));

@@ -2,6 +2,10 @@ import type { AuthSession, AuthTokens, User } from '@nop-chaos/shared';
 import { wait } from './shared';
 
 const DEFAULT_MOCK_USERNAME = 'nop';
+// 平台 admin 角色字面（镜像 shared PLATFORM_ADMIN_ROLES）：仅显式 admin 用户名
+// 携带平台 admin 角色。默认 mock 用户必须保持非 admin——usePermissionGuard 对
+// 平台 admin 跳过角色判定，若默认用户带 admin，权限过滤路径（permission e2e）将不可达。
+const MOCK_PLATFORM_ADMIN_USERNAMES = new Set(['admin', 'nop-admin']);
 const MOCK_TOKEN_PREFIX = 'mock-token:';
 const MOCK_REFRESH_TOKEN_PREFIX = 'mock-refresh-token:';
 
@@ -15,13 +19,17 @@ function resolveMockUsername(token?: string) {
   return decodeURIComponent(encodedUsername) || DEFAULT_MOCK_USERNAME;
 }
 
+function buildMockUserRoles(username: string): string[] {
+  return MOCK_PLATFORM_ADMIN_USERNAMES.has(username) ? ['admin', 'developer'] : ['developer'];
+}
+
 function buildMockUser(username: string): User {
   return {
     id: username,
     username,
     nickname: username === DEFAULT_MOCK_USERNAME ? 'NOP Mock User' : `${username} Mock User`,
     email: `${username}@mock.local`,
-    roles: ['admin', 'developer'],
+    roles: buildMockUserRoles(username),
   };
 }
 

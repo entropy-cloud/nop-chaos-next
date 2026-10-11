@@ -36,7 +36,6 @@ docs/testing/
 | Spec | Command |
 |------|---------|
 | Login, Dashboard, Plugins, Flow Editor | `pnpm test:e2e` |
-| AMIS Prototype | `pnpm test:e2e:amis-prototype` |
 | Flux Prototype | `pnpm test:e2e:flux-prototype` |
 | **Extension Demo** | `pnpm test:e2e:extension-demo` |
 

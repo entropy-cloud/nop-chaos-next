@@ -84,26 +84,3 @@ test('master-detail batch delete button uses semantic destructive colors', async
     foreground: 'hsl(var(--destructive))',
   });
 });
-
-test('ai workbench secondary button stays correct after AMIS preview loads global css', async ({
-  page,
-}) => {
-  test.slow();
-  await login(page, { username: 'admin', defaultPassword: '123456' });
-
-  await page.getByRole('button', { name: 'Amis Preview' }).click();
-  await expect(page).toHaveURL(/\/amis\/preview$/);
-  await expect(page.getByRole('button', { name: 'Trigger host toast' })).toBeVisible({
-    timeout: 30000,
-  });
-
-  await page.getByRole('button', { name: 'AI Workbench' }).click();
-  await expect(page).toHaveURL(/\/ai-workbench$/);
-
-  const regenerateButton = page.getByRole('button', { name: /Regenerate|重新生成/ });
-  await expect(regenerateButton).toBeVisible();
-  await expectSemanticColors(regenerateButton, {
-    background: 'hsl(var(--secondary))',
-    foreground: 'hsl(var(--secondary-foreground))',
-  });
-});

@@ -31,8 +31,8 @@
 │  ┌─────────────┐  ┌──────────────┐  ┌───────────────────────┐  │
 │  │ EngineAdapter│  │  PageObjects │  │    API Clients        │  │
 │  │  (interface) │  │              │  │                       │  │
-│  │  AmisAdapter │  │  BasePage    │  │  GraphQLClient        │  │
-│  │  FluxAdapter │  │  CrudListPage│  │  RpcClient            │  │
+│  │  FluxAdapter │  │  BasePage    │  │  GraphQLClient        │  │
+│  │  (唯一实现)   │  │  CrudListPage│  │  RpcClient            │  │
 │  │              │  │  FormDialog  │  │  (Nop RPC protocol)   │  │
 │  └──────┬───────┘  └──────┬───────┘  └──────────┬────────────┘  │
 │         │                 │                      │               │
@@ -51,8 +51,7 @@
 
 | 组件 | 文件 | 职责 |
 |------|------|------|
-| `EngineAdapter` | `types.ts` | 接口定义，AMIS/Flux 引擎都实现此接口 |
-| `AmisAdapter` | `AmisAdapter.ts` | AMIS 引擎的 DOM 定位器实现（`.cxd-*` selectors） |
+| `EngineAdapter` | `types.ts` | 接口定义；host 已移除 amis 引擎，当前唯一实现是 `FluxAdapter` |
 | `FluxAdapter` | `FluxAdapter.ts` | Flux 引擎的 DOM 定位器实现（`data-slot` / `data-testid`） |
 | `BasePage` | `Page.ts` | 页面对象抽象基类，提供 `goto(hashRoute)` |
 | `CrudListPage` | `CrudListPage.ts` | CRUD 列表页面对象，封装增删改查操作 |
@@ -66,7 +65,7 @@
 
 ### EngineAdapter 接口
 
-`EngineAdapter` 封装 AMIS 和 Flux 之间 DOM 结构的差异，使测试代码不受引擎选择影响：
+`EngineAdapter` 抽象 DOM 定位方式，使 spec 代码不直接依赖具体 DOM 结构（历史上用于隔离 AMIS/Flux 差异；amis 引擎移除后仅剩 Flux 实现）：
 
 ```typescript
 interface EngineAdapter {
@@ -85,15 +84,15 @@ interface EngineAdapter {
 }
 ```
 
-引擎选择器分界：
+Flux 适配器选择器风格（完整速查见 [`04-flux-dom-selector-reference.md`](04-flux-dom-selector-reference.md)）：
 
-| 交互 | AMIS 适配器 | Flux 适配器 |
-|------|------------|------------|
-| CRUD 容器 | `#main-content, main, .cxd-Page` | `[data-slot="crud-table"]` |
-| 表格 | `.cxd-Crud, .cxd-Table` | `[data-slot="crud-table"] .nop-table` |
-| 行 | `tr, .cxd-Table-row` | `tbody tr[data-slot="table-row"]` |
-| 单元格 | `> td:nth-child(N)` | `[data-field="fieldName"]` |
-| 对话框 | `.cxd-Modal, .cxd-Dialog` | `[data-slot="dialog-surface"]` |
+| 交互 | Flux 适配器 |
+|------|------------|
+| CRUD 容器 | `[data-slot="crud-table"]` |
+| 表格 | `[data-slot="crud-table"] .nop-table` |
+| 行 | `tbody tr[data-slot="table-row"]` |
+| 单元格 | `[data-field="fieldName"]` |
+| 对话框 | `[data-slot="dialog-surface"]` |
 
 ### 三种测试模式
 
@@ -102,7 +101,6 @@ nop-chaos-next 的 E2E 测试支持三种模式，通过 `PLAYWRIGHT_APP_MODE` �
 | 模式 | 命令 | 说明 |
 |------|------|------|
 | Mock（默认） | `pnpm test:e2e` | 使用 MSW route interception 模拟 API，纯前端行为测试 |
-| AMIS Prototype | `pnpm test:e2e:amis-prototype` | 使用 AMIS JSON 原型文件，测试 AMIS 渲染完整性 |
 | Flux Prototype | `pnpm test:e2e:flux-prototype` | 使用 Flux JSON 原型文件，测试 Flux 渲染完整性 |
 | Extension Demo | `pnpm test:e2e:extension-demo` | 测试 extension 系统示例的 Harbor login 和内置页面 |
 
@@ -147,9 +145,6 @@ pnpm test:e2e --list
 ### 运行特定模式
 
 ```bash
-# AMIS Prototype 模式
-pnpm test:e2e:amis-prototype
-
 # Flux Prototype 模式
 pnpm test:e2e:flux-prototype
 
@@ -177,7 +172,7 @@ test('my test', async ({ page, engine }) => {
 
 `test` fixture 自动提供：
 - `page` — 标准 Playwright Page，自动收集 console error（通过 `E2E_ASSERT_NO_CONSOLE_ERRORS` 控制）
-- `engine` — 根据 `E2E_ENGINE` 环境变量注入的 `AmisAdapter` 或 `FluxAdapter`
+- `engine` — 注入的 `FluxAdapter` 实例（host 仅支持 flux；历史 `E2E_ENGINE` env 已失效）
 
 ### PageObject 模式
 
@@ -264,56 +259,34 @@ test('can start from login and enter dashboard', async ({ page }) => {
 
 ---
 
-## 3.5 AMIS DOM 选择器参考
+## 3.5 Flux DOM 选择器参考
 
-> 完整的 AMIS 组件 DOM 选择器速查手册（含三种下拉组件区别、搜索表单、删除确认对话框、DOM 诊断方法）见独立文档：[`03-amis-dom-selector-reference.md`](03-amis-dom-selector-reference.md)
+> 完整的 Flux 组件 DOM 选择器速查手册见独立文档：[`04-flux-dom-selector-reference.md`](04-flux-dom-selector-reference.md)
 
 关键速查：
 
-- **表单字段定位**：优先 `input[name]`，后备 `[data-amis-name]`
-- **搜索**：`.cxd-Table-searchableForm button[type="submit"]`，不要点 `.fa-sync`（重置 filter）
+- **表单字段定位**：优先 `[data-slot]` 语义槽位与 `[data-field]`
+- **搜索**：使用 flux 的 query 提交按钮（`[data-slot='crud-footer']` 区域），不要依赖 `.cxd-*`
 - **删除确认**：nop-chaos-next 自定义 alert-dialog（`position: fixed`），需用 `page.evaluate()` 原生 DOM click
 - **调试方法**：用 `page.evaluate()` 检查 innerHTML/getComputedStyle，不用截图
 
 ---
 
-## 4. 引擎切换
+## 4. 引擎（已收敛为 Flux-Only）
 
-### 引擎选择机制
+### 现状
 
-通过环境变量 `E2E_ENGINE` 切换引擎适配器：
+2026-10-11 起 host 移除 AMIS 渲染引擎（见 `docs/plans/2026-10-11-0001-remove-amis-support-flux-only.md`），`packages/e2e-shared` 只保留 `FluxAdapter`：
 
-```bash
-# 使用 AMIS 引擎（默认）
-pnpm test:e2e
-
-# 使用 Flux 引擎
-E2E_ENGINE=flux pnpm test:e2e
-```
-
-引擎选择在 `packages/e2e-shared/src/engine.ts` 中实现：
-
-```typescript
-export function getEngineType(): EngineType {
-  const raw = process.env.E2E_ENGINE;
-  if (raw === 'flux') return 'flux';
-  return 'amis';  // 默认
-}
-```
-
-### 适用场景
-
-| 引擎 | 适用场景 | 选择器风格 |
-|------|---------|-----------|
-| AMIS（默认） | 测试 AMIS 渲染的页面、CRUD、表单 | `.cxd-*` CSS 类、`input[name]` |
-| Flux | 测试 Flux 渲染的页面、使用 data-slot 的组件 | `[data-slot]`、`[data-testid]` |
+- `getEngineType()` 恒返回 `'flux'`；`createEngine()` 恒返回 `FluxAdapter`。
+- `E2E_ENGINE` 环境变量保留但已无效（下游旧脚本设 `E2E_ENGINE=amis` 不再报错，也不会切回 amis——因为已无可切换的 amis 实现）。
+- `AmisAdapter` 与 `.cxd-*` 选择器随引擎一并移除；历史实现见 `archive/amis-support` 分支。
 
 ### 架构说明
 
-引擎差异完全封装在 Adapter 内，spec 代码不出现 `if (amis) ... else ...`。两种引擎下测试编写方式一致：
+引擎差异封装在 Adapter 内，spec 代码不出现 `if (amis) ... else ...`：
 
 ```typescript
-// 不管 E2E_ENGINE=amis 还是 E2E_ENGINE=flux，以下代码都工作
 const crudPage = new CrudListPage(page, engine, {
   entityRoute: 'NopAuthUser',
 });
@@ -331,7 +304,7 @@ await dialog.submit();
 
 | 变量 | 默认值 | 描述 | 适用范围 |
 |------|--------|------|---------|
-| `E2E_ENGINE` | `amis` | 引擎选择：`amis` / `flux` | 所有项目 |
+| `E2E_ENGINE` | `flux` | 引擎选择（已失效，恒为 flux；host 已移除 amis 引擎） | 所有项目 |
 | `E2E_AUTH_MODE` | `browser` | 登录方式：`browser` / `rpc` | 有真实后端的项目 |
 | `E2E_USER` | `nop` | 登录用户名 | 有真实后端的项目 |
 | `E2E_PASSWORD` | `123` | 登录密码 | 有真实后端的项目 |
@@ -351,7 +324,7 @@ await dialog.submit();
 |------|--------|------|
 | `BASE_URL` | (动态) | 覆盖 baseURL。在 nop-chaos-next 中默认 `http://127.0.0.1:4175`。**下游项目浏览器测试必须显式设为 `http://localhost:4173`**（见下方警告） |
 | `PLAYWRIGHT_BASE_URL` | (同 `BASE_URL`) | Playwright 兼容别名，与 `BASE_URL` 任设一个即可 |
-| `PLAYWRIGHT_APP_MODE` | `mock` | 应用模式：`mock` / `amis-prototype` / `flux-prototype` / `extension-demo`（nop-chaos-next 特有） |
+| `PLAYWRIGHT_APP_MODE` | `mock` | 应用模式：`mock` / `flux-prototype` / `extension-demo`（nop-chaos-next 特有） |
 | `SKIP_WEBSERVER` | (unset) | 跳过后端自动启动，使用已运行的外部服务器 |
 
 ### Flux Schema 编译验证
@@ -663,19 +636,18 @@ nop-chaos-next 使用 GitHub Actions 在每次推送和 PR 时自动运行 E2E �
 
 ```
 push/PR → build job (pnpm install + pnpm build)
-              ├── e2e-amis job (E2E_ENGINE=amis pnpm test:e2e)
-              └── e2e-flux job (E2E_ENGINE=flux pnpm test:e2e)
+              └── e2e job (pnpm test:e2e)
 ```
 
-三个 job 串行依赖：build → e2e-amis + e2e-flux（并行）。构建产物通过 artifact 共享。
+两个 job 串行依赖：build → e2e。构建产物通过 artifact 共享。（2026-10-11 前为 e2e-amis + e2e-flux 双引擎矩阵，host 移除 amis 引擎后收敛为单 job。）
 
 ### 触发条件
 
 | 事件 | 说明 |
 |------|------|
-| `push` 到 `main` | 自动运行双引擎测试 |
-| `pull_request` 到 `main` | 自动运行双引擎测试 |
-| `workflow_dispatch` | 手动触发，可选择 `amis`/`flux`/`both` 引擎 |
+| `push` 到 `main` | 自动运行 E2E 测试 |
+| `pull_request` 到 `main` | 自动运行 E2E 测试 |
+| `workflow_dispatch` | 手动触发 |
 
 ### CI 环境配置
 
@@ -698,7 +670,6 @@ push/PR → build job (pnpm install + pnpm build)
 
 ```bash
 # 通过 GitHub UI: Actions → E2E Tests → Run workflow
-# 选择 engine: amis / flux / both
 ```
 
 ### 本地模拟 CI 环境
@@ -707,6 +678,6 @@ push/PR → build job (pnpm install + pnpm build)
 # 模拟 CI 环境运行测试
 CI=true pnpm test:e2e
 
-# 模拟 CI 环境运行双引擎
-CI=true E2E_ENGINE=flux pnpm test:e2e
+# 模拟 CI 环境运行 E2E
+CI=true pnpm test:e2e
 ```

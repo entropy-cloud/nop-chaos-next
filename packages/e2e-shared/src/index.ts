@@ -3,7 +3,6 @@ export { ENGINE_TYPES } from './types';
 
 export { getEngineType, createEngine, getEngine, resetEngine } from './engine';
 
-export { AmisAdapter } from './AmisAdapter';
 export { FluxAdapter } from './FluxAdapter';
 
 export { BasePage } from './Page';
