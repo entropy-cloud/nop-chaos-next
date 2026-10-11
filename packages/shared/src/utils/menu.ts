@@ -1,5 +1,17 @@
 import type { MenuItem } from '../types/menu';
 
+// 平台 admin 角色字面（镜像 nop-entropy NopAuthConstants.ROLE_ADMIN/ROLE_NOP_ADMIN，
+// 服务端 SiteMapProviderImpl.isSkipForAdmin 对含这两个角色的用户跳过全部菜单/动作过滤）。
+// 不对称性注记：服务端旁路受 nop.auth.skip-check-for-admin 门控（%dev/%test 显式 true，
+// %prod 默认 false）；客户端镜像无条件——%prod 下服务端已预过滤站点地图，客户端不可能
+// 「变出」未下发的路由，客户端守卫是 UX 镜像而非安全边界（数据/动作由服务端 enforcement 把守）。
+// 业务角色「管理员」（中文字面）属另一命名空间，不得触发本旁路。
+export const PLATFORM_ADMIN_ROLES: readonly string[] = ['admin', 'nop-admin'];
+
+export function hasPlatformAdminRole(userRoles: string[]): boolean {
+  return userRoles.some((role) => PLATFORM_ADMIN_ROLES.includes(role));
+}
+
 function pathToSegments(path: string): string[] {
   return path
     .replace(/(^\/+|\/+?$)/g, '')
@@ -78,6 +90,7 @@ export function collectBreadcrumbTrail(
 }
 
 export function filterMenusByRoles(items: MenuItem[], userRoles: string[]): MenuItem[] {
+  const adminBypass = hasPlatformAdminRole(userRoles);
   return items.reduce<MenuItem[]>((result, item) => {
     const filteredChildren = item.children
       ? filterMenusByRoles(item.children, userRoles)
@@ -93,7 +106,7 @@ export function filterMenusByRoles(items: MenuItem[], userRoles: string[]): Menu
     }
 
     const allowed = new Set(item.roles);
-    const selfAllowed = userRoles.some((role) => allowed.has(role));
+    const selfAllowed = adminBypass || userRoles.some((role) => allowed.has(role));
 
     if (selfAllowed || hasVisibleChildren) {
       // When a parent has roles, passes selfAllowed, but all children were filtered out,

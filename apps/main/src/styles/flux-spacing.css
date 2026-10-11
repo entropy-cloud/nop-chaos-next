@@ -467,3 +467,128 @@
   border: none !important;
   border-radius: 0 !important;
 }
+
+/* ── AMIS/Nop 工具类兼容层 ──
+   真实 nop-entropy 页面（flux render-mode GenPage 产物）的 className 沿用 AMIS helper
+   命名（m-b-nm / m-t-xs / p-none）、Nop 扩展刻度（gap-sm）和 ERP 主题钩子
+   （erp-form / erp-crud / erp-form-row）。这些不是 Tailwind 标准刻度（Tailwind 是
+   gap-2 / mb-2 数字命名），Tailwind 不会生成；且页面 schema JSON 不在 Tailwind
+   content 扫描范围，其内嵌的标准工具类（items-stretch 等）也需兜底。 */
+
+.gap-sm {
+  gap: 0.5rem;
+}
+
+.gap-xs {
+  gap: 0.25rem;
+}
+
+.gap-nm {
+  gap: 1rem;
+}
+
+.items-stretch {
+  align-items: stretch;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.m-b-nm {
+  margin-bottom: 1rem;
+}
+
+.m-b-sm {
+  margin-bottom: 0.5rem;
+}
+
+.m-t-xs {
+  margin-top: 0.25rem;
+}
+
+.p-none {
+  padding: 0;
+}
+
+.pull-left {
+  float: left;
+}
+
+/* ERP 表单行：AMIS 侧等宽多列布局（flex 行内均分），供 queryForm / 对话框表单行使用。
+   子项带最小宽度：窄视口下放不下就换行（与 AMIS 响应式行为一致），避免一行挤成细条。 */
+.erp-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.erp-form-row > * {
+  flex: 1 1 0;
+  min-width: min(11rem, 100%);
+}
+
+/* flux 上游 page renderer 把 aside 作为 .nop-page 的普通 flex-column 子节点输出
+   （无宽度，桌面双栏布局缺失，上游只有移动端 sheet 样式）。按 amis page.aside
+   语义补桌面双栏：aside 左/右定宽，body 占满剩余，header/toolbar/footer 通栏。
+   断点取 xl（1280px）：更窄的视口下双栏会挤压 crud 表格到不可读，回落到
+   aside 堆叠在内容上方的默认形态（与 AMIS 窄屏收起 aside 的行为对齐）。 */
+@media (min-width: 1280px) {
+  .nop-page:has(> [data-slot='page-aside']) {
+    display: grid;
+    grid-template-columns:
+      minmax(180px, 15rem)
+      minmax(0, 1fr);
+  }
+
+  /* aside 在 page-body 之后（asidePosition: right）时列序反转 */
+  .nop-page:has(> [data-slot='page-body'] + [data-slot='page-aside']) {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(180px, 15rem);
+  }
+
+  .nop-page:has(> [data-slot='page-aside']) > [data-slot='page-header'],
+  .nop-page:has(> [data-slot='page-aside']) > [data-slot='page-toolbar'],
+  .nop-page:has(> [data-slot='page-aside']) > [data-slot='page-footer'] {
+    grid-column: 1 / -1;
+  }
+
+  .nop-page > [data-slot='page-aside'] {
+    min-width: 0;
+    align-self: start;
+  }
+}
+
+/* AMIS 表单静态项（查看/详情表单的 label + 只读值）——由 flux:amis-static-fields
+   转换器包成 container.flux-static-field（DOM：div.nop-container > [data-slot=container-body]
+   > [label, value]），这里对齐 nop-field 左标签的视觉。 */
+.flux-static-field {
+  min-width: 0;
+}
+
+.flux-static-field > [data-slot='container-body'] {
+  display: flex;
+  /* .nop-container 的通栏 body 是 column，静态字段要 label+value 同行，须显式覆盖方向 */
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-field-label-h-gap, 0.75rem);
+  width: 100%;
+}
+
+.flux-static-field .flux-static-field-label {
+  flex-shrink: 0;
+  width: var(--field-label-width, 5rem);
+  overflow-wrap: break-word;
+  padding-top: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground));
+}
+
+.flux-static-field .flux-static-field-label + * {
+  flex: 1;
+  min-width: 0;
+}

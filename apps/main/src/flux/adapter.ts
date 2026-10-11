@@ -1,10 +1,11 @@
-import type { ApiResponse, FluxApiRequest, FluxApiRequestContext, FluxRendererEnv } from '@nop-chaos/flux';
+import type { ApiResponse, DictBean, FluxApiRequest, FluxApiRequestContext, FluxRendererEnv } from '@nop-chaos/flux';
 import { applyPageTransformers, registerPageTransformer } from '@nop-chaos/extension-host';
 import { toast } from '@nop-chaos/ui';
 import i18n from '../config/i18n';
 import { normalizeLanguageCode } from '../config/i18n/languages';
 import { confirmInApp } from '../services/confirm';
 import { nopRpcRequest } from '../services/http';
+import { tryMockNopRpc } from './mockData';
 import { withPageCache, withDictCache } from './cache';
 import { recordFluxDebug } from './fluxDebug';
 import { fetchFluxPage, fetchFluxDict } from './providers';
@@ -17,6 +18,42 @@ function walkSchema(node: unknown, fn: (obj: Record<string, unknown>) => void): 
   const obj = node as Record<string, unknown>;
   fn(obj);
   for (const val of Object.values(obj)) walkSchema(val, fn);
+}
+
+// 可替换节点的遍历：fn 对每个对象子节点调用，返回新节点时**写回父容器**（数组/对象值原位替换），
+// 并继续深入新节点的子树。ancestors 是外层节点的 type 链（root 本身不经过 fn）。
+function walkSchemaReplace(
+  node: unknown,
+  fn: (obj: Record<string, unknown>, ancestors: string[]) => Record<string, unknown> | void,
+  ancestors: string[] = [],
+): void {
+  if (Array.isArray(node)) {
+    node.forEach((child, index) => {
+      if (!child || typeof child !== 'object' || Array.isArray(child)) {
+        walkSchemaReplace(child, fn, ancestors);
+        return;
+      }
+      const record = child as Record<string, unknown>;
+      const replaced = fn(record, ancestors) ?? record;
+      node[index] = replaced;
+      walkSchemaReplace(replaced, fn, ancestors);
+    });
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+  const parent = node as Record<string, unknown>;
+  const nodeType = typeof parent.type === 'string' ? parent.type : undefined;
+  for (const [key, child] of Object.entries(parent)) {
+    const childAncestors = nodeType ? [...ancestors, nodeType] : ancestors;
+    if (!child || typeof child !== 'object' || Array.isArray(child)) {
+      walkSchemaReplace(child, fn, childAncestors);
+      continue;
+    }
+    const record = child as Record<string, unknown>;
+    const replaced = fn(record, childAncestors) ?? record;
+    parent[key] = replaced;
+    walkSchemaReplace(replaced, fn, childAncestors);
+  }
 }
 
 // 后端 XPL（GenLayoutTabs）生成 items[i].tab，但 TabsSchema 用 items[i].body，
@@ -42,6 +79,214 @@ registerPageTransformer({
   },
 });
 
+// ── amis 兼容转换：nop-entropy 后端（flux render-mode 的 GenPage 产物）沿用 AMIS 语义的
+// 若干字段形态，flux 渲染器不支持或渲染退化。在宿主边界统一转换，页面 JSON 保持原样。 ──
+
+// AMIS 展示型字段在 form 内是「label + 只读值」的表单项；flux 的这些 type 是纯内容节点
+// （text 走 ${} 模板，不吃 label/name），直接渲染会丢标签。包一层 label+value 结构。
+const AMIS_STATIC_FIELD_TYPES = new Set(['text', 'tpl', 'html', 'markdown', 'mapping', 'image']);
+
+// flux 按钮图标只认 lucide 命名（resolveLucideIconStrict），fa 图标被静默丢弃。
+const FA_ICON_TO_LUCIDE: Record<string, string> = {
+  plus: 'plus',
+  'plus-circle': 'circle-plus',
+  trash: 'trash',
+  'trash-o': 'trash',
+  edit: 'pencil',
+  pencil: 'pencil',
+  'pencil-square-o': 'pencil',
+  search: 'search',
+  refresh: 'refresh-cw',
+  times: 'x',
+  close: 'x',
+  check: 'check',
+  'check-circle-o': 'circle-check',
+  eye: 'eye',
+  save: 'save',
+  download: 'download',
+  upload: 'upload',
+  'angle-down': 'chevron-down',
+  'angle-up': 'chevron-up',
+  'angle-left': 'chevron-left',
+  'angle-right': 'chevron-right',
+  'exclamation-circle': 'circle-alert',
+  'question-circle-o': 'circle-help',
+};
+
+function mapFaIconToLucide(icon: string): string | undefined {
+  if (!icon.includes('fa-')) return icon;
+  const name = icon.match(/fa-([a-z0-9-]+)/)?.[1];
+  return name ? FA_ICON_TO_LUCIDE[name] : undefined;
+}
+
+function stripHtmlTags(value: string): string {
+  return value.replace(/<[^>]*>/g, '').trim();
+}
+
+// MappingRenderer 是内容渲染器，只读 props.value，不做 schema name→scope 绑定；表单里的
+// mapping 会永远空白。转成等价的 ${} 三元链 text 节点，由表单作用域供值。flux formula 的
+// 相等是严格比较（===），数字/布尔键要补数值形态的比较分支。
+function mappingToFormulaText(node: Record<string, unknown>): Record<string, unknown> | null {
+  const name = node.name;
+  if (typeof name !== 'string' || !node.map || typeof node.map !== 'object') return null;
+  const entries = Object.entries(node.map as Record<string, unknown>).filter(
+    ([key]) => key !== '*',
+  );
+  if (entries.length === 0) return null;
+  const quote = (value: string) => '"' + value.replace(/"/g, '\\"') + '"';
+  const keyCondition = (key: string) => {
+    const conditions = [`${name} === ${quote(key)}`];
+    if (key === 'true') conditions.push(`${name} === true`);
+    else if (key === 'false') conditions.push(`${name} === false`);
+    else if (/^-?\d+(\.\d+)?$/.test(key)) conditions.push(`${name} === ${key}`);
+    return conditions.join(' || ');
+  };
+  let expression: string | null = null;
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const [key, rawValue] = entries[i];
+    if (typeof rawValue !== 'string') continue;
+    const hit = quote(stripHtmlTags(rawValue));
+    const condition = keyCondition(key);
+    expression = expression ? `(${condition}) ? ${hit} : ${expression}` : `${condition} ? ${hit} : ""`;
+  }
+  if (!expression) return null;
+  return { type: 'text', text: '${' + expression + '}' };
+}
+
+registerPageTransformer({
+  id: 'flux:amis-static-fields',
+  order: 40,
+  transform: (schema) => {
+    walkSchemaReplace(schema, (node, ancestors) => {
+      // fa 图标 → lucide（未知 fa 名去掉图标，避免渲染退化）
+      if (typeof node.icon === 'string' && node.icon.includes('fa-')) {
+        const mapped = mapFaIconToLucide(node.icon);
+        if (mapped) node.icon = mapped;
+        else delete node.icon;
+      }
+      // mapping 的 map 值是 AMIS 允许的 HTML 片段（label label-success 等），flux 按纯文本渲染会吐出/吞掉标签
+      if (node.type === 'mapping' && node.map && typeof node.map === 'object') {
+        for (const [key, value] of Object.entries(node.map as Record<string, unknown>)) {
+          if (typeof value === 'string' && value.includes('<')) {
+            (node.map as Record<string, unknown>)[key] = stripHtmlTags(value);
+          }
+        }
+      }
+      // 展示型字段 + name + label = AMIS 表单静态项 → 包成 label+value 复合节点。
+      // 只在 form 上下文内转换：crud 列定义（type:text + name + label）形态相同，误转换会
+      // 摧毁表格列。纯内容节点（text 走 text 属性）没有 name，不受影响。
+      if (
+        !ancestors.includes('form') ||
+        !AMIS_STATIC_FIELD_TYPES.has(String(node.type)) ||
+        typeof node.name !== 'string' ||
+        typeof node.label !== 'string'
+      ) {
+        return;
+      }
+      const valueNode: Record<string, unknown> = { ...node };
+      delete valueNode.label;
+      if (typeof valueNode.className === 'string') delete valueNode.className;
+      const formula = mappingToFormulaText(valueNode);
+      if (formula) {
+        valueNode.type = formula.type;
+        valueNode.text = formula.text;
+        delete valueNode.map;
+        delete valueNode.name;
+      }
+      const container: Record<string, unknown> = {
+        type: 'container',
+        className: ['flux-static-field', typeof node.className === 'string' ? node.className : '']
+          .filter(Boolean)
+          .join(' '),
+        body: [
+          { type: 'text', text: node.label, className: 'flux-static-field-label' },
+          valueNode,
+        ],
+      };
+      return container;
+    });
+    return schema;
+  },
+});
+
+// input-tree / tree-select 的 AMIS source（远程数据源）flux 不支持（InputTreeSchema 只有
+// options / childrenSource），树会停在「未找到结果」。这里在页面加载时预取并内联为静态 options。
+// source 支持 AMIS 的字符串形（@query:X__findList/value:id,label:deptName,children?...）和
+// 对象形（{url}）；选择器段 /value:<valueKey>,<labelKey>:<labelValue>,children 决定行映射键。
+function parseSourceKeys(url: string): { labelKey: string; valueKey: string } {
+  const selection = url.match(/\/value:([^?]+)/)?.[1] ?? '';
+  let labelKey = 'label';
+  let valueKey = 'value';
+  for (const rawPair of selection.split(',')) {
+    const pair = decodeURIComponent(rawPair).trim();
+    const idx = pair.indexOf(':');
+    if (idx <= 0) continue;
+    const key = pair.slice(0, idx);
+    const mapped = pair.slice(idx + 1);
+    if (key === 'label') labelKey = mapped;
+    else if (key === 'value') valueKey = mapped;
+  }
+  return { labelKey, valueKey };
+}
+
+function toTreeOptions(rows: unknown, labelKey: string, valueKey: string): unknown[] {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter((row): row is Record<string, unknown> => !!row && typeof row === 'object')
+    .map((row) => {
+      const option: Record<string, unknown> = {
+        label: row[labelKey] ?? row.label ?? row.name ?? '',
+        value: row[valueKey] ?? row.value ?? row.id,
+      };
+      const children = row.children ?? row.items;
+      if (Array.isArray(children) && children.length > 0) {
+        option.children = toTreeOptions(children, labelKey, valueKey);
+      }
+      return option;
+    });
+}
+
+registerPageTransformer({
+  id: 'flux:amis-tree-source',
+  order: 45,
+  transform: async (schema) => {
+    const loads: Promise<void>[] = [];
+    walkSchema(schema, (node) => {
+      if (node.type !== 'input-tree' && node.type !== 'tree-select') return;
+      const source = node.source;
+      const url =
+        typeof source === 'string'
+          ? source
+          : source && typeof source === 'object' && typeof (source as { url?: unknown }).url === 'string'
+            ? (source as { url: string }).url
+            : null;
+      if (!url) return;
+      delete node.source;
+      const { labelKey, valueKey } = parseSourceKeys(url);
+      loads.push(
+        (async () => {
+          // mock 模式优先取内存树数据，避免 dev:mock（无后端）下树永远空
+          const mocked = await tryMockNopRpc(url);
+          return mocked ?? (await nopRpcRequest<unknown>({ url }));
+        })()
+          .then((resp) => {
+            if (resp.status !== 0) {
+              throw new Error(resp.msg || `tree source failed: ${resp.status}`);
+            }
+            node.options = toTreeOptions(resp.data, labelKey, valueKey);
+          })
+          .catch((error: unknown) => {
+            // 供数失败时树退化为空选项，不阻塞整页渲染
+            node.options = [];
+            console.warn('[flux:amis-tree-source] failed to load', url, error);
+          }),
+      );
+    });
+    await Promise.all(loads);
+    return schema;
+  },
+});
+
 interface CreateMainFluxEnvOptions {
   navigate: (to: string | number, options?: { replace?: boolean }) => void;
 }
@@ -58,6 +303,18 @@ export function createMainFluxEnv({ navigate }: CreateMainFluxEnvOptions): FluxR
     // 因此这里刻意不传 ctx.signal —— 让请求自然完成，由 flux cancelled flag 决定是否丢弃。
     fetcher: async <T = unknown>(api: FluxApiRequest, _ctx: FluxApiRequestContext): Promise<ApiResponse<T>> => {
       recordFluxDebug({ phase: 'request', url: api.url, method: api.method, data: api.data });
+      // mock 模式（dev:mock，无 Java 后端）下命中 mock 端点直接供数，未命中走真实链路
+      // （ExecutableApiRequest.params 恒为 never，data 即请求体）
+      const mocked = await tryMockNopRpc(api.url, api.data);
+      if (mocked) {
+        recordFluxDebug({
+          phase: 'response',
+          url: api.url,
+          status: mocked.status,
+          dataPreview: JSON.stringify(mocked.data ?? null).slice(0, 300),
+        });
+        return mocked as ApiResponse<T>;
+      }
       const resp = await nopRpcRequest<T>({
         url: api.url,
         method: api.method,
@@ -122,6 +379,10 @@ export function createMainFluxEnv({ navigate }: CreateMainFluxEnvOptions): FluxR
         ),
       ),
     loadDict: (name: string, signal?: AbortSignal) =>
-      withDictCache(normalizeLanguageCode(i18n.language), name, () => fetchFluxDict(name, signal)),
+      // flux 的 DictBean.value 类型标 string，但真实 DictProvider 返回数字值且运行时按值匹配，
+      // 这里透传数字/字符串混合形态，仅在类型上收口
+      withDictCache(normalizeLanguageCode(i18n.language), name, () =>
+        fetchFluxDict(name, signal),
+      ) as Promise<DictBean>,
   };
 }

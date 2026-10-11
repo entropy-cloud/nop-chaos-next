@@ -211,6 +211,15 @@
       "sort": 10
     },
     {
+      "id": "flux-nop-auth-user",
+      "title": "Flux 实页:用户管理",
+      "path": "/flux-nop-auth-user",
+      "icon": "users",
+      "pageType": "flux",
+      "schemaPath": "/data/flux-nop-auth-user.json",
+      "sort": 10
+    },
+    {
       "id": "amis-tabs-test",
       "title": "AMIS Tabs Test",
       "path": "/amis-tabs-test",

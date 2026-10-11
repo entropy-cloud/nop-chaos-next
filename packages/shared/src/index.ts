@@ -99,5 +99,7 @@ export {
   findMenuItemByPath,
   collectBreadcrumbTrail,
   filterMenusByRoles,
+  hasPlatformAdminRole,
+  PLATFORM_ADMIN_ROLES,
   sortMenus,
 } from './utils/menu';

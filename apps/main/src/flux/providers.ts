@@ -1,11 +1,13 @@
 import { isMockEnabled } from '../config/env';
 import { fetchPageSchema } from '../services/pageApi';
 import { nopRpcRequest } from '../services/http';
+import { getMockFluxDict } from './mockData';
 import type { FluxSchema } from '@nop-chaos/flux';
 
 interface DictOption {
   label: string;
-  value: string;
+  // 真实 DictProvider 的字典值可能是数字/字符串（与实体列类型一致），这里按 unknown 透传
+  value: unknown;
   code?: string;
   description?: string;
 }
@@ -50,7 +52,13 @@ export async function fetchFluxDict(
   signal?: AbortSignal,
 ): Promise<DictBean> {
   if (isMockEnabled()) {
-    return { name: dictName, options: MOCK_DICTS[dictName] ?? [] };
+    const mock = MOCK_DICTS[dictName] ?? getMockFluxDict(dictName)?.options;
+    if (mock) {
+      return { name: dictName, options: mock };
+    }
+    // 未知字典名（真实页面的 auth/gender 等）穿透到真实链路：
+    // 后端在线时由后端供数；e2e 用 route stub 供数。不能静默回空数组——
+    // 那会让真实页面的所有字典下拉无声变空。
   }
 
   if (signal?.aborted) {

@@ -5,6 +5,7 @@ import {
   flattenMenus,
   findMenuItemByPath,
   collectBreadcrumbTrail,
+  hasPlatformAdminRole,
   matchMenuPath,
   sortMenus,
 } from './menu';
@@ -328,6 +329,8 @@ describe('filterMenusByRoles', () => {
   });
 
   it('keeps parent allowed by role even when children are all filtered', () => {
+    // 注：用户角色用非平台 admin 字面（平台 admin 现命中客户端旁路，见
+    // platform admin bypass describe——旁路下 children 不再被过滤、roles 不清除）。
     const items: MenuItem[] = [
       {
         id: 'parent',
@@ -335,7 +338,7 @@ describe('filterMenusByRoles', () => {
         path: '/parent',
         pageType: 'builtin',
         componentId: 'parent',
-        roles: ['admin'],
+        roles: ['manager'],
         children: [
           {
             id: 'child',
@@ -348,7 +351,7 @@ describe('filterMenusByRoles', () => {
         ],
       },
     ];
-    const filtered = filterMenusByRoles(items, ['admin']);
+    const filtered = filterMenusByRoles(items, ['manager']);
     expect(filtered).toHaveLength(1);
     expect(filtered[0]?.roles).toBeUndefined();
   });
@@ -403,5 +406,61 @@ describe('filterMenusByRoles', () => {
     expect(filtered).toHaveLength(1);
     expect(filtered[0]?.children).toHaveLength(1);
     expect(filtered[0]?.children?.[0]?.id).toBe('child-b');
+  });
+});
+
+describe('filterMenusByRoles platform admin bypass', () => {
+  const roleScopedTree: MenuItem[] = [
+    {
+      id: 'erp-pur',
+      title: 'Pur',
+      path: '/erp-pur',
+      pageType: 'builtin',
+      componentId: 'pur-root',
+      roles: ['采购员', '销售员', '库管员'],
+      children: [
+        {
+          id: 'pur-order',
+          title: 'Order',
+          path: '/erp-pur/order',
+          pageType: 'builtin',
+          componentId: 'pur-order',
+          roles: ['采购员'],
+        },
+      ],
+    },
+  ];
+
+  it('keeps role-scoped menus for platform admin (admin)', () => {
+    const filtered = filterMenusByRoles(roleScopedTree, ['admin', 'user']);
+    expect(filtered).toHaveLength(1);
+    expect(filtered[0]?.id).toBe('erp-pur');
+    expect(filtered[0]?.children).toHaveLength(1);
+  });
+
+  it('keeps role-scoped menus for platform admin (nop-admin)', () => {
+    expect(filterMenusByRoles(roleScopedTree, ['nop-admin'])).toHaveLength(1);
+  });
+
+  it('keeps structure semantics for admin (roles preserved on self-allowed leafless parents)', () => {
+    const filtered = filterMenusByRoles(roleScopedTree, ['admin']);
+    expect(filtered[0]?.id).toBe('erp-pur');
+    expect(filtered[0]?.children?.[0]?.id).toBe('pur-order');
+  });
+
+  it('does not bypass for business role 管理员 (separate namespace)', () => {
+    expect(filterMenusByRoles(roleScopedTree, ['管理员'])).toHaveLength(0);
+  });
+
+  it('does not change literal intersection for non-admin users', () => {
+    expect(filterMenusByRoles(roleScopedTree, ['采购员'])).toHaveLength(1);
+    expect(filterMenusByRoles(roleScopedTree, ['财务员'])).toHaveLength(0);
+  });
+
+  it('exposes hasPlatformAdminRole literal set', () => {
+    expect(hasPlatformAdminRole(['admin'])).toBe(true);
+    expect(hasPlatformAdminRole(['nop-admin'])).toBe(true);
+    expect(hasPlatformAdminRole(['管理员'])).toBe(false);
+    expect(hasPlatformAdminRole([])).toBe(false);
   });
 });

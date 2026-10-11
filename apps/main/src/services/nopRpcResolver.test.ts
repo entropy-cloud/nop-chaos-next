@@ -284,3 +284,19 @@ describe('route: /r/ crud envelope strip', () => {
     expect(res.data).toEqual({ principalId: 'nop', principalSecret: '123', loginType: 1 });
   });
 });
+
+describe('provider operations pass through without stdOp transform', () => {
+  it('@query:PageProvider__getPage keeps {path} payload verbatim (camelCase method has no underscore head)', () => {
+    const res = result('@query:PageProvider__getPage', {
+      path: '/nop/auth/pages/NopAuthUser/main.page.yaml',
+    });
+    expect(res.url).toBe('/r/PageProvider__getPage');
+    expect(res.data).toEqual({ path: '/nop/auth/pages/NopAuthUser/main.page.yaml' });
+  });
+
+  it('@query:DictProvider__getDict keeps {dictName} payload verbatim', () => {
+    const res = result('@query:DictProvider__getDict', { dictName: 'auth/gender' });
+    expect(res.url).toBe('/r/DictProvider__getDict');
+    expect(res.data).toEqual({ dictName: 'auth/gender' });
+  });
+});
