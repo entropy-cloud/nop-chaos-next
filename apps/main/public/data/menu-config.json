@@ -103,15 +103,6 @@
       ]
     },
     {
-      "id": "amis-preview",
-      "title": "Amis Preview",
-      "path": "/amis/preview",
-      "icon": "workflow",
-      "pageType": "amis",
-      "schemaPath": "/data/amis-preview.json",
-      "sort": 6
-    },
-    {
       "id": "flux-demo",
       "title": "Flux Demo",
       "path": "/flux-demo",
@@ -218,15 +209,6 @@
       "pageType": "flux",
       "schemaPath": "/data/flux-nop-auth-user.json",
       "sort": 10
-    },
-    {
-      "id": "amis-tabs-test",
-      "title": "AMIS Tabs Test",
-      "path": "/amis-tabs-test",
-      "pageType": "amis",
-      "schemaPath": "/data/amis-tabs-test.json",
-      "icon": "list",
-      "sort": 999
     }
   ]
 }

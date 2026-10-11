@@ -44,19 +44,6 @@ describe('theme and styling contracts', () => {
     expect(hostTailwindExtension).toContain('defineHostTokenExtension');
   });
 
-  it('keeps AMIS bridge scoped to AMIS-owned variables', () => {
-    const themeBridgeCss = readRepoFile('apps', 'main', 'src', 'styles', 'amis-theme-bridge.css');
-    const amisFixCss = readRepoFile('apps', 'main', 'src', 'styles', 'amis-fix.css');
-
-    expect(themeBridgeCss).not.toContain('--background: hsl(var(--card));');
-    expect(themeBridgeCss).toContain('--Tooltip-bg: hsl(var(--card));');
-    expect(themeBridgeCss).toContain('--Tooltip--attr-color: hsl(var(--background));');
-    expect(amisFixCss).toContain('.amis .cxd-Input {');
-    expect(amisFixCss).toContain('background: hsl(var(--background));');
-    expect(amisFixCss).toContain('.amis-dialog-widget .cxd-Modal-overlay {');
-    expect(amisFixCss).toContain('background: var(--surface-overlay);');
-  });
-
   it('uses @nop-chaos/ui as the canonical table row helper owner', () => {
     const flowEditorPage = readRepoFile('apps', 'main', 'src', 'pages', 'flow-editor', 'index.tsx');
     const masterDetailTable = readRepoFile(

@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@nop-chaos/ui';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import { ForbiddenPage, ServerErrorPage, getBuiltinPage } from './pageRegistry';
-import { AmisRouteEntry } from './AmisRouteEntry';
 import { FluxRouteEntry } from './FluxRouteEntry';
 
 const IFRAME_SANDBOX_ALLOWLIST = 'allow-scripts allow-same-origin allow-forms allow-popups';
@@ -39,14 +38,6 @@ export function RouteRenderer({ item }: RouteRendererProps) {
       // ForbiddenPage is shown when the route render guard denies access.
       // This is the safety net for direct URL navigation to restricted routes.
       return <ForbiddenPage />;
-    }
-
-    if (item.pageType === 'amis' && item.schemaPath) {
-      return (
-        <Suspense fallback={loadingView}>
-          <AmisRouteEntry schemaPath={item.schemaPath} title={title} />
-        </Suspense>
-      );
     }
 
     if (item.pageType === 'flux' && item.schemaPath) {

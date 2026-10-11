@@ -26,13 +26,9 @@ export const SHARED_MODULE_NAMES = Object.freeze([
   'react-i18next',
   'lucide-react',
   'sonner',
-  // Rendering engines — extensions that render flux/amis schemas MUST use
-  // the host instances: the host flux env is wired to its http adapter /
-  // auth, and amis-core's renderer registry is a global singleton (a second
-  // copy breaks custom-renderer registration).
+  // Rendering engine — extensions that render flux schemas MUST use the host
+  // instance: the host flux env is wired to its http adapter / auth, and the
+  // renderer registry is a global singleton (a second copy breaks
+  // custom-renderer registration).
   '@nop-chaos/flux',
-  'amis',
-  'amis-core',
-  'amis-ui',
-  'amis-formula',
 ]);

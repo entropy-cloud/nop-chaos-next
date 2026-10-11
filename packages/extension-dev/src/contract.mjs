@@ -34,12 +34,8 @@ export const SHARED_MODULE_NAMES = Object.freeze([
   'react-i18next',
   'lucide-react',
   'sonner',
-  // Rendering engines shared from the host (see sharedModuleNames.ts).
+  // Rendering engine shared from the host (see sharedModuleNames.ts).
   '@nop-chaos/flux',
-  'amis',
-  'amis-core',
-  'amis-ui',
-  'amis-formula',
 ]);
 
 /**

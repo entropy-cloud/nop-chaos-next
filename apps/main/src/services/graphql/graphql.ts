@@ -10,6 +10,8 @@ import {
   operationRegistry,
 } from './graphqlArgs';
 
+export type { GraphQLRequestOptions };
+
 type OperationType = 'query' | 'mutation' | 'subscription';
 
 export interface GraphQLTransformResult {

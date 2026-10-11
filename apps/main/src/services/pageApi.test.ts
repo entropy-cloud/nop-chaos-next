@@ -35,16 +35,16 @@ describe('pageApi', () => {
     mockNopRpcRequest.mockReset();
     mockLoadSchemaAsset.mockReset();
 
-    const { clearAmisPageCache } = await import('./pageApi');
-    clearAmisPageCache();
+    const { clearPageCache } = await import('./pageApi');
+    clearPageCache();
   });
 
   it('caches backend page queries by locale and path', async () => {
     mockNopRpcRequest.mockResolvedValue({ status: 0, data: { type: 'page', body: [{ type: 'tpl', tpl: 'hello' }] } });
-    const { fetchAmisPage } = await import('./pageApi');
+    const { fetchPageSchema } = await import('./pageApi');
 
-    const first = await fetchAmisPage('/pages/demo.page.yaml');
-    const second = await fetchAmisPage('/pages/demo.page.yaml');
+    const first = await fetchPageSchema('/pages/demo.page.yaml');
+    const second = await fetchPageSchema('/pages/demo.page.yaml');
 
     expect(mockNopRpcRequest).toHaveBeenCalledTimes(1);
     expect(first).toEqual(second);
@@ -53,31 +53,31 @@ describe('pageApi', () => {
 
   it('separates cached pages by locale', async () => {
     mockNopRpcRequest.mockResolvedValue({ status: 0, data: { type: 'page', body: [{ type: 'tpl', tpl: 'hello' }] } });
-    const { fetchAmisPage } = await import('./pageApi');
+    const { fetchPageSchema } = await import('./pageApi');
 
-    await fetchAmisPage('/pages/demo.page.yaml');
+    await fetchPageSchema('/pages/demo.page.yaml');
     mockI18n.language = 'en-US';
-    await fetchAmisPage('/pages/demo.page.yaml');
+    await fetchPageSchema('/pages/demo.page.yaml');
 
     expect(mockNopRpcRequest).toHaveBeenCalledTimes(2);
   });
 
   it('does not keep failed backend queries in cache', async () => {
     mockNopRpcRequest.mockRejectedValueOnce(new Error('boom')).mockResolvedValueOnce({ status: 0, data: { type: 'page' } });
-    const { fetchAmisPage } = await import('./pageApi');
+    const { fetchPageSchema } = await import('./pageApi');
 
-    await expect(fetchAmisPage('/pages/demo.page.yaml')).rejects.toThrow('boom');
-    await expect(fetchAmisPage('/pages/demo.page.yaml')).resolves.toEqual({ type: 'page' });
+    await expect(fetchPageSchema('/pages/demo.page.yaml')).rejects.toThrow('boom');
+    await expect(fetchPageSchema('/pages/demo.page.yaml')).resolves.toEqual({ type: 'page' });
 
     expect(mockNopRpcRequest).toHaveBeenCalledTimes(2);
   });
 
   it('caches direct /p page fetches', async () => {
     mockAjaxFetch.mockResolvedValue({ type: 'page', body: [] });
-    const { fetchAmisPage } = await import('./pageApi');
+    const { fetchPageSchema } = await import('./pageApi');
 
-    await fetchAmisPage('/p/demo.page.yaml');
-    await fetchAmisPage('/p/demo.page.yaml');
+    await fetchPageSchema('/p/demo.page.yaml');
+    await fetchPageSchema('/p/demo.page.yaml');
 
     expect(mockAjaxFetch).toHaveBeenCalledTimes(1);
     expect(mockAjaxFetch).toHaveBeenCalledWith('/p/demo.page.yaml', { method: 'GET' });
@@ -86,10 +86,10 @@ describe('pageApi', () => {
   it('caches static schema asset loads', async () => {
     vi.stubEnv('VITE_ENABLE_MOCK', 'false');
     mockLoadSchemaAsset.mockResolvedValue({ type: 'page', body: [] });
-    const { fetchAmisPage } = await import('./pageApi');
+    const { fetchPageSchema } = await import('./pageApi');
 
-    await fetchAmisPage('/assets/demo.json');
-    await fetchAmisPage('/assets/demo.json');
+    await fetchPageSchema('/assets/demo.json');
+    await fetchPageSchema('/assets/demo.json');
 
     expect(mockLoadSchemaAsset).toHaveBeenCalledTimes(1);
   });

@@ -70,7 +70,7 @@
 ### In Scope
 
 - Phase 0 归档分支 + 基线验证；Phase 1 HTTP 层解耦；Phase 2 host/shared/extension-host 的 amis 运行时与页面模型移除；Phase 3 工作区包/依赖/工具链删除；Phase 4 E2E 收敛 flux-only；Phase 5 文档与 mission 同步；Phase 6 closure audit。
-- 收口判据：master 工作树（排除下述白名单）`grep -ri amis` 零命中。白名单：`apps/main/src/flux/adapter.ts`、`apps/main/src/styles/flux-spacing.css`（语义兼容/对齐注释）、`docs/analysis/**`（历史）、`docs/plans/`（本计划及 30 号 supersession 注记）、`tools/verdaccio/**`（第三方 npm 缓存）。
+- 收口判据：master 工作树（排除下述白名单）`grep -ri amis` 零命中。白名单：`apps/main/src/flux/adapter.ts` 及其测试（AMIS 语义兼容 transformer）、`apps/main/src/styles/flux-spacing.css`（对齐注释）、`apps/main/src/services/menuMapper.test.ts` 与 `packages/shared/src/utils/menuConfig.test.ts` 中的"已移除能力拒绝"回归守卫用例、`apps/main/src/services/nopRpcResolver.ts` 已改为指向本地 `./graphql/` 模块（无 amis 字样）、`docs/analysis/**`（历史）、`docs/plans/`（本计划及 30 号 supersession 注记）、`tools/verdaccio/**`（第三方 npm 缓存）。
 
 ### Out Of Scope
 
@@ -117,25 +117,26 @@ Exit Criteria:
 
 ### Phase 2 - host 应用与 shared/extension-host 页面模型移除 amis
 
-Status: planned
+Status: completed
 Targets: `apps/main/src`、`packages/shared`、`packages/extension-host`、`apps/main/public/data`
 
 - Item Types: `Fix | Proof`
 
-- [ ] 删除 `apps/main/src/amis/` 整目录、`apps/main/src/router/AmisRouteEntry.tsx`；`RouteRenderer.tsx` 删除 `pageType === 'amis'` 分支；`App.tsx` 删除 `ensureAmisRuntime` effect
-- [ ] 删除 `apps/main/src/hooks/useRuntimeCapabilities.ts`（零消费者）；styles：删 `amis-reset.css`、`amis-fix.css`、`amis-theme-bridge.css`，`index.css` 去掉两条 @import，`themeContract.test.ts` 删 AMIS bridge 用例（保留其余主题契约）
-- [ ] `menu-config.json` 删除 `/amis/preview`、`/amis-tabs-test` 两条菜单；删除 `apps/main/public/data/amis-preview.json`、`amis-tabs-test.json`
-- [ ] `packages/shared/src/types/menu.ts` pageType 联合类型移除 `'amis'`；`menuConfig.ts` 校验器移除 `'amis'` 分支与其 schemaPath 强制；`packages/shared/src/types/pageTransformer.ts` 收敛为 `'flux'`（或 string 字面量只剩 flux）；`packages/extension-host` pageTransformers 及其测试移除 `pageType: 'amis'` 用例
-- [ ] `apps/main/src/services/menuMapper.ts` 删除 `component === 'AMIS'` → amis 映射与 schemaPath amis 分支（后端 AMIS 菜单此后落入 builtin 兜底 → ServerErrorPage，属预期）；`pageApi.ts` 删除 `fetchAmisPage`；`schemaAsset.ts` 错误文案去掉 "amis" 字样（flux 仍用）
-- [ ] 扩展共享模块：`apps/main/src/plugins/sharedModules.ts` 删除四个 amis npm 包 import 与注册；`packages/shared/src/plugins/sharedModuleNames.ts` 删除 `amis/amis-core/amis-ui/amis-formula`；`packages/extension-dev/src/contract.mjs` 允许清单同步删除
-- [ ] `apps/main/src/plugins/sharedModules.test.ts`、`packages/shared` 相关测试同步更新并全绿
+- [x] 删除 `apps/main/src/amis/` 整目录、`apps/main/src/router/AmisRouteEntry.tsx`；`RouteRenderer.tsx` 删除 `pageType === 'amis'` 分支；`App.tsx` 删除 `ensureAmisRuntime` effect
+- [x] 删除 `apps/main/src/hooks/useRuntimeCapabilities.ts`（零消费者）；styles：删 `amis-reset.css`、`amis-fix.css`、`amis-theme-bridge.css`，`index.css` 去掉两条 @import，`themeContract.test.ts` 删 AMIS bridge 用例（保留其余主题契约）
+- [x] `menu-config.json` 删除 `/amis/preview`、`/amis-tabs-test` 两条菜单；删除 `apps/main/public/data/amis-preview.json`、`amis-tabs-test.json`
+- [x] `packages/shared/src/types/menu.ts` pageType 联合类型移除 `'amis'`；`menuConfig.ts` 校验器移除 `'amis'` 分支与其 schemaPath 强制；`packages/shared/src/types/pageTransformer.ts` 收敛为 `'flux'`；`packages/extension-host` pageTransformers 测试改用 `pageType: 'flux'`
+- [x] `apps/main/src/services/menuMapper.ts` 删除 `component === 'AMIS'` → amis 映射与 schemaPath amis 分支（后端 AMIS 菜单此后落入 builtin 兜底 → ServerErrorPage，属预期；menuMapper.test.ts 增"unsupported AMIS → builtin fallback"守卫用例）；`pageApi.ts` 删除 `fetchAmisPage`，页面缓存并入 `fetchPageSchema`（`clearAmisPageCache` → `clearPageCache`，缓存行为与用例保留）；`schemaAsset.ts` 错误文案去掉 "amis" 字样
+- [x] 扩展共享模块：`apps/main/src/plugins/sharedModules.ts` 删除四个 amis npm 包 import 与注册；`packages/shared/src/plugins/sharedModuleNames.ts` 删除 `amis/amis-core/amis-ui/amis-formula`；`packages/extension-dev/src/contract.mjs` 允许清单同步删除
+- [x] `apps/main/src/plugins/sharedModules.test.ts`、`packages/shared`（menuConfig.test.ts 改为"拒绝已移除 pageType"守卫）、menuMapper.test.ts、pageApi.test.ts 同步更新并全绿
+- [x] 执行中发现并一并处理：`examples/amis-prototype-demo`（amis-prototype 模式演示扩展，pageType 'amis' 导致 typecheck 失败）整目录删除；`apps/main/.env.amis-prototype` 删除（Phase 3 计划项提前落地）；`nopRpcResolver.ts` 中指向 AMIS 实现的注释改为指向本地 `./graphql/` 模块
 
 Exit Criteria:
 
-- [ ] `grep -rni amis apps/main/src packages/shared/src packages/extension-host/src packages/extension-dev/src` 仅剩白名单（flux 语义兼容注释）零代码引用
-- [ ] `pnpm typecheck` 绿（此时尚未删包，amis 包仍在但已无引用）
-- [ ] `pnpm test` 全绿（shared/core/ui/extension-host/main 单测）
-- [ ] `docs/design/page-json-extension-point.md`、`docs/design/extension-development-guide.md` 中 pageType/共享模块清单已更新（本 Phase 改变 live contract；文档正文更新可与 Phase 5 合并执行，但本 Phase 结束时两文档不得与代码矛盾——若延后须在本 Phase 日志中显式记录）
+- [x] `grep -rni amis apps/main/src packages/shared/src packages/extension-host/src packages/extension-dev/src` 仅剩白名单（flux 语义兼容注释 + 两个已移除能力守卫测试）
+- [x] `pnpm typecheck` 绿（27/27 任务）
+- [x] `pnpm test` 全绿（26/26 任务；main 59 files / 522 tests）
+- [x] `docs/design/page-json-extension-point.md`、`docs/design/extension-development-guide.md` 中 pageType/共享模块清单已更新（本 Phase 改变 live contract；文档正文更新可与 Phase 5 合并执行，但本 Phase 结束时两文档不得与代码矛盾——若延后须在本 Phase 日志中显式记录）→ 延后至 Phase 5 统一更新，本条记录于 daily log
 
 ### Phase 3 - 工作区包、依赖与工具链删除
 

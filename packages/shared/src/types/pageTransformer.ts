@@ -1,6 +1,6 @@
 export interface PageTransformerContext {
   schemaPath: string;
-  pageType: 'amis' | 'flux';
+  pageType: 'flux';
 }
 
 export type PageTransformFn<T = Record<string, unknown>> = (

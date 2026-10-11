@@ -15,7 +15,7 @@ export async function loadSchemaAsset<T>(
   });
 
   if (response.status < 200 || response.status >= 300) {
-    throw new Error(`Failed to load amis schema: ${response.status}`);
+    throw new Error(`Failed to load schema: ${response.status}`);
   }
 
   return response.data;

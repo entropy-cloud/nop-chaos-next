@@ -2,7 +2,8 @@
  * REST RPC 请求解析器。
  *
  * 处理 @query: / @mutation: / /r/ 前缀 URL 的参数变换。
- * 变换逻辑遵循 AMIS 的 graphqlArgs 设计模式（operationRegistry + argBuilder），
+ * 变换逻辑与 ./graphql/graphqlArgs.ts 的 operationRegistry + argBuilder 设计同构
+ * （两者都源自 nop 后端统一的 TreeBean 查询语义），
  * 但输出 REST RPC 格式（/r/OperationName）而非 GraphQL。
  *
  *   @query:NopAuthUser__findPage?page=1&perPage=10  → POST /r/NopAuthUser__findPage
@@ -109,7 +110,7 @@ const builders = {
   },
 };
 
-// ── toOrderBy / toFilter / mergeFilter（同 AMIS graphqlFilter.ts 逻辑） ──
+// ── toOrderBy / toFilter / mergeFilter（同 ./graphql/graphqlFilter.ts 逻辑） ──
 
 function toOrderBy(field: unknown, dir: unknown): unknown {
   if (field == null || typeof field !== 'string' || !field) return undefined;
@@ -149,9 +150,9 @@ function mergeFilter(a: unknown, b: unknown): unknown {
 // ── argQuery：findPage/findList/findFirst ──
 
 // flux 模式的 CRUD loadAction 会把 queryForm 原始字段名（filter_X__op）整体放进
-// data.query（scope 投影 includeScope:'*'），与 AMIS 顶层 filter_* 等价。
+// data.query（scope 投影 includeScope:'*'），与顶层 filter_* 等价。
 // 这里对 data.query 内部嵌套的 filter_* 键做同样的 TreeBean 转换并从 query 中移除，
-// 保证到达后端的结构与 AMIS 一致（query.filter + 无残留 filter_* 键）。
+// 保证到达后端的结构与顶层 filter_* 一致（query.filter + 无残留 filter_* 键）。
 
 function normalizeNestedFilters(query: Record<string, unknown>): Record<string, unknown> | undefined {
   const nested = toFilter(query);

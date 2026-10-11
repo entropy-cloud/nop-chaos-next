@@ -64,12 +64,12 @@ describe('mapLegacySiteMapToMenuResponse', () => {
       expect(result.items[0].schemaPath).toBe('/my-flux');
     });
 
-    it('returns amis when component is "AMIS"', () => {
+    it('maps unsupported "AMIS" component to builtin fallback', () => {
       const result = mapLegacySiteMapToMenuResponse({
         resources: [{ id: 'a1', component: 'AMIS', url: '/amis-page.json' }],
       });
-      expect(result.items[0].pageType).toBe('amis');
-      expect(result.items[0].schemaPath).toBe('/amis-page.json');
+      expect(result.items[0].pageType).toBe('builtin');
+      expect(result.items[0].schemaPath).toBeUndefined();
     });
 
     it('returns iframe when component is "IFRAME"', () => {
@@ -229,7 +229,7 @@ describe('mapLegacySiteMapToMenuResponse', () => {
 
     it('non-builtin pageType has no componentId', () => {
       const result = mapLegacySiteMapToMenuResponse({
-        resources: [{ id: 'a1', component: 'AMIS', url: '/schema.json' }],
+        resources: [{ id: 'a1', component: 'FLUX', url: '/schema.json' }],
       });
       expect(result.items[0].componentId).toBeUndefined();
     });
@@ -333,7 +333,7 @@ describe('mapLegacySiteMapToMenuResponse', () => {
             children: [
               {
                 id: 'child',
-                component: 'AMIS',
+                component: 'FLUX',
                 url: 'http://cdn/schema.json',
                 children: [{ id: 'grandchild', displayName: 'GC' }],
               },
@@ -341,7 +341,7 @@ describe('mapLegacySiteMapToMenuResponse', () => {
           },
         ],
       });
-      expect(result.items[0].children![0].pageType).toBe('amis');
+      expect(result.items[0].children![0].pageType).toBe('flux');
       expect(result.items[0].children![0].children!).toHaveLength(1);
       expect(result.items[0].children![0].children![0].title).toBe('GC');
     });

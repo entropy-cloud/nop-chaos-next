@@ -153,21 +153,12 @@ describe('validateMenuResponse', () => {
     ).toThrow("'items[0].componentId' is required for builtin pages");
   });
 
-  it('throws when pageType is amis without schemaPath', () => {
+  it('rejects the removed legacy schema pageType', () => {
     expect(() =>
       validateMenuResponse({
         items: [{ id: 'a', title: 'A', path: '/a', pageType: 'amis' }],
       }),
-    ).toThrow("'items[0].schemaPath' is required for amis pages");
-  });
-
-  it('accepts amis page with schemaPath', () => {
-    const result = validateMenuResponse({
-      items: [
-        { id: 'a', title: 'A', path: '/a', pageType: 'amis', schemaPath: 'mock://a' },
-      ],
-    });
-    expect(result.items[0]?.pageType).toBe('amis');
+    ).toThrow("must be 'builtin', 'plugin', 'flux', 'iframe', or 'external'");
   });
 
   it('throws when pageType is iframe without frameSrc', () => {

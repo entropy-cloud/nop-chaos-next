@@ -92,7 +92,7 @@ describe('applyPageTransformers', () => {
       },
     })
 
-    const result = await applyPageTransformers({ initial: true }, { schemaPath: '/test', pageType: 'amis' })
+    const result = await applyPageTransformers({ initial: true }, { schemaPath: '/test', pageType: 'flux' })
     expect(calls).toEqual([1, 2])
     expect(result).toEqual({ initial: true, step1: true, step2: true })
   })
@@ -122,7 +122,7 @@ describe('applyPageTransformers', () => {
       transform: (s: Record<string, unknown>) => ({ ...s, recovered: true }),
     })
 
-    const result = await applyPageTransformers({ start: true }, { schemaPath: '/test', pageType: 'amis' })
+    const result = await applyPageTransformers({ start: true }, { schemaPath: '/test', pageType: 'flux' })
     expect(result).toEqual({ start: true, recovered: true })
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining('thrower'),
@@ -163,7 +163,7 @@ describe('applyPageTransformers', () => {
       },
     })
 
-    const result = await applyPageTransformers({}, { schemaPath: '/test', pageType: 'amis' })
+    const result = await applyPageTransformers({}, { schemaPath: '/test', pageType: 'flux' })
     expect(result).toEqual({ async: true })
   })
 

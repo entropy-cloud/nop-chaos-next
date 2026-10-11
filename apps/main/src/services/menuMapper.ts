@@ -71,10 +71,6 @@ function toPageType(resource: LegacySiteMapResource): MenuItem['pageType'] {
     return 'flux';
   }
 
-  if (componentKey === 'AMIS') {
-    return 'amis';
-  }
-
   if (componentKey === 'IFRAME') {
     return resource.target === 'external' ? 'external' : 'iframe';
   }
@@ -179,13 +175,11 @@ function mapLegacyResource(resource: LegacySiteMapResource): MenuItem {
     pageType,
     componentId,
     schemaPath:
-      pageType === 'amis'
-        ? resource.url
-        : pageType === 'flux'
-          ? typeof resource.meta?.schemaPath === 'string'
-            ? resource.meta.schemaPath
-            : resource.url
-          : undefined,
+      pageType === 'flux'
+        ? typeof resource.meta?.schemaPath === 'string'
+          ? resource.meta.schemaPath
+          : resource.url
+        : undefined,
     frameSrc: pageType === 'iframe' ? resource.url : undefined,
     externalUrl: pageType === 'external' ? resource.url : undefined,
     sort: typeof resource.meta?.sort === 'number' ? resource.meta.sort : undefined,

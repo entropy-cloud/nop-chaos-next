@@ -35,11 +35,5 @@ export default function App() {
     didRegisterSharedModules = true;
   }, []);
 
-  useEffect(() => {
-    import('./amis/init').then(({ ensureAmisRuntime }) => {
-      ensureAmisRuntime().catch(() => {});
-    });
-  }, []);
-
   return <AppRoutes />;
 }

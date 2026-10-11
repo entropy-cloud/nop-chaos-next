@@ -53,36 +53,34 @@ function withPageCache<T>(schemaPath: string, loader: () => Promise<T>): Promise
   return pending.then((value) => cloneValue(value));
 }
 
-export function clearAmisPageCache() {
+export function clearPageCache() {
   pageCache.clear();
 }
 
 // 通用页面 schema 获取：三段式后端逻辑（mock/JSON → /p/ 直连 → PageProvider__getPage RPC）。
-// amis 和 flux provider 共用；后端在 -Dnop.web.render-mode=flux 时通过同一条路径返回 flux 格式 schema。
+// 结果按 locale+schemaPath 缓存；后端在 -Dnop.web.render-mode=flux 时通过同一条路径返回 flux 格式 schema。
 // flux 模式（fetchFluxPage 调用方）走 nopRpcRequest（/r/ REST），不走 GraphQL。
 export async function fetchPageSchema(
   schemaPath: string,
   signal?: AbortSignal,
 ): Promise<unknown> {
-  if (isMockEnabled() || schemaPath.startsWith('/mock') || schemaPath.endsWith('.json')) {
-    return loadSchemaAsset(schemaPath, { signal });
-  }
+  return withPageCache(schemaPath, async () => {
+    if (isMockEnabled() || schemaPath.startsWith('/mock') || schemaPath.endsWith('.json')) {
+      return loadSchemaAsset(schemaPath, { signal });
+    }
 
-  if (schemaPath.startsWith('/p/')) {
-    return ajaxFetch<unknown>(schemaPath, { method: 'GET', signal });
-  }
+    if (schemaPath.startsWith('/p/')) {
+      return ajaxFetch<unknown>(schemaPath, { method: 'GET', signal });
+    }
 
-  const resp = await nopRpcRequest<unknown>({
-    url: '@query:PageProvider__getPage',
-    data: { path: schemaPath },
-    signal,
+    const resp = await nopRpcRequest<unknown>({
+      url: '@query:PageProvider__getPage',
+      data: { path: schemaPath },
+      signal,
+    });
+    if (resp.status !== 0) {
+      throw new Error(resp.msg ?? '页面加载失败');
+    }
+    return resp.data;
   });
-  if (resp.status !== 0) {
-    throw new Error(resp.msg ?? '页面加载失败');
-  }
-  return resp.data;
-}
-
-export async function fetchAmisPage(schemaPath: string) {
-  return withPageCache(schemaPath, () => fetchPageSchema(schemaPath));
 }

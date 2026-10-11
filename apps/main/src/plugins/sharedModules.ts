@@ -13,14 +13,10 @@ import * as SonnerLib from 'sonner';
 import * as SharedLib from '@nop-chaos/shared';
 import { registerSharedModules } from '@nop-chaos/core';
 import * as UiLib from '@nop-chaos/ui';
-// Rendering engines: extensions must reuse the host instances — the host flux
-// env is wired to the host http adapter/auth, and amis-core's renderer
-// registry is a global singleton (a second copy breaks custom renderers).
+// Rendering engine: extensions must reuse the host flux instance — the host
+// flux env is wired to the host http adapter/auth, and its renderer registry
+// is a global singleton (a second copy breaks custom renderers).
 import * as FluxLib from '@nop-chaos/flux';
-import * as AmisLib from 'amis';
-import * as AmisCoreLib from 'amis-core';
-import * as AmisUiLib from 'amis-ui';
-import * as AmisFormulaLib from 'amis-formula';
 
 const SHARED_MODULE_NAMES = SharedLib.SHARED_MODULE_NAMES;
 
@@ -52,10 +48,6 @@ const sharedModuleLibs: Record<string, unknown> = {
   'lucide-react': LucideReactLib,
   sonner: SonnerLib,
   '@nop-chaos/flux': FluxLib,
-  amis: AmisLib,
-  'amis-core': AmisCoreLib,
-  'amis-ui': AmisUiLib,
-  'amis-formula': AmisFormulaLib,
 };
 
 const baseSharedModules: Record<string, unknown> = {};
