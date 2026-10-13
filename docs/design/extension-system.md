@@ -2,7 +2,7 @@
 
 > 本文档描述 extension 系统的设计、类型定义、加载机制和使用方式。
 
-> **上下文**：本系统是通用应用壳（详见 [overview.md](./overview.md)），extension 是壳的配置和资源注入机制（启动时加载一次），与运行时远程加载的 plugin 页面互补。
+> **上下文**：本系统是通用应用壳（详见 [overview.md](./overview.md)），extension 是壳的配置和资源注入机制（启动时加载一次）。
 
 ---
 
@@ -49,7 +49,6 @@ interface ShellExtension {
   themes?: ExtensionTheme[];
   styles?: ExtensionStyleAsset[];
   builtinPages?: ExtensionBuiltinPage[];
-  plugins?: PluginManifest[];
   menus?: MenuItem[]; // deprecated: 主导航菜单由后端 SiteMap 决定
   overrideMenus?: boolean; // deprecated
   userMenuItems?: ExtensionUserMenuItem[];
@@ -172,7 +171,7 @@ Extension 模块本身仍支持三种导出方式：
 
 - `bootstrapExtensions()` 在宿主首次渲染前完成，且 `initializeI18n()` 会在 extension 定义落地后才执行；因此 extension 的 auth config、default language、supported languages、theme 和 builtin page 注册不会再晚于首次 i18n 初始化或首次页面渲染。
 - 语言注册优先使用 `supportedLanguages`；`languages` 仅保留为兼容旧 manifest 的 deprecated alias。bootstrap 会先 `resetLanguages()` 回到 host 默认语言表，再按 extension 顺序执行 `registerLanguages(...)`，因此多个 extension 会叠加语言能力，而不是由最后一个 extension 覆盖前面的注册结果。
-- `plugins` 不再是“类型存在但 host 忽略”的半连接字段。`apps/main/src/extensions/bootstrap.ts` 会把 extension 提供的 plugin manifests 合并进 `apps/main/src/store/pluginStore.ts`，因此插件管理页和 plugin bridge 快照都能观察到同一份扩展后的插件清单。
+- plugin 机制已整体移除（plan 33，commit `7ca43ae`）：`plugins` 字段与 `pluginStore` 合并逻辑不再存在，extension 契约不包含 plugin 概念。
 - 主导航菜单现在完全以后端 `SiteMapApi__getSiteMap` / mock menu response 为准。extension 不再通过 `menus` / `overrideMenus` 合并或替换左侧主导航；这些字段仅保留为 deprecated 兼容输入。extension 如需暴露入口，应注册 `builtinPages` / `systemPages` 保证路由存在，再通过 `userMenuItems` 定制左下角用户弹出菜单。
 - `systemPages.login` 和 `systemPages.notFound` 现在都会被 `apps/main/src/router/AppRoutes.tsx` 消费；extension 可以在不改动宿主 URL 结构的前提下覆盖登录页和 shell fallback 页面。
 
@@ -237,7 +236,6 @@ getSystemPageComponentId(page: keyof ExtensionSystemPagesConfig): string | undef
 | 字段类型                     | 归并策略            |
 | ---------------------------- | ------------------- |
 | 标量字段（name, logoUrl 等） | 后者覆盖            |
-| 数组字段（plugins）          | 合并                |
 | i18n 资源                    | 按语言合并          |
 | builtinPages                 | 按 componentId 覆盖 |
 
@@ -462,13 +460,13 @@ Java 后端（`nop-entropy-master/nop-frontend-support/nop-web/.../IndexHtmlProv
 - **prototype / 独立 dev server**（`vite-plugin-prototype-server` 或自研 dev 工具）：注入 `window.__NOP_EXTENSIONS__` 数组；前端走优先级 1；适用于无 Java 后端的开发联调
 - **生产部署**（Java 后端打包扩展产物到 `META-INF/resources/extensions/`，复数与 URL base path `/extensions` 对齐）：`IndexHtmlProvider` 扫描 `extension.json` 后渲染 `<script type="module" data-nop-extension>`；前端走优先级 2；适用于多扩展静态产物集成
 
-`window.__NOP_EXTENSIONS__` 与 DOM 扫描的 source 都包含 `styleAssets` 字段（前者恒为 undefined，后者由 DOM 收集），bootstrap 据此判断是否需要重复注入 CSS。两条契约共同走同一条 `bootstrapExtensions()` 流水线，扩展的 `ShellExtension` 字段（languages / themes / builtinPages / auth / plugins / userMenuItems / i18n 等）合并语义一致。
+`window.__NOP_EXTENSIONS__` 与 DOM 扫描的 source 都包含 `styleAssets` 字段（前者恒为 undefined，后者由 DOM 收集），bootstrap 据此判断是否需要重复注入 CSS。两条契约共同走同一条 `bootstrapExtensions()` 流水线，扩展的 `ShellExtension` 字段（languages / themes / builtinPages / auth / userMenuItems / i18n 等）合并语义一致。
 
 > 详细实现：apps/main/src/extensions/config.ts 中 `getWindowExtensionSources()` 与 `getDomExtensionSources()`，合并由 `getExtensionSources()` 完成。
 
 #### 7.4.5 清单生成与构建 pipeline
 
-每个扩展的 Vite 构建自动生成 `extension.json`。`examples/extension-demo/vite.config.ts` 是参考实现，包含两个关键配置：
+每个扩展的构建（官方工具 `nop-extension-dev build`，即 `packages/extension-dev`）自动生成 `extension.json`。`packages/extension-dev/src/build.mjs` 与 `manifest-plugin.mjs` 是参考实现（最初由 `examples/extension-demo/vite.config.ts` 落地，2026-08-29 起迁入官方工具链），关键契约：
 
 1. **Production build 用 library mode**，以 `src/index.ts` 为唯一入口（不是 `index.html`）。`pnpm build` 走 production config；`pnpm dev` / `pnpm preview` 走 dev config（HTML + standalone preview）：
 
@@ -538,7 +536,7 @@ Java `IndexHtmlProvider` 当前 `appendExtensionHtml()` 实现（截至 2026-08-
 
 ### 8.2 冲突处理
 
-对关键主键冲突（theme id、menu path、plugin id）打出告警日志。
+对关键主键冲突（theme id、menu path）打出告警日志。
 
 ### 8.3 Contract Guard
 

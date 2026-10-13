@@ -40,7 +40,6 @@ apps/main/src/services/
     flow.ts              # 流程数据
     menu.ts              # 菜单配置
     orders.ts            # 订单数据
-    plugins.ts           # 插件数据
     shared.ts            # 共享工具函数
     types.ts             # 类型定义
 ```
@@ -56,7 +55,6 @@ apps/main/src/services/
 | 仪表板    | `mockApi/dashboard.ts`   | 指标、趋势数据       |
 | 流程      | `mockApi/flow.ts`        | 流程文档数据         |
 | 订单      | `mockApi/orders.ts`      | 订单数据             |
-| 插件      | `mockApi/plugins.ts`     | 插件列表             |
 | AI 工作台 | `mockApi/aiWorkbench.ts` | AI 会话数据          |
 
 ---

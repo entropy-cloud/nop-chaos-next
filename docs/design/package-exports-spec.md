@@ -26,7 +26,6 @@ These packages use `"build": "tsc -p tsconfig.json --noEmit"` (type-check only, 
 | -------------------- | -------------------------------------------------- |
 | `@nop-chaos/shared`  | Pure types and utilities; leaf dependency          |
 | `@nop-chaos/core`    | Shell components and helpers; consumed by apps     |
-| `@nop-chaos/plugin-bridge` | Bridge hooks; consumed by host app and plugins |
 | `@nop-chaos/extension-host` | Extension loading and runtime config       |
 
 ## Strategy B: dist-style exports (build step required)

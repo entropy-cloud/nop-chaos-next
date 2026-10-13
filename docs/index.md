@@ -58,7 +58,6 @@ Feature and page design documents. See [`design/index.md`](./design/index.md) fo
 | [ai-workbench.md](./design/ai-workbench.md)                                                     | AI workbench design                    |
 | [flow-editor.md](./design/flow-editor.md)                                                       | Flow editor design                     |
 | [master-detail.md](./design/master-detail.md)                                                   | Master-detail CRUD design              |
-| [plugin-system.md](./design/plugin-system.md)                                                   | Plugin management page                 |
 | [layout-settings.md](./design/layout-settings.md)                                               | Layout settings design                 |
 | [extension-system.md](./design/extension-system.md)                                             | Extension system                       |
 | [backend-integration.md](./design/backend-integration.md)                                       | Backend integration guide              |
@@ -100,7 +99,6 @@ Usage examples and how-to guides.
 
 | Document                                                    | Description              |
 | ----------------------------------------------------------- | ------------------------ |
-| [plugin-dev-guide.md](./examples/plugin-dev-guide.md)       | Plugin development guide |
 | [extension-generator.md](./examples/extension-generator.md) | Extension generator      |
 
 ## Bugs (`bugs/`)
@@ -160,7 +158,7 @@ External reference material and design inputs.
 - **Docs ownership and precedence**: `source-of-truth-and-precedence.md`
 - **Setup and build**: `references/build-guide.md` for full build instructions
 - **Flux sync policy**: `references/flux-sync-spec.md`
-- **Plugin development**: `examples/plugin-dev-guide.md` with `design/plugin-system.md` as reference
+- **Extension development**: `design/extension-development-guide.md` with `design/extension-system.md` as reference
 - **Flux rendering engine**: `design/overview.md` for the rendering architecture, `design/page-json-extension-point.md` for flux pages
 - **Bundle dependency optimization**: `skills/README.md`, `skills/main-bundle-dependency-governance.md`, `design/main-bundle-dependency-spec.md`
 - **Backend integration**: `design/backend-integration.md`

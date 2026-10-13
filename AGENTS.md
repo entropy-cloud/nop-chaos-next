@@ -157,7 +157,7 @@ Mission Driver 工作流：
 
 ## Routing, Permissions, Extensions
 
-- Current menu model supports `pageType: 'builtin' | 'plugin' | 'flux' | 'iframe' | 'external'`.
+- Current menu model supports `pageType: 'builtin' | 'flux' | 'iframe' | 'external'`.
 - Builtin pages resolve through `apps/main/src/router/pageRegistry.tsx`.
 - Permission checks happen both in menu filtering and route rendering; preserve both layers.
 

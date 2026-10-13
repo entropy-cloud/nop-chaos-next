@@ -276,8 +276,8 @@ export interface ExtensionManifest {
   /**
    * CSS asset paths (relative to `entry`) that the extension wants the host
    * shell to load before `entry`. Populated by
-   * `examples/extension-demo/vite.config.ts` `extensionManifestPlugin` from
-   * `new URL('./xxx.css', import.meta.url)` literals in the entry source.
+   * `packages/extension-dev/src/manifest-plugin.mjs` `extensionManifestPlugin`
+   * from `new URL('./xxx.css', import.meta.url)` literals in the entry source.
    */
   styleAssets?: string[];
   /**

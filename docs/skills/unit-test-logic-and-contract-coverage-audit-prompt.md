@@ -7,7 +7,7 @@
 本提示词不把行覆盖率、文件覆盖率、断言数量当成最终结论，只把它们当作辅助线索。审计重点是：
 
 1. 每个包的公共契约（`index.ts` 导出的类型、函数、组件、hooks）是否被测试真正约束。
-2. 高风险逻辑路径（权限过滤、插件桥接、SystemJS 加载、菜单合并、认证流程）是否被测试覆盖。
+2. 高风险逻辑路径（权限过滤、共享模块注册、SystemJS import map、菜单合并、认证流程）是否被测试覆盖。
 3. 测试是否验证了正确的行为结果，而不仅仅是"没有抛错"。
 4. 测试是否覆盖了边界条件和错误路径，还是只覆盖了 happy path。
 5. 是否存在"虚假覆盖"——有测试文件但测试不约束核心契约。
@@ -24,9 +24,9 @@
 
 1. **契约覆盖优先于行覆盖**。重点审查每个包 `index.ts` 导出的公共 API 是否被测试约束，而不是追求 100% 行覆盖。
 2. **行为断言优先于结构断言**。测试应该验证"做了正确的事"，而不只是"返回了正确类型"或"调用了正确函数"。
-3. **高风险路径优先于低风险路径**。权限绕过、插件注入、认证绕过、状态泄漏是高风险；样式微调、文案格式是低风险。
+3. **高风险路径优先于低风险路径**。权限绕过、注入边界、认证绕过、状态泄漏是高风险；样式微调、文案格式是低风险。
 4. **独立纯函数优先于 React 组件**。纯函数（`filterMenusByRoles`、`validateMenuResponse`、`normalizeLanguageCode`）天然适合单元测试；UI 组件更适合 E2E。
-5. **跨包契约优先于包内细节**。`@nop-chaos/plugin-bridge` 的 `PluginBridge` 接口在 host 和 plugin 两端是否都被正确测试，比包内私有实现细节更重要。
+5. **跨包契约优先于包内细节**。共享模块契约（`SHARED_MODULE_NAMES`）在宿主注册端和 extension 消费端是否都被正确测试，比包内私有实现细节更重要。
 6. **真实失败模式优先于假设性风险**。基于代码中实际存在的复杂度、实际发生过的 bug、实际可能出错的边界来评估测试缺口。
 
 ## 审计目标
@@ -38,9 +38,7 @@
 ```
 @nop-chaos/shared（纯工具与类型）
   → @nop-chaos/core（shell 组件、权限守卫、SystemJS 工具）
-  → @nop-chaos/plugin-bridge（host-to-plugin 桥接状态与 hooks）
   → @nop-chaos/main（宿主应用）
-  → @nop-chaos/plugin-demo（远程插件示例）
 ```
 
 审计应按此依赖方向逐层展开，下层包的契约不稳定时，上层包的测试不可信。
@@ -54,14 +52,13 @@
 - store 的 subscribe / getState 是否符合 Zustand 标准 contract。
 - 典型位置：`apps/main/src/store/`。
 
-#### 2. Bridge 契约
+#### 2. 共享模块注册契约
 
-- `PluginBridge` 接口的所有方法是否被测试约束。
-- `setPluginBridge` / `getPluginBridge` / `subscribePluginBridge` 的生命周期是否完整测试。
-- `usePluginBridge` / `usePluginBridgeSnapshot` / `usePluginUser` / `usePluginThemeConfig` 等 hooks 的行为是否被测试覆盖。
-- fallback snapshot 的稳定性：bridge 未设置时，所有 getter 是否返回安全的 fallback。
-- 订阅机制：listener 是否正确注册、取消注册、bridge 更新时是否触发通知。
-- 典型位置：`packages/plugin-bridge/src/index.ts`。
+- `SHARED_MODULE_NAMES` 的每个名字是否都有对应的宿主注册测试（双向漂移守卫）。
+- `registerSharedModules` 的 import map 与 `System.set` 注册是否完整测试。
+- 自定义 `basePath` 等参数化行为是否被测试覆盖。
+- 重复注册 / System 未初始化等边界路径是否有错误处理测试。
+- 典型位置：`packages/core/src/utils/systemjs.ts`、`apps/main/src/plugins/sharedModules.ts`。
 
 #### 3. 权限契约
 
@@ -72,9 +69,8 @@
 
 #### 4. SystemJS 契约
 
-- `isSystemJsEntry` 对各种 URL 格式（system.js 后缀、query string、data URL、https URL）的判断。
-- `loadRemoteComponent` 对 SystemJS 模块和 ESM 模块的正确分发。
-- `registerSharedModules` 对共享依赖的注册行为。
+- `registerSharedModules` 对共享依赖的注册行为（import map + `System.set`）。
+- 自定义 `basePath` 等参数化注册行为。
 - SystemJS 全局对象不存在时的错误处理。
 - 典型位置：`packages/core/src/utils/systemjs.ts`。
 
@@ -119,8 +115,8 @@
 审计时必须检查契约在依赖链上的**纵向一致性**：
 
 - `@nop-chaos/shared` 导出的类型和函数，在 `@nop-chaos/core` 和 `@nop-chaos/main` 中被使用时，行为是否符合 shared 中测试描述的契约。
-- `@nop-chaos/plugin-bridge` 的 `PluginBridge` 接口，在 host 端（`@nop-chaos/main`）的注入逻辑和 plugin 端（`@nop-chaos/plugin-demo`）的消费逻辑中，是否都正确遵循。
-- `@nop-chaos/core` 的 `PluginSlot` 组件是否正确处理了 plugin 页面加载的各个阶段（加载中、加载成功、加载失败、fallback）。
+- 共享模块契约在宿主注册端（`@nop-chaos/main` 的 sharedModules）和 extension 消费端（extension-dev 构建的 external 名单）中，是否都正确遵循。
+- `@nop-chaos/core` 的 shell 组件（ErrorBoundary、MainLayout、Sidebar）在 main 中的集成是否被测试覆盖。
 
 ## 虚假覆盖模式
 
@@ -205,8 +201,8 @@ it('matches snapshot', () => {
 
 ```typescript
 it('has correct types', () => {
-  const bridge: PluginBridge = createBridge();
-  expect(typeof bridge.navigate).toBe('function');
+  const registry = registerSharedModules;
+  expect(typeof registry).toBe('function');
 });
 ```
 
@@ -222,12 +218,12 @@ it('has correct types', () => {
 - 父子节点的保留/删除语义。
 - 空子树裁剪。
 
-### 2. 全局状态桥接
+### 2. 全局注入与共享注册
 
-- `plugin-bridge` 的 `globalThis` 读写。
-- bridge 未设置时的 fallback 行为。
-- 多个 listener 的注册、通知、取消注册时序。
-- bridge 更新与 React `useSyncExternalStore` 的协调。
+- `globalThis.__NOP_SHARED__` 的合并与清理读写。
+- System 未初始化时的行为。
+- 多个共享模块的注册、覆盖、删除时序。
+- 注册表与 React 渲染周期的协调（注册先于任何 extension 加载）。
 
 ### 3. 动态模块加载
 
@@ -278,7 +274,7 @@ it('has correct types', () => {
 按依赖链顺序逐包审计：
 
 ```
-@nop-chaos/shared → @nop-chaos/core → @nop-chaos/plugin-bridge → @nop-chaos/main → @nop-chaos/plugin-demo
+@nop-chaos/shared → @nop-chaos/core → @nop-chaos/main
 ```
 
 对每个包：
@@ -291,8 +287,8 @@ it('has correct types', () => {
 ### 第四阶段：跨包一致性检查
 
 1. 检查 shared 包的函数在 core 和 main 中的使用是否与测试描述的契约一致。
-2. 检查 plugin-bridge 的接口在 host 端和 plugin 端是否都正确遵循。
-3. 检查 core 的组件（PluginSlot、MainLayout、Sidebar）在 main 中的集成是否被测试覆盖。
+2. 检查共享模块契约在宿主注册端和 extension 消费端是否都正确遵循。
+3. 检查 core 的组件（ErrorBoundary、MainLayout、Sidebar）在 main 中的集成是否被测试覆盖。
 
 ### 第五阶段：输出报告
 
@@ -309,8 +305,8 @@ it('has correct types', () => {
 | @nop-chaos/shared | filterMenusByRoles | ✓ | 高 | - |
 | @nop-chaos/shared | validateMenuResponse | ✓ | 中 | P2 |
 | @nop-chaos/shared | createHttpClient | ✓ | 高 | - |
-| @nop-chaos/plugin-bridge | PluginBridge 接口 | ✓ | 高 | - |
-| @nop-chaos/plugin-bridge | usePluginBridgeSnapshot | ✗ | - | P1 |
+| @nop-chaos/core | registerSharedModules | ✓ | 高 | - |
+| @nop-chaos/main | SHARED_MODULE_NAMES 漂移守卫 | ✗ | - | P1 |
 | @nop-chaos/core | usePermissionGuard | ✗ | - | P0 |
 | ... | ... | ... | ... | ... |
 
@@ -333,7 +329,7 @@ it('has correct types', () => {
 7. **建议测试命令**：可直接运行的 `pnpm --filter ...` 命令
 
 严重度标准：
-- `P0`：核心安全或功能契约完全没有测试保护（权限绕过、认证绕过、插件注入）。
+- `P0`：核心安全或功能契约完全没有测试保护（权限绕过、认证绕过、注入边界）。
 - `P1`：核心契约有测试但覆盖不完整，存在已知边界未被测试。
 - `P2`：非核心契约缺少测试，或测试质量可提升。
 - `P3`：建议性改进，测试优化、可维护性提升。
@@ -371,7 +367,7 @@ it('has correct types', () => {
 每次真正执行这份提示词时，都必须遵守以下规则：
 
 1. 在 `docs/analysis/` 下创建一个新的结果目录，用于保存这次执行的全部轮次结果。目录名应包含日期或执行序号，例如 `unit-test-audit-2026-05-12/`。
-2. 每个子 agent 的输出作为该目录下的一个单独文件保存，例如 `01-shared.md`、`02-core.md`、`03-plugin-bridge.md`。
+2. 每个子 agent 的输出作为该目录下的一个单独文件保存，例如 `01-shared.md`、`02-core.md`、`03-main.md`。
 3. 跨包一致性检查结果保存为 `cross-package-consistency.md`。
 4. 总报告保存为 `summary.md`。
 5. 不同执行批次的结果不应混写到同一目录。
@@ -386,16 +382,16 @@ it('has correct types', () => {
 - 本仓库是一个 React 宿主 Shell + 插件支持项目，不是低代码引擎。
 - 单元测试框架：Vitest（*.test.ts，与源码同目录）。
 - E2E 测试框架：Playwright（tests/e2e/*.spec.ts）。
-- 包依赖链：@nop-chaos/shared → @nop-chaos/core → @nop-chaos/plugin-bridge → @nop-chaos/main → @nop-chaos/plugin-demo。
-- 稳定契约来源：每个包 index.ts 的公共导出、Zustand store 接口、plugin bridge hooks、权限守卫、SystemJS 工具、UI 组件 props。
+- 包依赖链：@nop-chaos/shared → @nop-chaos/core → @nop-chaos/main。
+- 稳定契约来源：每个包 index.ts 的公共导出、Zustand store 接口、共享模块注册表、权限守卫、SystemJS 工具、UI 组件 props。
 
 要求：
 1. 不要只看覆盖率数字。必须阅读测试代码，判断测试是否真正约束了契约行为。
-2. 按包依赖链顺序逐包审计：shared → core → plugin-bridge → main → plugin-demo。
+2. 按包依赖链顺序逐包审计：shared → core → main。
 3. 对每个包，先列出 index.ts 的所有公共导出，再逐一判断是否有测试覆盖、覆盖质量如何。
 4. 识别虚假覆盖模式：断言空壳、happy path 唯一论、mock 遮蔽、实现耦合测试、快照膨胀、无边界测试、过度隔离、遗漏异步路径、浅断言、类型测试伪装。
 5. 重点关注高风险逻辑：权限过滤、插件桥接、SystemJS 加载、认证流程、菜单合并、HTTP 拦截链。
-6. 检查跨包一致性：shared 的函数在 core/main 中的使用是否与测试契约一致；plugin-bridge 的接口在 host 和 plugin 两端是否都正确遵循。
+6. 检查跨包一致性：shared 的函数在 core/main 中的使用是否与测试契约一致；共享模块契约在宿主注册端和 extension 消费端是否都正确遵循。
 7. 不把个人风格偏好当成问题。不机械追求 100% 覆盖率。
 8. 区分"缺少测试"和"测试质量不够"——前者是契约缺失，后者是虚假覆盖。
 
@@ -434,7 +430,7 @@ it('has correct types', () => {
 - 全部单元测试：pnpm test
 - 单包测试：pnpm --filter @nop-chaos/main exec vitest run
 - 单文件测试：pnpm --filter @nop-chaos/main exec vitest run src/pages/flow-editor/[id]/index.test.ts
-- 单测试名：pnpm --filter @nop-chaos/plugin-bridge exec vitest run -t "stores and returns the active bridge"
+- 单测试名：pnpm --filter @nop-chaos/core exec vitest run -t "registerSharedModules registers modules with import map and System.set"
 - E2E 测试：pnpm test:e2e
 - 类型检查：pnpm typecheck
 - 构建：pnpm build

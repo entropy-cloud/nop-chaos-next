@@ -1,13 +1,12 @@
 export { ErrorBoundary } from './components/ErrorBoundary';
 export { LowCodeIcon } from './components/LowCodeIcon';
 export { MainLayout } from './components/MainLayout';
-export { PluginSlot } from './components/PluginSlot';
 export { Sidebar } from './components/Sidebar';
 export { TabsBar } from './components/TabsBar';
 export { TopBar } from './components/TopBar';
 export { usePermissionGuard } from './hooks/usePermissionGuard';
 export { getIconByName, renderIcon, resolveIcon } from './utils/iconMap';
 export type { AppIconProps, AppIconComponent } from './utils/iconMap';
-export { loadRemoteComponent, registerSharedModules } from './utils/systemjs';
+export { registerSharedModules } from './utils/systemjs';
 export type { BreadcrumbItem } from './components/TopBar';
 export type { LowCodeIconProps } from './components/LowCodeIcon';

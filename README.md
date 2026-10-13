@@ -32,7 +32,7 @@ NOP Chaos Next 是基于 flux 渲染引擎的前端应用框架，提供完整�
 | 维度         | NOP Chaos Flux                 | NOP Chaos Next               |
 | ------------ | ------------------------------ | ---------------------------- |
 | **定位**     | 低代码 Runtime 和渲染框架      | 前端应用框架和脚手架         |
-| **核心能力** | 七个 primitives 构建的 runtime | Extension 系统 + Plugin 系统 |
+| **核心能力** | 七个 primitives 构建的 runtime | Extension 系统 + flux 渲染引擎 |
 | **渲染层**   | 自研 renderer 架构             | 基于 flux 渲染引擎           |
 | **使用场景** | 平台团队构建低代码基础设施     | 业务团队构建企业级应用       |
 
@@ -45,7 +45,6 @@ Next 当前从 Flux 同步 `ui`、`theme-tokens`、`tailwind-preset` 三个包�
 
 - Flux 渲染引擎驱动的声明式页面（JSON → UI），基于 React 19
 - Extension 系统：品牌、主题、菜单、语言、系统页的统一配置
-- Plugin 系统：基于 SystemJS 的远程插件加载和隔离
 - 完整的业务页面模板：Dashboard、AI Workbench、Flow Editor、主子表 CRUD
 - 多租户和多主题支持，运行时可切换
 - 国际化（i18n）完整支持
@@ -60,14 +59,12 @@ nop-chaos-next/
 ├── packages/
 │   ├── core/               # 核心工具和类型
 │   ├── shared/             # 共享类型定义
-│   ├── plugin-bridge/      # 插件通信桥
 │   ├── theme-tokens/       # 主题 token（来自 nop-chaos-flux）
 │   ├── tailwind-preset/    # Tailwind 预设（来自 nop-chaos-flux）
 │   └── ui/                 # 共享 UI 组件（来自 nop-chaos-flux）
 ├── flux-lib/
 │   └── ui/                 # @nop-chaos/ui workspace 包（来自 nop-chaos-flux）
 ├── examples/
-│   ├── plugin-demo/        # 插件示例
 │   └── extension-demo/     # Extension 示例
 ├── tests/e2e/              # E2E 测试
 ├── scripts/                # 构建、分析、同步脚本
@@ -85,27 +82,13 @@ Extension 是宿主应用的扩展机制，用于注入：
 - 语言和 i18n 资源
 - 菜单扩展
 - 内置页面注册
-- 插件清单声明
 - 认证配置
 
 Extension 在启动时加载一次，用于配置和资源注入。
 
 **查看详情**：[Extension 系统](docs/15-extension-system.md)
 
-### 2. Plugin 系统
-
-Plugin 是页面级扩展，通过 SystemJS 远程加载：
-
-- 独立的页面渲染逻辑
-- 独立的构建和部署
-- 运行时动态加载和卸载
-- 与宿主的隔离通信机制
-
-Plugin 适用于业务页面、工作台、管理界面等需要独立开发和部署的场景。
-
-**查看详情**：[插件开发指南](docs/08-plugin-dev-guide.md)
-
-### 3. 内置页面模板
+### 2. 内置页面模板
 
 项目提供完整的业务页面模板：
 
@@ -115,7 +98,6 @@ Plugin 适用于业务页面、工作台、管理界面等需要独立开发和�
 | AI Workbench      | AI 辅助工作台      | [AI Workbench](docs/02-ai-workbench.md)       |
 | Flow Editor       | 流程编辑器         | [Flow Editor](docs/03-flow-editor.md)         |
 | Master-Detail     | 主子表 CRUD        | [Master-Detail](docs/04-master-detail.md)     |
-| Plugin Management | 插件管理页面       | [Plugin System](docs/05-plugin-system.md)     |
 | Layout Settings   | 布局设置           | [Layout Settings](docs/06-layout-settings.md) |
 
 ## 快速开始
@@ -222,20 +204,6 @@ VITE_DEMO_EXTENSION_ALIAS_PATH=../external-extension/src/index.ts
 ```
 
 查看详情：[Extension 系统 - 调试与部署](docs/15-extension-system.md#73-调试与部署)
-
-## Plugin 开发
-
-查看完整的插件开发指南：[插件开发指南](docs/08-plugin-dev-guide.md)
-
-### Plugin 示例
-
-项目包含一个完整的插件示例：
-
-```bash
-pnpm dev:extensions
-```
-
-示例位置：`examples/plugin-demo/`
 
 ## 文档索引
 

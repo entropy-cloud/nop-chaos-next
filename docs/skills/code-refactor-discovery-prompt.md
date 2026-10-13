@@ -1,7 +1,7 @@
 # nop-chaos-next 代码重构发现提示词
 
 > **定位**: 这是一份面向 nop-chaos-next 仓库的、以"发现值得重构的代码结构问题"为目标的提示词。它不追求覆盖所有代码风格问题，而是聚焦在那些会造成持续维护成本、阻碍演进、或已经在制造隐性风险的结构性问题。
-> **适用对象**: React 19 + Zustand + React Query + TypeScript + Vite monorepo，pnpm workspace，host React shell with plugin support。
+> **适用对象**: React 19 + Zustand + React Query + TypeScript + Vite monorepo，pnpm workspace，host React shell with extension injection。
 > **使用时机**: 当你怀疑某个区域正在累积技术债、当你需要评估某次大改动前的健康度、或当你需要在 sprint 间隙做一次有针对性的重构扫描时。
 
 ---
@@ -15,13 +15,11 @@
 | 包 / 应用 | 职责 | 关键约束 |
 |---|---|---|
 | `@nop-chaos/shared` | 共享类型和纯工具函数 | 不依赖 React；不依赖任何其他 workspace 包 |
-| `@nop-chaos/ui` | 可复用 UI 组件、样式、`cn()` | 可依赖 shared；不依赖 core、plugin-bridge、main |
-| `@nop-chaos/core` | Shell 组件、权限守卫、SystemJS 工具 | 可依赖 shared、ui；不依赖 plugin-bridge、main |
-| `@nop-chaos/plugin-bridge` | host-to-plugin 桥接状态和 hooks | 可依赖 shared；不依赖 core、ui、main |
+| `@nop-chaos/ui` | 可复用 UI 组件、样式、`cn()` | 可依赖 shared；不依赖 core、main |
+| `@nop-chaos/core` | Shell 组件、权限守卫、SystemJS 工具 | 可依赖 shared、ui；不依赖 main |
 | `@nop-chaos/main` | Host React shell：路由、store、页面、主题、i18n | 可依赖所有包；是最终消费端 |
-| `@nop-chaos/plugin-demo` | 远程插件示例（SystemJS / ESM） | 可依赖 shared、plugin-bridge；不可打包重复 React/运行时依赖 |
 
-依赖方向：`shared → ui → core → main`，`shared → plugin-bridge → main`，`shared → plugin-bridge → plugin-demo`。不允许反向依赖，不允许跨层绕路。
+依赖方向：`shared → ui → core → main`。不允许反向依赖，不允许跨层绕路。
 
 ---
 
@@ -37,8 +35,8 @@
 **检查要点**：
 
 - 文件是否承担了两个以上不相关的职责
-- 是否存在可以提取到 `shared`、`ui`、`core` 或 `plugin-bridge` 的逻辑被堆积在 `main` 里
-- 路由渲染器（如 `route-renderer.tsx`）是否因为持续添加新 `pageType` 而膨胀——如果是，应该检查是否需要策略模式或 page-type resolver
+- 是否存在可以提取到 `shared`、`ui` 或 `core` 的逻辑被堆积在 `main` 里
+- 路由渲染器（如 `RouteRenderer.tsx`）是否因为持续添加新 `pageType` 而膨胀——如果是，应该检查是否需要策略模式或 page-type resolver
 
 **历史教训**：在 host shell 项目中，文件膨胀通常不是一次性写大的，而是每次加一个新页面类型、一个新路由判断、一个新主题 token 就多十几行，半年后突然超过阈值。膨胀速度取决于有多少人往同一个渲染器或同一个 store 里加东西。
 
@@ -53,15 +51,13 @@
 - `useState` + Zustand store 维护同一份数据，用 `useEffect` 做同步
 - 组件从 React Query 缓存拿到数据后，又写入 Zustand store，两套都作为渲染源
 - `useEffect` 把 props 同步到本地 state（`useEffect(() => setX(props.x), [props.x])`），形成 props → local state 的影子副本
-- 插件 bridge 的 snapshot 和 host store 描绘同一份运行时状态，但更新时机不一致
 
 **检查要点**：
 
 - Zustand store 的数据是否和 React Query 的缓存有重叠——如果有，明确谁是 source of truth
-- 插件 bridge snapshot 是否和 host store 产生竞态（bridge snapshot 来自 `useSyncExternalStore`，host store 来自 Zustand，两者的更新周期可能不同步）
 - Tab store / layout store 中是否有和 URL 状态重复的部分
 
-**历史教训**：双状态问题在 host shell 中特别容易在以下位置滋生：插件状态（plugin store vs bridge snapshot）、主题状态（theme store vs CSS 变量 vs bridge）、用户认证状态（auth store vs React Query vs bridge user）。每次加一个新的消费端就容易多一个副本。
+**历史教训**：双状态问题在 host shell 中特别容易在以下位置滋生：主题状态（theme store vs CSS 变量）、用户认证状态（auth store vs React Query）。每次加一个新的消费端就容易多一个副本。
 
 ---
 
@@ -93,19 +89,15 @@
 
 **典型表现**：
 
-- `usePluginStore()` 不带 selector，订阅了整个 plugin store——而组件只需要 `plugins.length`
-- `usePluginBridgeSnapshot()` 返回整个 bridge snapshot，但消费端只用了 `user`——任何 bridge 属性变化都会触发重渲染
 - Zustand selector 返回新对象引用（`(state) => ({ a: state.a, b: state.b })`），每次调用都产生新引用，等于没有 selector
-- 在 `plugin-bridge` 的 `usePluginManifest` 中，`snapshot.plugins.find(...)` 每次调用都遍历整个数组并可能返回不同引用
 
 **检查要点**：
 
 - 所有 Zustand `useXxxStore()` 调用是否都带了精确的 selector
-- `usePluginBridgeSnapshot()` 的消费端是否应该改用更窄的 hook（如 `usePluginUser()`、`usePluginThemeConfig()`）
 - selector 是否使用了 `shallow` 比较（当返回对象时）
-- bridge 层的细粒度 hook 是否真正做到了按需订阅，还是只是 `usePluginBridgeSnapshot` 的语法糖
+- 全局注册表（`__NOP_SHARED__`、SystemJS import map）的细粒度消费是否真正做到了按需订阅，而不是整个 snapshot 的语法糖
 
-**历史教训**：在 bridge 层，过宽订阅不只是性能问题——它可能导致插件侧的重渲染循环，而这些问题在 host 侧开发时很难察觉，因为 host 的更新频率远高于插件。
+**历史教训**：在注入边界层，过宽订阅不只是性能问题——它可能导致消费侧的重渲染循环，而这些问题在 host 侧开发时很难察觉，因为 host 的更新频率远高于注入的内容。
 
 ---
 
@@ -115,7 +107,6 @@
 
 **典型表现**：
 
-- `@nop-chaos/shared` 中的 `PluginManifest` 和 `@nop-chaos/plugin-bridge` 中的 bridge 类型描述同一个东西但字段名不同
 - `MenuItem` 类型和路由层实际消费的 props 之间有隐含的映射关系，但没有在类型层面体现
 - 两个包各自定义了 `User` 类型，字段略有差异
 - `ThemeConfig` 在 shared 和 theme store 中有微妙不同的结构
@@ -123,11 +114,10 @@
 **检查要点**：
 
 - 所有跨包共享的类型是否统一从 `@nop-chaos/shared` 导出
-- bridge 接口（`PluginBridgeStores`、`BridgeSnapshot`）的字段是否和 host store 的 state shape 严格对齐
+- 共享模块契约（`SHARED_MODULE_NAMES`）与宿主实际注册的模块是否严格一致
 - `MenuItem` 的 `pageType` 联合类型是否和 `route-renderer.tsx` 中的分支处理严格对应
-- `PluginManifest` 的字段是否在 shared、plugin-bridge、plugin-demo 三处保持一致
-
-**历史教训**：API 契约漂移在 monorepo 中是慢性病——两个包的类型各自演化，直到 runtime 报错才发现不一致。特别是 bridge 层，host 侧和 plugin 侧如果对同一字段的含义理解不同，后果是插件加载失败或行为异常，而且只在特定插件 + 特定版本的组合下才触发。
+- extension 契约类型（`ShellExtension` / `ExtensionManifest`）的字段是否和 bootstrap 的合并逻辑保持一致
+**历史教训**：API 契约漂移在 monorepo 中是慢性病——两个包的类型各自演化，直到 runtime 报错才发现不一致。特别是注入边界，host 侧和 extension 侧如果对同一字段的含义理解不同，后果是扩展行为异常，而且只在特定 extension + 特定版本的组合下才触发。
 
 ---
 
@@ -182,24 +172,19 @@
 
 ```
 shared ← ui ← core ← main
-shared ← plugin-bridge ← main
-shared ← plugin-bridge ← plugin-demo
 ```
 
 **典型违规**：
 
-- `main` 绕过 `core` 或 `plugin-bridge` 的公开接口，直接导入其内部模块（如 `import { something } from '@nop-chaos/core/src/utils/systemjs'`）
-- `plugin-bridge` 依赖了 `core` 或 `ui`——它应该只依赖 `shared`
-- `core` 依赖了 `plugin-bridge`——这两个包应该是独立的
+- `main` 绕过 `core` 的公开接口，直接导入其内部模块（如 `import { something } from '@nop-chaos/core/src/utils/systemjs'`）
 - `ui` 依赖了 `core`——违反层级方向
 - `shared` 依赖了任何其他 workspace 包——它是底层包
-- `plugin-demo` 打包了 React 或其他已注册为 SystemJS shared module 的依赖
-
+- extension 打包了 React 或其他已注册为 SystemJS shared module 的依赖
 **检查要点**：
 
 - `packages/*/package.json` 的 `dependencies` 字段是否遵守了层级规则
 - 源码中的 `import` 语句是否有路径穿透（直接 import 另一个包的 `src/` 目录）
-- `plugin-demo` 的 Vite 构建配置是否正确 externals 了共享依赖
+- extension 的构建配置是否正确 externals 了共享依赖
 - `core` 的 barrel export（`index.ts`）是否暴露了不该暴露的内部实现
 
 **历史教训**：包边界违规通常发生在"只是临时用一下"的场景——开发者在 `main` 里直接 import `core` 的内部工具函数，绕过了公开 API。三个月后这个内部函数被重构，`main` 的构建就崩了，而且错误信息指向一个看起来毫不相关的文件。
@@ -214,7 +199,7 @@ shared ← plugin-bridge ← plugin-demo
 
 - 导出但没有任何消费者使用的函数或类型（knip 应该能检测到一部分）
 - 注释写着 `// TODO: remove after migration` 但已经过了三个月
-- 为旧版插件接口保留的适配代码，但所有插件已经迁移到新接口
+- 为旧版接口保留的适配代码，但所有消费方已经迁移到新接口
 - 菜单配置中保留了已经不存在的 `pageType` 值的处理逻辑
 
 **检查要点**：
@@ -235,19 +220,16 @@ shared ← plugin-bridge ← plugin-demo
 **典型表现**：
 
 - 组件在渲染时隐式修改全局状态（如 mount 时修改 CSS 变量、注册全局事件）
-- `setPluginBridge` 在被调用时隐式通知所有 bridge 订阅者，但调用者不知道这个副作用
-- Zustand store 的 action 有副作用（如 `setPlugins` 内部调了 `persistPluginSeeds`），但函数签名看不出来
-- 插件加载（`PluginSlot`）在失败时静默 fallback 而不是报错，让问题难以排查
+- Zustand store 的 action 有副作用（如 action 内部调了持久化函数），但函数签名看不出来
 - `usePermissionGuard` 的实现隐含了角色名称的大小写敏感假设
 
 **检查要点**：
 
 - 组件是否有"mount 时副作用"（如 `useEffect` 修改 CSS 变量、注册全局 listener），且这个副作用在组件 unmount 时是否正确清理
-- bridge 的 `setPluginBridge` 和 `subscribe` 是否形成了隐式的事件广播链
-- store action 的命名是否清晰表达了副作用（如 `persistAndSetPlugins` 比 `setPlugins` 更诚实）
-- 插件 slot 的错误边界是否吞掉了关键错误信息
+- 全局注册函数（如 `registerSharedModules`）是否形成了隐式的广播链，调用者能否预期副作用范围
+- store action 的命名是否清晰表达了副作用（如 `persistAndSetXxx` 比 `setXxx` 更诚实）
 
-**历史教训**：在 host-plugin 架构中，隐式行为的影响范围特别大——一个 host 侧的隐式全局状态修改可能导致所有已加载插件的行为异常，而且在插件侧调试时完全看不到 host 做了什么。最典型的例子是 bridge 初始化时机：如果 host 在 bridge 还没就绪时就渲染了 plugin slot，插件拿到的是 fallback 值，但没有任何警告或错误。
+**历史教训**：在 host + extension 架构中，隐式行为的影响范围特别大——一个 host 侧的隐式全局状态修改可能导致所有已加载 extension 的行为异常，而且在 extension 侧调试时完全看不到 host 做了什么。最典型的例子是共享模块注册时机：如果 host 还没注册就加载了 extension，extension 拿到的是空引用，但没有任何警告或错误。
 
 ---
 
@@ -260,17 +242,17 @@ shared ← plugin-bridge ← plugin-demo
 - React Query 的 query 在组件 unmount 后仍然更新了已卸载组件的状态
 - 手动 `fetch` 没有 AbortController，组件卸载后仍在处理响应
 - Zustand store 的异步 action 没有处理"多次调用的最后一次覆盖之前的结果"的竞态
-- 插件远程加载（SystemJS）失败后没有清理注册的模块，导致重试时使用缓存的错误结果
-- `ensurePluginSharedModules` 或 `registerSharedModules` 被并发调用时没有去重保护
+- 动态 import 的模块加载失败后没有清理已注册的全局状态，导致重试时使用缓存的错误结果
+- `registerSharedModules` 这类全局注册函数被并发调用时没有去重保护
 
 **检查要点**：
 
 - 所有 React Query 的 query/mutation 是否正确配置了 staleTime、gcTime、以及 retry 策略
 - 手动 `fetch` 是否都有 AbortController 且在 cleanup 时取消
-- 插件加载（`loadRemoteComponent`）是否有超时和取消机制
+- 动态 import 的加载是否有超时和取消机制
 - SystemJS module 注册是否有幂等性保证
 
-**历史教训**：在 plugin 加载场景中，异步问题最常见于：用户快速切换路由，触发多次插件加载，前一次加载还没完成就被新的覆盖，但前一次的回调仍然执行并修改了状态。React Query 天然处理了部分竞态，但 SystemJS 加载不在 React Query 的管理范围内，需要手动保护。
+**历史教训**：在远程资源加载场景中，异步问题最常见于：用户快速切换路由，触发多次 schema/资源加载，前一次加载还没完成就被新的覆盖，但前一次的回调仍然执行并修改了状态。React Query 天然处理了部分竞态，但动态 import 不在 React Query 的管理范围内，需要手动保护。
 
 ---
 
@@ -315,7 +297,7 @@ shared ← plugin-bridge ← plugin-demo
 
 - 新增的类型是否遵循"共享类型在 shared，应用类型在 app"的规则
 - 新增的组件是否遵循"纯 UI 在 ui，shell 组件在 core，页面组件在 main"的规则
-- 新增的 hook 是否遵循"React 无关的逻辑在 shared，React 相关通用逻辑在 core/ui/plugin-bridge，应用逻辑在 main"的规则
+- 新增的 hook 是否遵循"React 无关的逻辑在 shared，React 相关通用逻辑在 core/ui，应用逻辑在 main"的规则
 - 测试文件是否和被测文件在同一目录
 
 **判断标准**：目录结构的核心目标是让一个新加入的开发者能够根据文件路径猜到文件内容。如果一个人需要打开文件才知道"哦，这个组件居然在这里"，说明结构有问题。
@@ -328,7 +310,7 @@ shared ← plugin-bridge ← plugin-demo
 
 **典型表现**：
 
-- `docs/design/plugin-system.md` 描述的插件加载流程和 `PluginSlot` 的实际实现不同
+- `docs/design/extension-system.md` 描述的注入流程和 `bootstrapExtensions` 的实际实现不同
 - `docs/design/dashboard.md` 描述的页面结构和实际组件树不同
 - `docs/references/style-interaction-guidelines.md` 描述的样式规范和实际 Tailwind 用法不一致
 - 设计文档中提到了某个 `pageType` 值，但代码中已经改了名字
@@ -416,15 +398,13 @@ shared ← plugin-bridge ← plugin-demo
 你是一位资深前端架构师，正在对 nop-chaos-next 项目做一次代码重构发现审查。
 
 项目背景：React 19 + Zustand + React Query + TypeScript + Vite monorepo（pnpm workspace）。
-这是一个 host React shell 项目，支持插件系统（SystemJS / ESM 远程加载）。
+这是一个 host React shell 项目，支持 extension 注入与共享模块（SystemJS import map / 原生 ESM）。
 
 包结构：
 - @nop-chaos/shared：共享类型和纯工具函数（底层，不依赖 React）
 - @nop-chaos/ui：可复用 UI 组件和 cn()（可依赖 shared）
 - @nop-chaos/core：Shell 组件、权限守卫、SystemJS 工具（可依赖 shared、ui）
-- @nop-chaos/plugin-bridge：host-to-plugin 桥接状态和 hooks（可依赖 shared）
 - @nop-chaos/main：Host React shell——路由、store、页面、主题、i18n（可依赖所有包）
-- @nop-chaos/plugin-demo：远程插件示例（可依赖 shared、plugin-bridge）
 
 要求：
 
@@ -437,7 +417,7 @@ shared ← plugin-bridge ← plugin-demo
    (5) 重复 / 未收敛的 API 契约（同概念多类型定义，跨包类型不一致）
    (6) 代码块级重复（相似 loading/error 渲染，权限检查双实现）
    (7) 过度拆分（跳转超过3个文件才能理解一个30行函数）
-   (8) 包边界违规（反向依赖、路径穿透、plugin-demo 打包重复 React）
+   (8) 包边界违规（反向依赖、路径穿透、extension 打包重复 React）
    (9) 兼容层 / 过渡路径残留（未使用的导出、过时的 TODO）
    (10) 隐式行为 / 隐藏语义（mount 时副作用、bridge 隐式广播、store action 隐式持久化）
    (11) 脆弱的异步/取消模式（无 AbortController、SystemJS 加载无超时）
@@ -455,7 +435,7 @@ shared ← plugin-bridge ← plugin-demo
    - 具体代码证据
 
 4. 不把个人风格偏好当成问题。不机械追求"更多抽象"或"更碎的文件"。
-5. 区分"必要复杂度"和"失控复杂度"。host shell + plugin 桥接的天然复杂度不是问题。
+5. 区分"必要复杂度"和"失控复杂度"。host shell + extension 注入的天然复杂度不是问题。
 6. 结论以当前 live code 为准，不以历史计划或理想架构为准。
 
 输出格式：

@@ -63,7 +63,7 @@ function hash(input) {
 
 /**
  * @param {ExtensionManifestOptions} options
- * @returns {import('rollup').Plugin}
+ * @returns {import('rolldown').Plugin}
  */
 export function extensionManifestPlugin(options) {
   const { id, name, version } = options;
@@ -106,7 +106,7 @@ export function extensionManifestPlugin(options) {
     return resolvedConfig?.build.outDir ?? 'dist';
   }
 
-  // Typed as rollup.Plugin is too strict for a dual vite/rollup plugin
+  // Typed loosely: a dual vite/rolldown plugin
   // (`apply` / `configResolved` are vite-only hooks; rollup ignores them).
   /** @type {any} */
   const plugin = {
@@ -174,7 +174,7 @@ export function extensionManifestPlugin(options) {
      * Emit `extension.json` next to the bundle.
      *
      * @param {{ dir?: string } | undefined} outputOptions
-     * @param {Record<string, import('rollup').OutputChunk | import('rollup').OutputAsset> | undefined} bundle
+     * @param {Record<string, import('rolldown').OutputChunk | import('rolldown').OutputAsset> | undefined} bundle
      */
     writeBundle(outputOptions, bundle) {
       /** @type {string | undefined} */

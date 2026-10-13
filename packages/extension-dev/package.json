@@ -31,8 +31,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "rollup": "^4.60.1",
-    "rollup-plugin-esbuild": "^6.2.1"
+    "rolldown": "^1.2.7"
   },
   "devDependencies": {
     "@nop-chaos/shared": "workspace:*"

@@ -73,7 +73,7 @@
 5. 相同职责放在同一层，相似逻辑统一收口
 6. 减少重复，减少分散，减少隐式耦合
 7. 新结构必须比旧结构更容易理解，而不是更"高级"
-8. 优先收敛 host shell、plugin bridge、页面路由、权限守卫之间的边界，而不是先做表层代码美化
+8. 优先收敛 host shell、extension 引导、页面路由、权限守卫之间的边界，而不是先做表层代码美化
 9. 区分"合理的核心协调模块"与"实现细节不断堆积后的总控文件"；前者可以保留，后者应拆分
 10. React 19 的采用以语义匹配和 ROI 为准，不把"用了新 API"本身当作重构目标
 
@@ -94,24 +94,23 @@
 - 多个页面组件重复相似的 loading/error/data 三段式渲染，没有提取为共享模式
 - 为了兼容历史写法保留的中间层在 v1 项目里已经失去价值，但仍然阻碍边界收敛
 
-## 针对插件系统边界的额外判断
+## 针对 shell 边界的额外判断
 
-在 nop-chaos-next 这类 host + plugin 架构中，以下问题优先级通常高于一般应用层代码风格问题：
+在 nop-chaos-next 这类 host + extension 架构中，以下问题优先级通常高于一般应用层代码风格问题：
 
-### Host 与 Plugin 隔离
+### Extension 注入边界
 
-- host 侧的全局状态修改是否会隐式影响所有已加载插件的行为
-- plugin 通过 bridge 获取的 snapshot 是否和 host store 的 state shape 严格对齐
-- 插件 slot 的错误边界是吞掉了关键错误信息，还是正确地向上传播
-- plugin-demo 的 Vite 构建配置是否正确 externals 了共享依赖，避免打包重复 React/运行时
-- SystemJS import map 中注册的共享模块版本是否和 host 实际使用的一致
+- extension 注入的全局配置（主题、语言、菜单、品牌）是否会隐式影响其他 extension 的行为
+- extension 提供的类型和 host store 的 state shape 是否严格对齐
+- builtin 页面注册的组件是否有错误边界兜底，错误是向上传播还是被吞掉
+- extension 构建配置是否正确 external 了 SHARED_MODULE_NAMES，避免打包重复 React/运行时
+- SystemJS import map 中注册的共享模块实例是否和 host 实际使用的单一实例一致
 
-### Bridge API 表面
+### 共享模块注册表面
 
-- bridge 的 `setPluginBridge` 和 `subscribe` 是否形成了隐式的事件广播链，调用者无法预期副作用范围
-- bridge 层的细粒度 hook（如 `usePluginUser`、`usePluginThemeConfig`）是否真正做到了按需订阅，还是只是整个 snapshot 的语法糖
-- bridge 初始化时机是否有保证——host 在 bridge 未就绪时渲染 plugin slot，插件拿到的是 fallback 值但没有任何警告
-- bridge 接口的公开 API 是否稳定、最小、可理解，还是在不断泄漏 host 侧的内部实现细节
+- `registerSharedModules` 的注册时机是否有保证——extension 在共享模块未注册时加载会拿到什么
+- 共享模块的公开 API 是否稳定、最小、可理解，还是在不断泄漏 host 侧的内部实现细节
+- `globalThis.__NOP_SHARED__` 与 SystemJS import map 的双通道是否保持一致
 
 ### 包边界依赖方向
 
@@ -119,15 +118,12 @@
 
 ```
 shared ← ui ← core ← main
-shared ← plugin-bridge ← main
-shared ← plugin-bridge ← plugin-demo
 ```
 
 重点检查：
 
-- `main` 是否绕过 `core` 或 `plugin-bridge` 的公开接口，直接导入其内部模块
-- `plugin-bridge` 是否依赖了 `core` 或 `ui`——它应该只依赖 `shared`
-- `core` 是否依赖了 `plugin-bridge`——这两个包应该是独立的
+- `main` 是否绕过 `core` 的公开接口，直接导入其内部模块
+- `core` 是否依赖了 `main`——这两个包的层级必须保持
 - `ui` 是否依赖了 `core`——违反层级方向
 - `shared` 是否依赖了任何其他 workspace 包——它是底层包
 - 源码中的 `import` 语句是否有路径穿透（直接 import 另一个包的 `src/` 目录）
@@ -154,7 +150,7 @@ nop-chaos-next 采用 Zustand（全局状态）+ React Query（异步服务端�
 
 - Zustand `useXxxStore()` 调用是否都带了精确的 selector，而不是订阅整个 store
 - selector 返回对象时是否使用了 `shallow` 比较，而不是每次都产生新引用
-- bridge 层的 `usePluginBridgeSnapshot()` 消费端是否应该改用更窄的 hook
+- 直接订阅整棵 store 的消费端是否应该改用更窄的 selector
 
 ## 针对权限系统的额外判断
 
@@ -204,7 +200,7 @@ nop-chaos-next 使用 react-i18next 做国际化，需要关注：
 - 最值得优先处理的 3 到 10 个重构点
 - 哪些大文件属于"合理的边界协调模块"，哪些属于"应继续拆分的历史堆积点"
 - React 19 已采用的高 ROI 能力，以及仍未采用但值得考虑的点
-- 插件系统边界、Store 架构、权限系统的当前状态评估
+- extension 注入边界、Store 架构、权限系统的当前状态评估
 
 ### 第二步：制定方案
 
@@ -217,7 +213,7 @@ nop-chaos-next 使用 react-i18next 做国际化，需要关注：
 - 风险点与验证方式
 - 哪些改动属于"结构收敛"，哪些改动只是"暂不建议的美化型重构"
 - 哪些 React 19 能力应当采用，哪些应明确说明当前不采用
-- 对插件系统边界、Store 架构、权限系统的具体调整计划
+- 对 extension 注入边界、Store 架构、权限系统的具体调整计划
 
 ### 第三步：开始实施
 
@@ -260,8 +256,8 @@ nop-chaos-next 使用 react-i18next 做国际化，需要关注：
 - 命名更统一
 - 新人更容易定位功能与修改点
 - 在没有功能变化的前提下，整体复杂度下降
-- 包边界（shared → ui → core → plugin-bridge → main）更稳定，无反向依赖
-- 插件系统（host / plugin / bridge）各层职责更清晰
+- 包边界（shared → ui → core → main）更稳定，无反向依赖
+- extension 注入与共享模块注册各层职责更清晰
 - Store 架构（Zustand 全局状态 / React Query 服务端状态 / 本地状态）归属更明确
 - 权限系统（菜单过滤 + 路由渲染）双层一致性更高
 - 高价值交互面更符合 React 19 的推荐用法，但没有引入形式主义 churn

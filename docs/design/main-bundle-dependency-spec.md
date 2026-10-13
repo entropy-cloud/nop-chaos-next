@@ -20,7 +20,7 @@
 
 1. `@nop-chaos/shared`
 2. `@nop-chaos/ui`
-3. `@nop-chaos/core` / `@nop-chaos/plugin-bridge`
+3. `@nop-chaos/core`
 4. `@nop-chaos/main`
 
 外部 file/tarball 包重点包括：
@@ -119,7 +119,7 @@
 - `src/pages/dashboard/*` -> `page-dashboard`
 - `src/pages/flow-editor/*` -> `page-flow-editor`
 - `src/pages/ai-workbench/*` -> `page-ai-workbench`
-- `src/pages/help/*`、`src/pages/settings/*`、`src/pages/plugins/*`、`src/pages/data-management/*` -> `page-secondary`
+- `src/pages/help/*`、`src/pages/settings/*`、`src/pages/data-management/*` -> `page-secondary`
 
 ## 6. Build Gates
 
@@ -182,7 +182,7 @@
 
 ### 8.2 Page Leakage
 
-- `src/components/common/*`、`src/components/plugin/*`、`src/lib/*` 若落入 `page-*`，会真实导致 `page-used-as-shared-runtime`
+- `src/components/common/*`、`src/lib/*` 若落入 `page-*`，会真实导致 `page-used-as-shared-runtime`
 
 ### 8.3 Analyzer Fidelity
 

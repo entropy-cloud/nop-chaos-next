@@ -85,7 +85,7 @@ pnpm typecheck     # TypeScript 类型检查
 | `@typescript-eslint/ban-ts-comment` | error | `ts-ignore`/`ts-nocheck` 禁止；`ts-expect-error` 需要说明 |
 | `reportUnusedDisableDirectives` | error | 废弃的 eslint-disable 注释 |
 
-注意：`@typescript-eslint/no-explicit-any` 是 **off**，这是刻意的——plugin bridge 和动态加载边界需要合理的宽类型。
+注意：`@typescript-eslint/no-explicit-any` 是 **off**，这是刻意的——动态加载与注入边界需要合理的宽类型。
 
 ### 5. 工程卫生
 
@@ -133,7 +133,7 @@ lint 不能判断：
 - **Bundle 边界**：路由级 lazy loading 是否合理、大型依赖是否被正确 code-split
 - **竞态 / 取消逻辑**：快速切换时旧请求是否覆盖新结果、`useEffect` 异步是否有 `AbortController`
 - **组件职责**：组件是否真的单一职责、hooks 是否合理抽象
-- **Plugin bridge 动态类型**：`any` 是否在正确的边界内被收敛（host 侧强类型 → bridge `any` → plugin 侧再收敛）
+- **注入边界动态类型**：`any` 是否在正确的边界内被收敛（强类型模块 → 边界 `any` → 消费侧再收敛）
 - **Store 订阅粒度**：Zustand selector 是否过宽导致不必要的重渲染
 - **React Query 配置**：staleTime / gcTime / retry 是否合理
 - **i18next/no-literal-string** 只检查 JSX 文本字面量，不检查 `title` 属性、placeholder 等所有场景
@@ -147,7 +147,6 @@ lint 不能判断：
 - **Zustand** 是全局状态管理基线，store 在 `apps/main/src/store`
   - `auth-store.ts` — 用户认证
   - `layout-store.ts` — 布局状态
-  - `plugin-store.ts` — 插件注册与启用
   - `tab-store.ts` — 标签页
   - `theme-store.ts` — 主题
 - **React Query** 管理 async server-state
@@ -168,13 +167,12 @@ lint 不能判断：
 ### 4. `Suspense` / `use`
 
 - 适合路由级 lazy loading（当前 `RouteRenderer` 已用）
-- 适合远程插件加载（`PluginSlot`）
 - **不要**让核心业务状态依赖 React suspend 机制
 - 每个 `Suspense` 都应该有有意义的 `fallback`，不要空 loading
 
 ### 5. `useSyncExternalStore`
 
-- `@nop-chaos/plugin-bridge` 基于 `useSyncExternalStore` 实现
+- 项目内的外部 store 订阅基于 `useSyncExternalStore` 实现
 - 如果新增外部 store 订阅，必须提供 `getSnapshot` / `getServerSnapshot` / `subscribe` 三个函数
 - 避免在 `getSnapshot` 里返回新对象引用（每次渲染都会触发重渲染）
 
@@ -200,41 +198,18 @@ lint 不能判断：
 - Zustand selector 是否过宽（应使用 `(state) => state.xxx` 而非整个 store slice）
 - 当前不报 lint 但明显低价值的 `useMemo` / `useCallback`（React Compiler 已自动处理大部分场景）
 
-### P1: 插件桥接边界
+### P1: Extension 注入与共享模块边界
 
-重点看：
-
-- **Host 与 plugin 的状态隔离是否到位**：plugin 只通过 `PluginBridge` 接口访问 host 状态，不应直接 import host 内部模块
-- **`PluginBridge` hooks 是否只暴露必要的最小 API**：每新增一个暴露方法都需要评估必要性和安全性
-- **Plugin 加载失败是否会破坏 host 渲染**：`PluginSlot` 应有 Error Boundary 兜底
-- **SystemJS import map 是否正确隔离了共享依赖**：React、Zustand 等运行时不应被重复打包进 plugin bundle
-- **`setPluginBridge` / `getPluginBridge` 的生命周期**：bridge 只应初始化一次，不应在每次渲染时重新设置
-- **Bridge 上的 `any` 类型是否在 plugin 侧被正确 narrow**：`PluginBridgeStores` 的 BoundStore 泛型应在 plugin 端被具体化
-
-### P1: 可诊断性与稳定性
-
-重点看：
-
-- 页面级 / 路由级是否缺少合适的 **Error Boundary** / **Suspense fallback**
-- 是否缺少结构化日志（console.log / console.error 是否有足够上下文）
-- 是否有未清理的全局事件监听器、定时器、订阅（`useEffect` cleanup）
-- `useEffect` 是否有无限循环风险（deps 引用不稳定）
-
-### P1: 路由与权限
-
-重点看：
-
-- `RouteRenderer` 中权限检查是否覆盖所有 pageType 分支
-- 菜单过滤（隐藏无权限菜单项）和路由渲染（显示 Forbidden）两层是否一致
-- `pageType: 'plugin'` 的 pluginUrl 是否有 XSS 风险
-- iframe 嵌入（`pageType: 'iframe'`）是否需要 sandbox 属性
+- **Host 与 extension 的隔离是否到位**：extension 只通过声明的契约字段和 `__NOP_SHARED__` 访问宿主能力，不应触达 host 内部模块
+- **共享模块注册是否只暴露必要的最小 API**：每新增一个共享模块都要评估必要性和安全性
+- **extension builtin 页面加载失败是否会破坏 host 渲染**：错误边界是否兜底
+- **SystemJS import map 是否正确隔离了共享依赖**：React、Zustand 等运行时必须保持宿主单一实例，不得被打进 extension bundle
 
 ### P2: 包边界与依赖方向
 
 - `packages/shared` 不应依赖 React
-- `packages/ui` 可以依赖 `shared` 但不应依赖 `core` 或 `plugin-bridge`
+- `packages/ui` 可以依赖 `shared` 但不应依赖 `core`
 - `packages/core` 可以依赖 `shared` 和 `ui`
-- `packages/plugin-bridge` 不应依赖 host app 代码
 - `apps/main` 可以依赖所有 packages
 
 ---
@@ -243,11 +218,11 @@ lint 不能判断：
 
 | 规则 | 原因 |
 |---|---|
-| `@typescript-eslint/no-explicit-any` | plugin bridge 和动态加载边界需要合理的宽类型 |
-| `@typescript-eslint/no-unsafe-*` | 同上，bridge 层的 `any` 是有意设计 |
+| `@typescript-eslint/no-explicit-any` | 动态加载与注入边界需要合理的宽类型 |
+| `@typescript-eslint/no-unsafe-*` | 同上，注入边界的 `any` 是有意设计 |
 | `react-hooks/static-components` | `RouteRenderer` 等动态组件需要豁免 |
 
-如果某个边界可以收紧（比如从 `any` 收窄到 union type），应该做。但不为了追求静态类型"纯度"而破坏插件桥接动态边界。
+如果某个边界可以收紧（比如从 `any` 收窄到 union type），应该做。但不为了追求静态类型"纯度"而破坏动态注入边界。
 
 ---
 
@@ -281,7 +256,7 @@ P0 | apps/main/src/pages/dashboard/index.tsx:45-60
 - `pnpm typecheck` 通过
 - `pnpm build` 通过
 - 对重复出现的机械问题优先给出自动化收敛方案
-- 不为了追求静态类型"纯度"而破坏插件桥接动态边界
+- 不为了追求静态类型"纯度"而破坏动态注入边界
 - 每个 P0 问题必须有对应的回归测试或验证步骤
 
 ---
@@ -290,9 +265,8 @@ P0 | apps/main/src/pages/dashboard/index.tsx:45-60
 
 - `eslint.config.js` — 完整 lint 规则定义
 - `AGENTS.md` — 项目约定总览
-- `docs/design/plugin-system.md` — 插件系统设计
-- `packages/plugin-bridge/src/index.ts` — PluginBridge 接口与实现
-- `apps/main/src/router/route-renderer.tsx` — 路由渲染与权限检查
+- `apps/main/src/router/RouteRenderer.tsx` — 路由渲染与权限检查
+- `docs/design/extension-system.md` — Extension 系统设计
 - `apps/main/src/store/` — Zustand store 定义
 - `scripts/verify-no-src-artifacts.mjs` — src artifacts 检查脚本
 - `scripts/check-oversized-code-files.mjs` — 文件大小检查脚本

@@ -8,7 +8,7 @@
 - **Node.js 脚本**或 CLI 工具直接 import workspace 包
 - **SSR / 测试运行器**直接加载包的 ESM 输出
 
-反例：仅被浏览器端代码 import 的包（如 `@nop-chaos/shared`、`@nop-chaos/plugin-bridge`），不需要以下配置，因为 Vite bundler 不要求 `.js` 扩展名。
+反例：仅被浏览器端代码 import 的包（如 `@nop-chaos/shared`），不需要以下配置，因为 Vite bundler 不要求 `.js` 扩展名。
 
 ## Required Setup
 

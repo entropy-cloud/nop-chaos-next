@@ -1,5 +1,10 @@
 # 36 Extension Contract Half-Connection Closure
 
+> Status Update (2026-10-13): 本文诊断时引用的 `ShellExtension.plugins` 字段与
+> `pluginStore`/`plugin-bridge` 已随 plugin 机制整体移除（plan 33，commit
+> `7ca43ae`）——`plugins` 字段不再存在于 shared 契约中，本文其余字段的收口结论
+> 仍然有效。以下为历史记录原文。
+
 ## Problem
 
 - `ShellExtension.plugins`、`supportedLanguages`、`helpUrl/aboutUrl/supportUrl` 已出现在 shared public contract 中，但 host 对这些字段的兑现程度不一致。

@@ -32,7 +32,7 @@
 │                                                    │                             │
 │  ┌──────────────── 宿主共享模块（原生 import map + __NOP_SHARED__ facade）──┐ │
 │  │ react / react-dom / @nop-chaos/ui / @nop-chaos/shared /               │       │
-│  │ @nop-chaos/plugin-bridge / i18next / zustand / …（SHARED_MODULE_NAMES）│       │
+│  │ @nop-chaos/flux / i18next / zustand / …（SHARED_MODULE_NAMES）│       │
 │  └───────────────────────────────────────────────────────────────────────┘       │
 │                          ▲ import(entry)（裸名经 import map）                                   │
 │  Extension 产物（ESM bundle，只含扩展自身代码，不含共享模块）                     │
@@ -124,10 +124,10 @@ type ExtensionSource =
 | `nop-shared/_registry.js` + `*.js` | 旧的 SystemJS shim（插件通道兼容，`.system.js` 插件使用） | 一般无需关心 |
 | `assets/*` | 宿主自身的 ESM 分块/CSS（react 等共享包**内嵌**其中，不单独暴露） | **不要**直接引用这些 chunk；共享依赖一律走 import map |
 | `extensions/<id>/` | 由 `prebuild` + `scripts/sync-extension-demo.sh` 同步进来的**已部署形态扩展产物**（extension.json + assets） | 上线产物的参照物；外部扩展最终也以同样布局部署 |
-| `plugins/`、`vendor/`、`mock/`、`api/`、`data/`、`locales/` | 插件包、字体图标、mock/预览数据、静态数据、语言包 | 一般无需关心 |
+| `vendor/`、`mock/`、`api/`、`data/`、`locales/` | 字体图标、mock/预览数据、静态数据、语言包 | 一般无需关心 |
 
 构建模式差异：
-- **完整构建**（`pnpm build`，含 `sync-site.sh` 前序）：`prebuild` 会先构建 `plugin-demo` 与 `example-extension-demo` 并同步进 `dist/extensions/`；
+- **完整构建**（`pnpm build`，含 `sync-site.sh` 前序）：`prebuild` 会先构建 `example-extension-demo` 并同步进 `dist/extensions/`；
 - **mock 构建**（`vite build --mode devtools-e2e`，仓库 E2E 用）：不跑 prebuild，所以 `dist/extensions/` 为空 —— 用于「没有后端也能跑宿主」的本地联调（见 §4.2 末）。
 
 ### 2.6 四种「宿主从哪里来」的调试环境
@@ -145,7 +145,7 @@ type ExtensionSource =
 
 ### 3.1 SDK 的产出与分发（本仓库侧）
 
-SDK = 6 个包：`@nop-chaos/{shared, plugin-bridge, ui, theme-tokens, tailwind-preset, extension-dev}`。没有公共 npm registry 也能分发——仓库内置了完整的「打包 → 分发」管线：
+SDK = 5 个包：`@nop-chaos/{shared, ui, theme-tokens, tailwind-preset, extension-dev}`。没有公共 npm registry 也能分发——仓库内置了完整的「打包 → 分发」管线：
 
 ```bash
 # 1) 打出全部 SDK tarball（自动构建各包 dist + 组装发布 manifest + npm pack）
@@ -156,7 +156,6 @@ pnpm pack:sdk          # → dist/sdks/*.tgz × 7（6 个 SDK + 1 个渲染引�
 # 2a) 形态一：tarballs 目录直接分发
 #     把 dist/sdks/ 拷给对方（共享盘/邮件/内网 git），消费侧：
 pnpm add file:/path/to/dist/sdks/nop-chaos-shared-0.1.0.tgz \
-          file:.../nop-chaos-plugin-bridge-0.1.0.tgz \
           file:.../nop-chaos-ui-0.1.0.tgz \
           file:.../nop-chaos-theme-tokens-0.1.0.tgz \
           file:.../nop-chaos-tailwind-preset-0.1.0.tgz \
@@ -169,7 +168,7 @@ pnpm add https://internal.example.com/nop-sdks/nop-chaos-shared-0.1.0.tgz ...
 pnpm dlx verdaccio --config tools/verdaccio/config.yaml &   # 起在 127.0.0.1:4873
 bash tools/verdaccio/publish.sh                              # 发布全部 tarball（免交互登录）
 # 消费侧（项目里写 .npmrc: registry=http://<verdaccio-host>:4873/）：
-pnpm add @nop-chaos/shared@0.1.0 @nop-chaos/ui@0.1.0 @nop-chaos/plugin-bridge@0.1.0 \
+pnpm add @nop-chaos/shared@0.1.0 @nop-chaos/ui@0.1.0 \
   @nop-chaos/theme-tokens@0.1.0 @nop-chaos/tailwind-preset@0.1.0
 pnpm add -D @nop-chaos/extension-dev@0.1.0
 ```
@@ -378,7 +377,7 @@ nop-extension-dev build && nop-extension-dev serve --dir dist --port 4180
 
 扩展最终在宿主页面内**渲染 React 组件树**。如果扩展自带一份 React，宿主一份 React，会触发 `Cannot read properties of null (reading 'useSyncExternalStore')` 一类的双 React 崩溃（React hooks 的 dispatcher 存在各自包的内部全局上，两份实例互不感知）。统一 ESM 的解法是让扩展**不携带共享依赖**：
 
-- `nop-extension-dev build` 以 `SHARED_MODULE_NAMES`（react、react-dom、@nop-chaos/ui、@nop-chaos/shared、@nop-chaos/plugin-bridge、i18next、zustand……以及渲染引擎 @nop-chaos/flux，共 14 个）为 external 名单，rollup + esbuild 输出 **标准 ESM**（`format: 'es'`，入口 `assets/index.js`），产物里保留 `import { useState } from "react"` 这类裸名；
+- `nop-extension-dev build` 以 `SHARED_MODULE_NAMES`（react、react-dom、@nop-chaos/ui、@nop-chaos/shared、i18next、zustand……以及渲染引擎 @nop-chaos/flux，共 14 个）为 external 名单，rolldown 输出 **标准 ESM**（`format: 'es'`，入口 `assets/index.js`），产物里保留 `import { useState } from "react"` 这类裸名；
 - 宿主构建后运行 `scripts/build-nop-shared.mjs`：为每个共享名生成 `nop-shared/<name>.mjs` **facade 文件**（`import { getSharedModule } from './_registry.js'` → 转发宿主 bootstrap 时注册在 `window.__NOP_SHARED__` 上的**同一实例**，导出清单由构建期枚举自动生成——CJS 包用 Node require，TS 包用 esbuild 打包枚举），并在 `index.html` 的 `<head>` 之后注入原生 `<script type="importmap">`（在一切 module script 之前）；
 - 浏览器加载扩展时，裸名 `react`、`@nop-chaos/ui` 等经 import map 解析到 facade 文件 → 得到宿主实例 → **宿主与扩展共享同一份 React/UI 单实例**；
 - 时间线安全：宿主先在 bootstrap 里调用 `registerBaseSharedModules()` 填充 `__NOP_SHARED__`，之后才加载扩展，facade 求值时注册表必然可读；

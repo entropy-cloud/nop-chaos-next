@@ -9,7 +9,6 @@
 适用范围：
 
 - `apps/main` 中所有页面
-- `examples/plugin-demo` / 任何远程插件
 - 未来新增的业务扩展模块
 
 ## 2. 页面结构

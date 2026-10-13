@@ -20,8 +20,8 @@
 | **B. 运行时与状态**   | 04       | 状态所有权与单一事实来源 | Zustand store 双状态、持久化策略、React state 与 store 同步链                       |
 |                       | 05       | 响应式订阅精度           | selector 稳定性、Context value 创建、不必要重渲染                                   |
 |                       | 06       | 异步模式与取消安全       | React Query 缓存、竞态、并发保护、异常吞没                                          |
-| **C. 路由与插件**     | 07       | 路由、权限与页面注册     | 菜单过滤、权限守卫双检、pageType 分发正确性、extension 覆盖一致性                    |
-|                       | 08       | 插件桥接与共享模块       | PluginBridge 契约完整性、故障隔离、SystemJS import map、shared deps 注册            |
+| **C. 路由与注入**     | 07       | 路由、权限与页面注册     | 菜单过滤、权限守卫双检、pageType 分发正确性、extension 覆盖一致性                    |
+|                       | 08       | Extension 注入与共享模块       | 共享模块契约完整性、故障隔离、SystemJS import map、shared deps 注册            |
 | **D. UI 与样式**      | 09       | 主题与样式系统           | CSS 自定义属性一致性、Tailwind token 映射、theme 切换完整覆盖                       |
 |                       | 10       | 组件使用与一致性         | @nop-chaos/ui 优先使用、原生 HTML 替代合理性、import 模式一致                       |
 | **E. 工程质量**       | 11       | 类型安全与契约质量       | any 收敛、动态边界合理性、公共接口文档化                                            |
@@ -168,7 +168,7 @@
 ## 深挖轮次
 
 - 第 1 轮: store 持久化 key 不一致、tabStore 初始化竞态。
-- 第 2 轮: plugin bridge 缺少错误边界、shared modules 重复注册。
+- 第 2 轮: extension 注入缺少错误边界兜底、shared modules 重复注册。
 ```
 
 **正确做法**：每轮深挖的每个发现必须是完整条目：
@@ -288,7 +288,7 @@
 主 agent 在派发任一维度前，应先附加以下共享前缀：
 
 ```text
-你正在审核 nop-chaos-next 项目。这是一个 React 19 + Zustand + TypeScript 的前端应用框架 monorepo（pnpm workspace），支持插件系统和低代码集成。
+你正在审核 nop-chaos-next 项目。这是一个 React 19 + Zustand + TypeScript 的前端应用框架 monorepo（pnpm workspace），支持 extension 注入和低代码集成。
 
 执行前先阅读：
 1. docs/index.md（文档导航基线）
@@ -347,12 +347,11 @@
 2. 构建完整的内部依赖图，以文本形式绘制。
 3. 对照以下规则逐条检查：
    a. @nop-chaos/shared 不能依赖任何其他 @nop-chaos/* 包
-   b. @nop-chaos/ui 不能依赖 @nop-chaos/core、@nop-chaos/plugin-bridge、apps/*
+   b. @nop-chaos/ui 不能依赖 @nop-chaos/core、apps/*
    c. @nop-chaos/core 只能依赖 @nop-chaos/shared 和 @nop-chaos/ui
-   d. @nop-chaos/plugin-bridge 只能依赖 @nop-chaos/shared
    e. @nop-chaos/theme-tokens 和 @nop-chaos/tailwind-preset 不能依赖任何运行时包
    f. apps/main 可以依赖所有 @nop-chaos/* 包
-   g. examples/plugin-demo 只能依赖 peerDependencies 中声明的包
+   g. examples/extension-demo 不得打包已注册为共享模块的依赖
 4. 对每个违规或可疑依赖，指出：
    - 哪个包的 package.json
    - 违规的依赖声明
@@ -463,7 +462,7 @@
    c. 导出的类型是否有 JSDoc 或在 docs/ 中有文档
 3. 检查跨包接口一致性：
    a. MenuItem 类型在 shared 和 core 中的使用是否一致
-   b. PluginBridge 接口在 plugin-bridge 包中的定义与实际使用是否匹配
+   b. SHARED_MODULE_NAMES 契约在 shared 包中的定义与宿主实际注册是否匹配
    c. ShellExtension 接口的字段是否与 extensions 加载逻辑一致
 4. 检查是否有类型通过 import type 从 A 包导出，又在 B 包 re-export 且添加了不同的约束。
 5. 检查 packages/*/src/ 下是否有未被 index.ts 导出但被其他包使用的文件。
@@ -518,7 +517,7 @@
    b. 用户信息是否同时存在于 authStore 和 React Query cache
    c. staleTime 和 gcTime 配置是否合理
 5. 检查 PluginBridge 的 snapshot 数据与 store 数据的关系：
-   a. Bridge 提供的 user/theme/plugins 数据是否与对应 store 保持同步
+   a. 注入边界提供的 user/theme 数据是否与对应 store 保持同步
    b. Bridge subscribe/getSnapshot 是否正确反映了 store 变化
 6. 检查 extensions 系统：
    a. extension 注册的状态（themes、languages、pages）是否与运行时 store 正确同步
@@ -559,7 +558,7 @@
    a. 是否使用 selector 还是对整个 store 解构
    b. selector 函数返回了什么（单个值 vs 对象 vs 数组）
    c. 如果返回对象/数组，是否每次调用都创建新引用
-2. 搜索所有 useSyncExternalStore 调用（特别在 plugin-bridge 中）：
+2. 搜索所有 useSyncExternalStore 调用：
    a. subscribe 和 getSnapshot 是否稳定引用
    b. getSnapshot 是否返回原始 store slice 而非衍生计算
 3. 检查 useEffect 依赖项：
@@ -624,7 +623,7 @@
    a. 多个并发请求同时遇到 401 时是否只刷新一次
    b. 刷新失败后的回退行为是否正确（清除 token、跳转登录）
 6. 检查 SystemJS 加载的异步错误处理：
-   a. 插件加载失败时是否有正确的错误展示
+   a. extension 页面/动态资源加载失败时是否有正确的错误展示
    b. extension 加载失败是否会导致整个应用崩溃
 
 输出格式：
@@ -642,7 +641,7 @@
 
 ---
 
-## C. 路由与插件
+## C. 路由与注入
 
 ### 维度 07：路由、权限与页面注册
 
@@ -669,7 +668,7 @@
    b. RouteRenderer 中的权限检查是否与 Sidebar 的菜单过滤使用了相同的逻辑
    c. 是否有绕过权限守卫直接访问路由的路径
 3. 检查 pageType 分发：
-   a. 每种 pageType（builtin/plugin/flux/iframe/external）的渲染逻辑是否正确
+   a. 每种 pageType（builtin/flux/iframe/external）的渲染逻辑是否正确
    b. 未知的 pageType 是否有合理的 fallback
    c. 是否有 pageType 判断遗漏
 4. 检查页面注册：
@@ -697,52 +696,52 @@
 
 ---
 
-### 维度 08：插件桥接与共享模块
+### 维度 08：Extension 注入与共享模块
 
 **子 Agent 提示词**：
 
 ```
 以下为"维度 08"的维度正文。派发时必须与上文"共享提示词前缀"拼接。
 
-审核维度 08：插件桥接与共享模块
+审核维度 08：Extension 注入与共享模块
 
-目标：确保 PluginBridge 契约完整、故障隔离正确、SystemJS import map 配置正确、shared deps 不泄漏。
+目标：确保 SHARED_MODULE_NAMES 契约完整、宿主单一实例不被打破、SystemJS import map 配置正确、extension bundle 不泄漏共享依赖。
 
 必读文档：
-- AGENTS.md 的 Routing, Permissions, Plugins 章节
-- packages/plugin-bridge/src/index.ts
+- AGENTS.md 的 Routing, Permissions, Extensions 章节
+- packages/shared/src/plugins/sharedModuleNames.ts
+- packages/extension-dev/src/contract.mjs
 
 执行步骤：
 
-1. 检查 PluginBridge 接口完整性：
-   a. 接口定义的所有方法是否在 App.tsx 中都有实现
-   b. bridge 注入时机是否在应用渲染之前
-   c. bridge 的 subscribe/getSnapshot 是否正确桥接了 Zustand store
+1. 检查共享模块契约完整性：
+   a. SHARED_MODULE_NAMES 的每个名字是否都有宿主侧注册（apps/main/src/plugins/sharedModules.ts）
+   b. 注册时机是否在 extension 加载之前（bootstrapExtensions）
+   c. 双向漂移守卫（宿主提供的名字 ⊆ 契约，且契约 ⊆ 宿主提供）是否仍在生效
 2. 检查故障隔离：
-   a. 插件渲染异常是否被 ErrorBoundary 捕获
-   b. 插件崩溃是否会影响主应用 shell 的稳定性
-   c. bridge 通知（toast）是否在插件卸载后仍然有效
+   a. extension builtin 页面渲染异常是否被 ErrorBoundary 捕获
+   b. 单个 extension 加载失败是否会影响主应用 shell 的稳定性
+   c. 注入的 toast 通知在 extension 卸载后是否仍然有效
 3. 检查 SystemJS 配置：
    a. sharedModules.ts 中注册的所有模块是否与 peerDependencies 一致
-   b. import map 的名称是否与插件的 import 语句匹配
-   c. 是否有遗漏的共享依赖（插件使用但未注册的）
+   b. import map 的名称是否与 extension 的 import 语句匹配
+   c. 是否有遗漏的共享依赖（extension 使用但未注册的）
 4. 检查共享依赖版本：
-   a. 是否有依赖在 host 和 plugin 之间版本不一致
+   a. 是否有依赖在 host 和 extension 之间版本不一致
    b. React、React DOM 是否正确作为 singleton 共享
-5. 检查 plugin-demo 的构建：
-   a. Rollup 配置是否正确将共享依赖标记为 external
-   b. 构建产物是否同时支持 SystemJS 和 ESM 加载
-   c. 插件的 peerDependencies 是否与 host 版本一致
-6. 检查 PluginSlot 的加载流程：
-   a. URL 格式判断逻辑是否正确区分 SystemJS 和 ESM
-   b. 加载状态（loading/error）的 UI 是否合理
-   c. 是否有加载超时机制
+5. 检查 extension-demo 的构建：
+   a. 构建配置是否正确将共享依赖标记为 external
+   b. 构建产物是标准 ESM（裸名 import 保留，无打包进来的宿主运行时）
+   c. extension 的 peerDependencies 是否与 host 版本一致
+6. 检查 nop-shared facade 的生成：
+   a. dist/nop-shared 的 facade 是否覆盖全部 SHARED_MODULE_NAMES
+   b. facade 是否正确转发到宿主 chunk 的单一实例
 
 输出格式：
 
 对每个发现：
 ### [维度08] 简短标题
-- **文件**: packages/plugin-bridge/src/xxx.ts 或 apps/main/src/plugins/xxx.ts:行号
+- **文件**: packages/extension-dev/src/xxx.mjs 或 apps/main/src/plugins/xxx.ts:行号
 - **严重程度**: P0/P1/P2/P3
 - **类别**: 契约完整性/故障隔离/SystemJS配置/依赖版本
 - **现状**: 一句话描述
@@ -866,7 +865,7 @@
 目标：识别 any 使用中真正有运行时错误风险的场景，以及公共接口的文档化程度。
 
 特别说明：
-- 动态插件加载边界、SystemJS import map、flux schema 等场景的 any/Record<string, unknown> 是合理的。
+- 动态注入边界、SystemJS import map、flux schema 等场景的 any/Record<string, unknown> 是合理的。
 - 不要把"出现 any"本身当成问题，要关注 any 是否导致了真实的运行时错误风险。
 - ShellExtension 的动态配置对象天然是 unknown 语义。
 
@@ -875,7 +874,7 @@
 1. 搜索所有 explicit any 使用（: any, as any, <any>, any[]）：
    a. 按包分组统计 any 使用频率
    b. 对每个 any 判断其合理性：
-      - 合理：动态插件配置、SystemJS 返回值、flux schema、第三方库回调
+      - 合理：动态扩展配置、SystemJS 返回值、flux schema、第三方库回调
       - 可疑：内部已有更精确类型但未使用、类型断言链过长
       - 危险：有证据表明导致了运行时错误的 any
 2. 检查类型断言链：
@@ -928,7 +927,7 @@
 1. 统计每个包的测试文件数量和测试代码行数。列出测试文件数量为 0 的包。
 2. 识别测试覆盖缺口：
    a. 列出所有 src/ 下有 .ts/.tsx 实现文件但没有对应 .test.ts/.test.tsx 的模块
-   b. 特别关注：认证流程、权限守卫、菜单过滤、插件加载、store 操作、路由分发
+   b. 特别关注：认证流程、权限守卫、菜单过滤、extension 注入、store 操作、路由分发
 3. 对每个超过 400 行的测试文件：
    a. 检查是否包含跨领域测试（应按领域拆分）
    b. 检查 setup 代码是否超过 50 行且未提取为 helper
@@ -942,10 +941,10 @@
    c. 测试环境声明是否一致（node vs jsdom）
 6. 检查 E2E 测试：
    a. tests/e2e/ 下的测试覆盖了哪些场景
-   b. 是否有关键的登录/权限/插件加载/主题切换场景缺少 e2e 覆盖
-7. 检查 plugin-bridge 的测试：
-   a. 是否测试了 bridge 的 subscribe/getSnapshot 正确性
-   b. 是否测试了跨组件 bridge 数据传播
+   b. 是否有关键的登录/权限/extension 注入/主题切换场景缺少 e2e 覆盖
+7. 检查共享模块注册的测试：
+   a. 是否测试了 registerSharedModules 的 import map / System.set 正确性
+   b. 是否覆盖了 SHARED_MODULE_NAMES 契约漂移守卫
 
 输出格式：
 
@@ -980,7 +979,7 @@ docs/analysis/{year}-{month}-{day}-deep-audit-{简短标识}/
 ├── 05-reactive-precision.md
 ├── 06-async-safety.md
 ├── 07-routing-permissions.md
-├── 08-plugin-bridge.md
+├── 08-extension-shared-modules.md
 ├── 09-theme-styling.md
 ├── 10-component-usage.md
 ├── 11-type-safety.md

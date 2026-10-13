@@ -173,6 +173,9 @@ importers:
       recharts:
         specifier: ^3.8.1
         version: 3.10.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react-is@19.2.8)(react@19.3.0)(redux@5.0.1)
+      rolldown:
+        specifier: ^1.2.7
+        version: 1.2.7
       rollup:
         specifier: ^4.60.1
         version: 4.62.3
@@ -514,12 +517,9 @@ importers:
 
   packages/extension-dev:
     dependencies:
-      rollup:
-        specifier: ^4.60.1
-        version: 4.62.3
-      rollup-plugin-esbuild:
-        specifier: ^6.2.1
-        version: 6.2.1(esbuild@0.28.2)(rollup@4.62.3)
+      rolldown:
+        specifier: ^1.2.7
+        version: 1.2.7
     devDependencies:
       '@nop-chaos/shared':
         specifier: workspace:*
