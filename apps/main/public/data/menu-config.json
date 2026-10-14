@@ -209,6 +209,15 @@
       "pageType": "flux",
       "schemaPath": "/data/flux-nop-auth-user.json",
       "sort": 10
+    },
+    {
+      "id": "flux-dashboard-view",
+      "title": "Flux 实页:运营总览",
+      "path": "/flux-dashboard-view",
+      "icon": "layout-dashboard",
+      "pageType": "flux",
+      "schemaPath": "/data/flux-dashboard-view.json",
+      "sort": 10
     }
   ]
 }
