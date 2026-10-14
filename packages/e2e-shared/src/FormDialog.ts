@@ -1,5 +1,6 @@
 import type { Page as PlaywrightPage, Locator } from '@playwright/test';
 import type { EngineAdapter } from './types';
+import { DEFAULT_DIALOG_TIMEOUT } from './types';
 
 export class FormDialog {
   private _currentScope: Locator;
@@ -36,11 +37,11 @@ export class FormDialog {
   }
 
   async waitForVisible(): Promise<void> {
-    await this.dialog.waitFor({ state: 'visible' });
+    await this.dialog.waitFor({ state: 'visible', timeout: DEFAULT_DIALOG_TIMEOUT });
   }
 
   async waitForHidden(): Promise<void> {
-    await this.dialog.waitFor({ state: 'hidden' });
+    await this.dialog.waitFor({ state: 'hidden', timeout: DEFAULT_DIALOG_TIMEOUT });
   }
 
   async setField(name: string, value: string | boolean | number): Promise<void> {

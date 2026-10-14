@@ -651,10 +651,10 @@ export class FluxAdapter implements EngineAdapter {
    * 契约（C4）：先等 `[data-open]` 再点击（替代"点击后验证 + 重试" W4）；detach 为
    * 完成信号。`data-open` 门控消除了"确认框打开瞬间点击落在重渲染窗口被吞"的竞态。
    */
-  async tryConfirmDialogAction(page: Page): Promise<boolean> {
+  async tryConfirmDialogAction(page: Page, timeoutMs = 5_000): Promise<boolean> {
     const dialog = page.locator('[data-slot="alert-dialog-content"][data-open]').last();
     const appeared = await dialog
-      .waitFor({ state: 'visible', timeout: 4_000 })
+      .waitFor({ state: 'visible', timeout: timeoutMs })
       .then(() => true)
       .catch(() => false);
     if (!appeared) return false;
@@ -665,7 +665,7 @@ export class FluxAdapter implements EngineAdapter {
       .or(dialog.getByRole('button').filter({ hasText: /^(确认|确定|OK)$/ }).last());
     await btn.click();
     return dialog
-      .waitFor({ state: 'detached', timeout: 5_000 })
+      .waitFor({ state: 'detached', timeout: timeoutMs })
       .then(() => true)
       .catch(() => false);
   }

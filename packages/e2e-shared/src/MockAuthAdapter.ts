@@ -498,7 +498,7 @@ export async function login(page: Page, options: LoginOptions = {}): Promise<Log
     const usernameInput = page.locator('input').first();
     const submitButton = page.locator('button[type="submit"]');
 
-    await submitButton.waitFor({ state: 'visible' });
+    await submitButton.waitFor({ state: 'visible', timeout: 15_000 });
     await usernameInput.fill(username ?? 'harbor');
     await submitButton.click();
     await page.waitForURL((url) => !url.href.includes('/auth/login'));
@@ -508,7 +508,7 @@ export async function login(page: Page, options: LoginOptions = {}): Promise<Log
   const usernameInput = page.locator('input').first();
   const submitButton = page.locator('button[type="submit"]');
 
-  await submitButton.waitFor({ state: 'visible' });
+  await submitButton.waitFor({ state: 'visible', timeout: 15_000 });
   await usernameInput.fill(preferredUsername);
   await passwordInput.fill(defaultPassword);
   await submitButton.click();

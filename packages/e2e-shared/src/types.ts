@@ -24,7 +24,7 @@ export interface EngineAdapter {
   /** 等待指定 `data-slot` 弹层 detach（完成信号，C4）。 */
   waitForOverlayDetached(page: Page, slotSelector: string, timeoutMs?: number): Promise<void>;
   /** 尝试点击确认框并等待其 detach；确认框未出现返回 false（C4）。 */
-  tryConfirmDialogAction(page: Page): Promise<boolean>;
+  tryConfirmDialogAction(page: Page, timeoutMs?: number): Promise<boolean>;
 
   // CRUD 列表
   crudContainer(page: Page): Locator;

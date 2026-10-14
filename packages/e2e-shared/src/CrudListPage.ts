@@ -1,6 +1,7 @@
 import type { Locator } from '@playwright/test';
 import type { Page as PlaywrightPage } from '@playwright/test';
 import type { CrudPageConfig, EngineAdapter } from './types';
+import { DEFAULT_DIALOG_TIMEOUT } from './types';
 import { BasePage } from './Page';
 import { FormDialog } from './FormDialog';
 import { GraphQLClient } from './GraphQlClient';
@@ -225,7 +226,7 @@ export class CrudListPage extends BasePage {
         : panel === 'drawer'
           ? this.engine.drawer(this.page)
           : this.engine.dialog(this.page).or(this.engine.drawer(this.page));
-    await target.waitFor({ state: 'visible' });
+    await target.waitFor({ state: 'visible', timeout: DEFAULT_DIALOG_TIMEOUT });
   }
 
   /** 在指定行上执行一个操作并确认（如"触发"、"启用"），操作后等待列表就绪。 */
@@ -246,7 +247,7 @@ export class CrudListPage extends BasePage {
       await this.captureRowData(rowIdentifier);
       await this.engine.rowAction(row, /查看/);
     }
-    await this.engine.dialog(this.page).waitFor({ state: 'visible' });
+    await this.engine.dialog(this.page).waitFor({ state: 'visible', timeout: DEFAULT_DIALOG_TIMEOUT });
   }
 
   /**
@@ -262,7 +263,7 @@ export class CrudListPage extends BasePage {
     }
     await this.captureRowData(rowIdentifier);
     await this.engine.rowAction(row, /查看/);
-    await this.engine.dialog(this.page).waitFor({ state: 'visible' });
+    await this.engine.dialog(this.page).waitFor({ state: 'visible', timeout: DEFAULT_DIALOG_TIMEOUT });
   }
 
   async clickEdit(rowIdentifier: string): Promise<void> {
@@ -271,7 +272,7 @@ export class CrudListPage extends BasePage {
       await this.engine.rowAction(row, /编辑/);
     }
     const dialog = this.engine.dialog(this.page);
-    await dialog.waitFor({ state: 'visible' });
+    await dialog.waitFor({ state: 'visible', timeout: DEFAULT_DIALOG_TIMEOUT });
 
     // 等待编辑表单的 loadAction 回填完成后再填写：契约（plan 593 C1）`.nop-form`
     // `data-load-state` 非 loading 即安全（loaded=回填完成 / idle=无 loadAction）。
