@@ -69,7 +69,7 @@ export function SessionSidebar({
             return (
               <div
                 key={session.id}
-                className={`w-full rounded-xl border p-3 text-left transition ${active ? 'border-transparent bg-[linear-gradient(135deg,color-mix(in_hsl,hsl(var(--primary))_20%,white),color-mix(in_hsl,hsl(var(--secondary))_16%,transparent))] shadow-md' : 'border-[hsl(var(--border))] bg-surface-secondary hover:bg-surface-hover'}`}
+                className={`w-full rounded-xl border p-3 text-left transition ${active ? 'border-transparent bg-[linear-gradient(135deg,color-mix(in_hsl,hsl(var(--primary))_20%,hsl(var(--card))),color-mix(in_hsl,hsl(var(--secondary))_16%,transparent))] shadow-md' : 'border-[hsl(var(--border))] bg-surface-secondary hover:bg-surface-hover'}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <button
@@ -87,7 +87,10 @@ export function SessionSidebar({
                           renameSession(session.id, event.target.value, session.title);
                         }}
                         onChange={(event) =>
-                          updateSession(session.id, (item) => ({ ...item, title: event.target.value }))
+                          updateSession(session.id, (item) => ({
+                            ...item,
+                            title: event.target.value,
+                          }))
                         }
                         onClick={(event) => event.stopPropagation()}
                         onKeyDown={(event) => {

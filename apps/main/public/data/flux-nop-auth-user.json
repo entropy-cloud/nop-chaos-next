@@ -63,7 +63,6 @@
               "type": "form",
               "name": "add",
               "id": "add",
-              "mode": "horizontal",
               "submitScope": "surface",
               "className": " erp-form",
               "submitAction": {
@@ -465,7 +464,8 @@
               "action": "refreshNearest"
             }
           ]
-        }
+        },
+        "variant": "destructive"
       }
     ],
     "footerToolbar": [],
@@ -666,7 +666,6 @@
                   "type": "form",
                   "name": "view",
                   "id": "view",
-                  "mode": "horizontal",
                   "submitScope": "surface",
                   "className": " erp-form",
                   "loadAction": {
@@ -976,7 +975,6 @@
                       "type": "form",
                       "name": "edit",
                       "id": "edit",
-                      "mode": "horizontal",
                       "submitScope": "surface",
                       "className": " erp-form",
                       "loadAction": {
@@ -1378,7 +1376,6 @@
                       "type": "form",
                       "name": "resetUserPassword",
                       "id": "resetUserPassword",
-                      "mode": "horizontal",
                       "submitScope": "surface",
                       "className": " erp-form",
                       "submitAction": {

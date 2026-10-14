@@ -285,11 +285,11 @@
  * 覆盖统一放下面这个 unlayered :root（后加载 + unlayered，压过 theme-tokens）。
  * ========================================================================== */
 
-/* F-tokens: 宿主侧旧基准对齐 token 覆盖（unlayered :root，防 refresh:flux 冲掉） */
+/* F-tokens: 宿主侧旧基准对齐 token 覆盖（unlayered :root，防 refresh:flux 冲掉）。
+   依赖 main.tsx 中基础样式先于 App 模块图求值（theme-tokens 先注入，这里后注入胜出）。 */
 :root {
-  /* F1: 表头高度/底色对齐旧基准（44px / 中性浅灰 rgb(247,248,250)，实测） */
+  /* F1: 表头高度对齐旧基准（44px，实测） */
   --table-row-height: 44px;
-  --table-header-bg: rgb(247, 248, 250);
   --table-header-separator-color: hsl(var(--border) / 0.4);
   /* F3: hover 浓度 8% + 关渐变 */
   --table-hover-bg: hsl(var(--primary) / 0.08);
@@ -300,6 +300,20 @@
   --space-form-item-gap: 24px;
   /* F10: 必填/错误色对齐主题 danger（覆盖 flux 硬编码 fallback #b53b2c） */
   --nop-field-error: hsl(var(--danger));
+  /* F18: 粘性列（[data-fixed]）底色必须不透明（flux ux-r12e）。主体取表格表面色
+     （F4 的 .nop-table 背景），表头粘性列单独对齐 F1 表头底色，见下方 F18 规则。 */
+  --table-fixed-bg: hsl(var(--card));
+}
+
+/* F1b: 表头底色按深浅主题取值 —— 旧基准浅色实测 rgb(247,248,250)；深色下若沿用
+   浅灰会直接破坏配色，取 card 色与页面背景拉开层次。F-token 块曾把浅色值写进
+   无差别 :root，深色主题下从未生效（也幸于 import 顺序 bug 未生效）。 */
+:root[data-mode='light'] {
+  --table-header-bg: rgb(247, 248, 250);
+}
+
+:root[data-mode='dark'] {
+  --table-header-bg: hsl(var(--card));
 }
 
 /* F4: 表格与旧基准对齐 —— 旧引擎 `.cxd-Table-table` 实测 border 0、无外框（仅行间
@@ -557,7 +571,27 @@
 
   .nop-page > [data-slot='page-aside'] {
     min-width: 0;
-    align-self: start;
+    /* F23: aside 拉伸到内容列全高 —— 原 align-self: start 使部门树面板只有内容高
+       （实测 199px vs 内容列 574px），边框悬在半空；stretch 后由内部 flex 链撑满。 */
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* F23b: aside 内部撑满链 —— form → form-body → fieldset 逐级 flex:1，
+     让树面板的 fieldset 边框垂直到底；树内容仍从顶部排布。 */
+  .nop-page > [data-slot='page-aside'] > .nop-form {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .nop-page > [data-slot='page-aside'] .nop-form > [data-slot='form-body'] {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .nop-page > [data-slot='page-aside'] .nop-form > [data-slot='form-body'] > .nop-fieldset {
+    flex: 1;
   }
 }
 
@@ -591,4 +625,88 @@
 .flux-static-field .flux-static-field-label + * {
   flex: 1;
   min-width: 0;
+}
+
+/* F18b: 粘性列底色分区域对齐 —— flux 上游对 thead/tbody 的 [data-fixed] 用同一个
+   --table-fixed-bg；表头底色（F1b）与表格主体面色不同，需分别指回各自的底色，
+   否则浅色主题下表头粘性格子是白底、表体粘性列在 hover 时失去着色。 */
+[data-slot='crud-table'] .nop-table thead th[data-fixed] {
+  background: var(--table-header-bg);
+}
+
+/* F22: crud 工具栏按钮垂直对齐 —— 上游 toolbar-main 是 block，按钮为 inline-flex
+   参与 baseline 对齐：带图标按钮（新增的 svg 无文本基线，以底边为基线）会把自身
+   抬高 ~3px，与纯文本按钮（批量删除）错位。改 flex 后按钮成为 flex 项，交叉轴
+   居中对齐，图标/纯文本/换行场景全部一致。 */
+[data-slot='crud-toolbar'] [data-slot='crud-toolbar-main'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--crud-toolbar-gap, 8px);
+}
+
+[data-slot='crud-table'] .nop-table tbody td[data-fixed] {
+  background: hsl(var(--card));
+}
+
+[data-slot='crud-table'] .nop-table tbody tr:hover td[data-fixed] {
+  /* 行 hover 是 hsl(var(--primary) / 0.08) 叠在卡底上；粘性格子底不透明，
+     用 color-mix 预混出同色，保证 hover 整行观感一致。 */
+  background: color-mix(in hsl, hsl(var(--card)) 92%, hsl(var(--primary)));
+}
+
+/* F19: 弹窗 header/footer 与内容区水平 padding 对齐 —— flux 上游 header/footer
+   是 16px、内容区是 24px，标题比表单凸出 8px。统一到 24px（垂直间距不动）。 */
+[data-slot='dialog-surface'] [data-slot='dialog-header'],
+[data-slot='dialog-surface'] [data-slot='dialog-footer'] {
+  padding-inline: 24px;
+}
+
+/* F24: 弹窗高度预算对齐实际 top —— 上游 surface 固定 max-h-[calc(100dvh-2rem)]
+   （只预留 2rem），而 topAnchored 弹窗 top = --dialog-top-offset（60px）：
+   预算差 44px，矮视口（实测 720px）下 surface 底边超出视口 28px，footer 按钮
+   被裁切。max-height 按真实 top 预算（unlayered 压过 @layer utilities 的 max-h-*）；
+   底部留 1rem。非 topAnchored（垂直居中）弹窗同样成立且更保守，不会裁切。
+   注：层叠弹窗（--dialog-stack-step 下移）第二层起仍可能触底，属上游定位模型限制。 */
+[data-slot='dialog-surface'],
+[data-slot='dialog-content'] {
+  max-height: calc(100dvh - var(--dialog-top-offset, 60px) - 1rem);
+}
+
+/* F24b: title 与内容的间隔固定在滚动容器外 —— 上游 header 为 p-4 pb-0，间隔全靠
+   dialog-body 的 py-4 顶部 padding；body 是 overflow-y-auto 容器，一滚动间隔就随
+   内容卷走，title 与首行贴死。header 补 padding-bottom（稳定可见），body 顶部
+   padding 清零（scroll-0 时总间隔不变，仍为 16px）。 */
+[data-slot='dialog-surface'] [data-slot='dialog-header'] {
+  padding-bottom: 16px;
+}
+
+[data-slot='dialog-surface'] [data-slot='dialog-body'] {
+  padding-top: 0;
+}
+
+/* F20: input-tree（树选择）触发按钮撑满控件列 —— select 类控件有
+   select-trigger width:100% 兜底，tree-select 的 popover-trigger 没有，
+   弹窗两列布局里右侧明显短一截（实测 114px vs 列宽 220px）。 */
+.nop-tree-select [data-slot='tree-select-trigger-row'] [data-slot='popover-trigger'] {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+/* F21: 弹出层内的静态字段（查看/详情的 label+只读值）改为 label 在字段上方，
+   与弹窗表单 labelAlign top 的布局一致；页面级静态字段保持同行（旧基准）。
+   静态字段由 flux:genpage-static-fields 转换器包成 .flux-static-field 复合节点，
+   不走 .nop-field 的 data-label-align 通道，只能在这里按容器作用域翻转方向。 */
+[data-slot='dialog-surface'] .flux-static-field > [data-slot='container-body'],
+[data-slot='drawer-surface'] .flux-static-field > [data-slot='container-body'] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-field-label-gap);
+}
+
+[data-slot='dialog-surface'] .flux-static-field .flux-static-field-label,
+[data-slot='drawer-surface'] .flux-static-field .flux-static-field-label {
+  width: auto;
+  padding-top: 0;
 }

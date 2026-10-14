@@ -10,17 +10,21 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HashRouter } from 'react-router-dom';
 import { Toaster } from '@nop-chaos/ui';
 import { I18nextProvider } from 'react-i18next';
+// 基础样式必须先于 App 模块图求值：App → RouteRenderer → FluxRouteRenderer 会引入
+// flux-spacing.css，其 unlayered :root 的 F-token 覆盖依赖"后注入胜出"；若 App 先求值，
+// flux-spacing.css 会注入到 theme-tokens 之前，整块 token 对齐被上游 :root 默认值压掉
+// （实测 --table-row-height / --table-header-bg / --space-form-item-gap 全部失效）。
+import './styles/tailwind.css';
+import '../../../packages/theme-tokens/src/styles.css';
+import './styles/flux-host-token-extension.css';
+import '@nop-chaos/ui/styles.css';
+import './styles/index.css';
 import App from './App';
 import { ConfirmDialogHost } from './components/common/ConfirmDialogHost';
 import i18n from './config/i18n';
 import { resolveShellProfile } from './config/profile';
 import { bootstrapExtensions } from './extensions/bootstrap';
 import './config/i18n';
-import './styles/tailwind.css';
-import '../../../packages/theme-tokens/src/styles.css';
-import './styles/flux-host-token-extension.css';
-import '@nop-chaos/ui/styles.css';
-import './styles/index.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -56,7 +60,9 @@ function renderBootstrapFallback(error: Error) {
   const rootEl = document.getElementById('root');
   if (!rootEl) return;
 
-  const fallbackHeading = i18n.isInitialized ? i18n.t('errors.bootstrapFailed') : 'Bootstrap failed';
+  const fallbackHeading = i18n.isInitialized
+    ? i18n.t('errors.bootstrapFailed')
+    : 'Bootstrap failed';
   const fallbackDescription = i18n.isInitialized
     ? i18n.t('errors.bootstrapDescription')
     : 'The application could not finish startup.';

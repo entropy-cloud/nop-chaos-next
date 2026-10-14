@@ -22,6 +22,10 @@ docs/testing/
 
 ## Index (Reverse Chronological)
 
+### 2026-10
+
+- [10-14](2026/10-14.md) - Flux CRUD 弹窗内容溢出时 footer 被裁切、title 下间隔随滚动消失（上游 max-height 预算未含 `--dialog-top-offset`、间隔依赖滚动容器内 padding；宿主 F24/F24b 修复 + 契约测试）
+
 ### 2026-08
 
 - [08-10](2026/08-10.md) - 点击 CRUD checkbox（行/表头）触发列表重新请求导致界面闪烁（上游 `useCrudLoadAction` selection 进 effect deps + 上游测试假阳性 `input[type=checkbox]` 选不中 Base UI checkbox；已上游修复 + 宿主同步 + 防回归 e2e）
@@ -33,11 +37,11 @@ docs/testing/
 
 ## E2E Test Entry Points
 
-| Spec | Command |
-|------|---------|
-| Login, Dashboard, Plugins, Flow Editor | `pnpm test:e2e` |
-| Flux Prototype | `pnpm test:e2e:flux-prototype` |
-| **Extension Demo** | `pnpm test:e2e:extension-demo` |
+| Spec                                   | Command                        |
+| -------------------------------------- | ------------------------------ |
+| Login, Dashboard, Plugins, Flow Editor | `pnpm test:e2e`                |
+| Flux Prototype                         | `pnpm test:e2e:flux-prototype` |
+| **Extension Demo**                     | `pnpm test:e2e:extension-demo` |
 
 ## E2E Developer Guides
 
