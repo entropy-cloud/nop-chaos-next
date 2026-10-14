@@ -24,6 +24,19 @@ export interface EngineAdapter {
   searchButton(page: Page): Locator;
   refreshButton(page: Page): Locator;
 
+  /**
+   * 按 fieldName 定位任意作用域内的字段输入控件（不限 CRUD 查询表单）——
+   * 独立表单页（queryForm 等）与弹窗表单共用同一字段定位契约。
+   */
+  fieldInput(scope: Page | Locator, fieldName: string): Locator;
+
+  /** 把每页条数设为指定值（flux 原生 select） */
+  setPageSize(page: Page, size: number): Promise<void>;
+  /** 点击列头排序触发器（每次点击切换升/降序） */
+  sortByColumn(page: Page, headerText: string): Promise<void>;
+  /** 跳到第 n 页（1-based）；目标页不存在或控件不可用时返回 false */
+  goToPage(page: Page, n: number): Promise<boolean>;
+
   // 对话框 / 表单
   dialog(page: Page): Locator;
   drawer(page: Page): Locator;

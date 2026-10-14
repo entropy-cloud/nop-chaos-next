@@ -63,26 +63,34 @@ VERSION="$(node -e "
 echo "$VERSION" > "$TARGET_DIR/e2e-shared-version.txt"
 
 # ── Package manifest ────────────────────────────────────────────────
+# src/ 已整体复制到目标目录（vendored source），无需也不应再声明指向本仓库的
+# file: 依赖——那会让目标项目的 lockfile 绑定到本仓库的绝对路径，破坏可移植性。
+# 如目标 package.json 中存在历史遗留的 @nop-chaos/e2e-shared file: 依赖，此处一并移除。
 TARGET_PKG="$TARGET_DIR/package.json"
 
 if [[ -f "$TARGET_PKG" ]]; then
-  node -e "
+  if node -e "
     const fs = require('fs');
     const pkg = JSON.parse(fs.readFileSync('$TARGET_PKG', 'utf8'));
-    pkg.dependencies = pkg.dependencies || {};
-    pkg.dependencies['@nop-chaos/e2e-shared'] = 'file:$SOURCE_DIR';
+    let changed = false;
+    for (const field of ['dependencies', 'devDependencies']) {
+      if (pkg[field] && pkg[field]['@nop-chaos/e2e-shared']) {
+        delete pkg[field]['@nop-chaos/e2e-shared'];
+        changed = true;
+      }
+    }
+    if (!changed) process.exit(1);
     fs.writeFileSync('$TARGET_PKG', JSON.stringify(pkg, null, 2) + '\n');
-  "
+  "; then
+    info "  removed legacy @nop-chaos/e2e-shared file: dependency from $TARGET_PKG"
+  fi
   info "Updated existing $TARGET_PKG"
 else
   cat > "$TARGET_PKG" <<EOF
 {
   "name": "e2e-shared-target",
   "private": true,
-  "type": "module",
-  "dependencies": {
-    "@nop-chaos/e2e-shared": "file:$SOURCE_DIR"
-  }
+  "type": "module"
 }
 EOF
   info "Created $TARGET_PKG"

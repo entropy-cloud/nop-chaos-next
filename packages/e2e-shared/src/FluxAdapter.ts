@@ -96,6 +96,55 @@ export class FluxAdapter implements EngineAdapter {
       .first();
   }
 
+  fieldInput(scope: Page | Locator, fieldName: string): Locator {
+    const s = scope as Locator;
+    // 契约：字段根 [data-field] 内的交互控件；非 wrap 字段回退 name / id
+    return s
+      .locator(
+        `[data-field="${fieldName}"] input, [data-field="${fieldName}"] textarea, input[name="${fieldName}"], textarea[name="${fieldName}"], #${fieldName}-control`,
+      )
+      .first();
+  }
+
+  // ── 分页 / 排序 ──
+
+  async setPageSize(page: Page, size: number): Promise<void> {
+    const native = page.locator('[data-slot="table-pagination"] select').first();
+    if (await native.isVisible().catch(() => false)) {
+      await native.selectOption(String(size));
+      await page.waitForLoadState('networkidle').catch(() => {});
+      return;
+    }
+    // 分页控件未渲染（无分页或单页放得下）——按调用方语义视为已生效
+  }
+
+  async sortByColumn(page: Page, headerText: string): Promise<void> {
+    const th = page.locator('th[data-slot="table-head"]').filter({ hasText: headerText }).first();
+    if (!(await th.isVisible().catch(() => false))) return;
+    const trigger = th.locator('[data-slot="table-sort"], button, [class*="sort"]').first();
+    if (await trigger.count().then((c) => c > 0)) {
+      await trigger.click();
+    } else {
+      await th.click();
+    }
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.waitForTimeout(600);
+  }
+
+  async goToPage(page: Page, n: number): Promise<boolean> {
+    const link = page
+      .locator('[data-slot="pagination"] [data-slot="pagination-link"]')
+      .filter({ hasText: new RegExp(`^${n}$`) })
+      .first();
+    if (!(await link.isVisible().catch(() => false))) return false;
+    const cls = (await link.getAttribute('class')) ?? '';
+    if (/active|disabled|selected/.test(cls)) return false;
+    await link.click();
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.waitForTimeout(500);
+    return true;
+  }
+
   // ── 对话框 ──
 
   dialog(page: Page): Locator {
@@ -249,60 +298,123 @@ export class FluxAdapter implements EngineAdapter {
   }
 
   /**
-   * 契约：select 选项 [data-slot="combobox-item"][data-value="..."]] 按 value 精确选择。
-   * 用原生 DOM click 绕过 Playwright 在 Base UI combobox-item 上的 actionability 超时。
+   * 契约：select 的选项是 `[data-slot="combobox-item"][data-value="<value>"]`。
+   *
+   * 三个坑（都实测踩过，改动前请先读）：
+   *
+   * 1. **原生 `el.click()` 是有效的**——Base UI `ComboboxItem` 的 `onClick` 直接接到
+   *    `commitSelection`，不需要 pointerdown/mousedown 事件链。用原生 click 还能绕开
+   *    Playwright 在 Base UI 上的 actionability 超时（弹层动画期间尤其明显）。
+   * 2. **"已打开"的唯一正确判据是 `[data-slot="combobox-content"][data-open]`**——
+   *    关闭的弹层 DOM 不卸载（退出动画需要）。三种错法都实测踩过：
+   *    `.first()` 会取到别的字段已关闭弹层的隐藏项，把"已开"误判成"未开"；
+   *    `:not([data-closed])` 更糟——**从未打开过**的弹层既无 `data-closed` 也无
+   *    `data-open`，会被误判成"已打开"；
+   *    `:visible` 结果正确但依赖几何与动画时序，`data-open` 是语义判据，更稳。
+   * 3. **触发器是 `[data-slot="input-group"]`**，本渲染路径没有 `combobox-trigger`
+   *    （下拉按钮是 `input-group-button`，输入框带 `role="combobox"`）。候选按序探测。
    */
   private async clickSelectOption(page: Page, field: Locator, value: string): Promise<void> {
-    const trigger = field
-      .locator('[data-slot="combobox-trigger"], [role="combobox"]')
-      .first();
-    if (await trigger.count().then((c) => c === 0)) return;
-    await trigger.click();
-    await page.waitForTimeout(400);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (!(await this.openCombobox(field))) continue;
+      if (!(await this.clickVisibleComboboxItem(page, value))) continue;
 
-    const clicked = await page.evaluate((val: string) => {
-      const items = Array.from(
-        document.querySelectorAll('[data-slot="combobox-item"][data-value]'),
-      );
-      for (const it of items) {
-        const r = it.getBoundingClientRect();
-        if (r.width <= 0 || r.height <= 0) continue;
-        if (it.getAttribute('data-value') === val) {
-          (it as HTMLElement).click();
-          return true;
-        }
+      // 校验选中已登记（显示框出现值），未登记视为本次点击被吞掉，重开重试
+      const registered = await field
+        .locator('input')
+        .first()
+        .evaluate((el) => !!(el as HTMLInputElement).value)
+        .catch(() => true);
+      if (registered) {
+        await page.waitForTimeout(300);
+        return;
       }
-      return false;
-    }, value);
-
-    if (!clicked) {
-      // 回退：按文本匹配（value-label 字典格式）
-      await this.clickVisibleComboboxItem(page, value);
-      await page.waitForTimeout(300);
     }
+    throw new Error(
+      `flux 组合框选择失败: "${value}"（弹层未打开或选项未命中）\n${await this.describeCombobox(field)}`,
+    );
+  }
+
+  /** 失败诊断：字段根 DOM + 全部选项的可见性/取值快照，快速定位契约漂移。 */
+  private async describeCombobox(field: Locator): Promise<string> {
+    const page = field.page();
+    const html = await field
+      .first()
+      .evaluate((el) => el.outerHTML.slice(0, 600))
+      .catch(() => '(field html unavailable)');
+    const items = await page
+      .evaluate(() =>
+        Array.from(document.querySelectorAll('[data-slot="combobox-item"]')).map((it) => {
+          const r = it.getBoundingClientRect();
+          return {
+            visible: r.width > 0 && r.height > 0,
+            value: it.getAttribute('data-value'),
+            text: (it.textContent || '').trim().slice(0, 24),
+          };
+        }),
+      )
+      .catch(() => []);
+    return `field=${html}\nitems=${JSON.stringify(items).slice(0, 800)}`;
   }
 
   /**
-   * 在已展开的 combobox 弹出层中，按 value 匹配**可见**的选项并原生 click。
+   * 确保字段内的组合框弹层处于展开态。
    *
-   * 真相（契约）：combobox-item 文本 = option.label（非 value），无 data-value。
-   * dict 选项文本常为 `value-label` 格式（如 "1-男"）。必须只点击真正可见（有非零尺寸）
-   * 的选项，跳过隐藏的 selected-value tracker。
-   *
-   * 匹配优先级：文本完全等于 value > 以 `${value}-` 开头（value-label 字典格式）> 包含 value。
-   * 用原生 DOM click 绕过 Playwright 在 Base UI combobox-item 上的 actionability 超时。
+   * "已展开"判据 = 存在带 `data-open` 的弹层（见 `clickSelectOption` 坑 2）。已展开时直接
+   * 返回，避免再点一次触发器把刚打开的弹层 toggle 关掉。
    */
-  async clickVisibleComboboxItem(page: Page, value: string): Promise<boolean> {
+  private async openCombobox(field: Locator): Promise<boolean> {
+    const page = field.page();
+    const openPopup = page.locator('[data-slot="combobox-content"][data-open]');
+    if (await openPopup.count().then((c) => c > 0)) return true;
+
+    for (const sel of [
+      '[data-slot="input-group"]',
+      '[data-slot="combobox-trigger"]',
+      '[role="combobox"]',
+    ]) {
+      const trigger = field.locator(sel).first();
+      if (!(await trigger.count().then((c) => c > 0))) continue;
+      await trigger.click().catch(() => {});
+      // 连续填多个组合框时，前一弹层的关闭清理可能吞掉首次 toggle
+      const opened = await openPopup
+        .first()
+        .waitFor({ state: 'attached', timeout: 2_000 })
+        .then(() => true)
+        .catch(() => false);
+      if (opened) return true;
+    }
+    return false;
+  }
+
+  /**
+   * 在当前打开的弹层内点选一个选项（原生 click）。
+   *
+   * 先按 `data-open` 把作用域收敛到当前弹层（关闭弹层的残留选项不参与），再按几何尺寸
+   * 过滤，最后先按 `data-value` 精确命中、未命中回退按选项文案匹配——字典选项文本常为
+   * `value-label` 格式（如 "1-男"），前缀锚定避免 "1" 误命中 "10-..."。
+   */
+  private async clickVisibleComboboxItem(page: Page, value: string): Promise<boolean> {
     return page.evaluate((val: string) => {
-      const items = Array.from(document.querySelectorAll('[data-slot="combobox-item"]'));
-      for (const it of items) {
+      const openPopup = document.querySelector('[data-slot="combobox-content"][data-open]');
+      const scope: ParentNode = openPopup ?? document;
+      const live = Array.from(scope.querySelectorAll('[data-slot="combobox-item"]')).filter((it) => {
         const r = it.getBoundingClientRect();
-        if (r.width <= 0 || r.height <= 0) continue;
+        return r.width > 0 && r.height > 0;
+      });
+
+      const byValue = live.find((it) => it.getAttribute('data-value') === val);
+      if (byValue) {
+        (byValue as HTMLElement).click();
+        return true;
+      }
+      const byText = live.find((it) => {
         const text = (it.textContent || '').trim();
-        if (text === val || text.startsWith(`${val}-`) || text.includes(val)) {
-          (it as HTMLElement).click();
-          return true;
-        }
+        return text === val || text.startsWith(`${val}-`);
+      });
+      if (byText) {
+        (byText as HTMLElement).click();
+        return true;
       }
       return false;
     }, value);
@@ -320,64 +432,10 @@ export class FluxAdapter implements EngineAdapter {
     const page = dialog.page();
 
     for (let i = 0; i < fieldLabels.length; i++) {
-      const fieldKey = fieldLabels[i];
+      const field = this.formField(dialog, fieldLabels[i]);
       const optionText = optionTexts[i] ?? optionTexts[optionTexts.length - 1];
 
-      // 契约：按字段根 [data-field] + combobox-item 文本/值选择
-      const field = this.formField(dialog, fieldKey);
-      if (await field.count().then((c) => c > 0)) {
-        const trigger = field
-          .locator('[data-slot="combobox-trigger"], [role="combobox"]')
-          .first();
-        await trigger.click();
-        await page.waitForTimeout(300);
-
-        // 先按 data-value 精确匹配（契约），失败回退文本匹配
-        const clicked = await page.evaluate((val: string) => {
-          const items = Array.from(
-            document.querySelectorAll('[data-slot="combobox-item"][data-value]'),
-          );
-          for (const it of items) {
-            const r = it.getBoundingClientRect();
-            if (r.width <= 0 || r.height <= 0) continue;
-            if (it.getAttribute('data-value') === val) {
-              (it as HTMLElement).click();
-              return true;
-            }
-          }
-          return false;
-        }, optionText);
-
-        if (!clicked) {
-          const option = page
-            .locator('[data-slot="combobox-item"]')
-            .filter({ hasText: optionText })
-            .first();
-          await option.waitFor({ state: 'visible', timeout: 3000 });
-          await option.click();
-        }
-
-        if (i < fieldLabels.length - 1) {
-          await page.waitForTimeout(500);
-        }
-        continue;
-      }
-
-      // 回退：select-wrapper + #key-control
-      const selectWrapper = dialog
-        .locator('[data-slot="select-wrapper"]')
-        .filter({ has: page.locator(`#${fieldKey}-control, [name="${fieldKey}"]`) })
-        .first();
-      const trigger = selectWrapper.locator('[data-slot="combobox-trigger"]').first();
-      await trigger.click();
-      await page.waitForTimeout(300);
-
-      const option = page
-        .locator('[data-slot="combobox-item"]')
-        .filter({ hasText: optionText })
-        .first();
-      await option.waitFor({ state: 'visible', timeout: 3000 });
-      await option.click();
+      await this.clickSelectOption(page, field, optionText);
 
       if (i < fieldLabels.length - 1) {
         await page.waitForTimeout(500);

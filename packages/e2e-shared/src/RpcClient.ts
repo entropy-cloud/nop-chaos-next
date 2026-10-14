@@ -64,10 +64,15 @@ export async function loginRpc(
       'Content-Type': 'application/json',
       ...(request.headers ?? {}),
     },
-    body: JSON.stringify({ username: user, password: pass }),
+    // 与上方 Playwright request 分支同构：LoginApi__login 的参数是
+    // principalId/principalSecret/loginType
+    body: JSON.stringify({ principalId: user, principalSecret: pass, loginType: 1 }),
   });
 
-  const body = (await res.json()) as RpcResponse<{ accessToken: string }>;
+  const body = (await res.json()) as { status: number; data?: { accessToken: string } };
+  if (body?.status !== 0 || !body.data?.accessToken) {
+    throw new Error(`Login failed: ${JSON.stringify(body).slice(0, 300)}`);
+  }
   _authToken = body.data.accessToken;
   return _authToken;
 }
@@ -76,6 +81,7 @@ export async function rpc<T>(
   request: APIRequestContext | RpcRequest,
   operation: string,
   params?: Record<string, unknown>,
+  timeoutMs?: number,
 ): Promise<RpcResponse<T>> {
   if (isPlaywrightRequest(request)) {
     const headers: Record<string, string> = {};
@@ -85,6 +91,8 @@ export async function rpc<T>(
     const resp = await request.post(`/r/${operation}`, {
       headers,
       data: params ?? {},
+      // Playwright apiRequestContext 缺省 10s 超时——长耗时同步 RPC（如全量索引）必须显式放宽
+      ...(timeoutMs ? { timeout: timeoutMs } : {}),
     });
     const text = await resp.text();
     let json: Record<string, unknown>;
@@ -109,6 +117,7 @@ export async function rpc<T>(
     method: 'POST',
     headers,
     body: JSON.stringify(params ?? {}),
+    ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
   });
 
   const json = (await res.json()) as Record<string, unknown>;

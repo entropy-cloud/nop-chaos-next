@@ -98,7 +98,7 @@ const builders = {
   },
   argDataMap(data: Record<string, unknown>, _arg: OperationArgDef): unknown {
     // save/update: 直接返回整个 data（特殊键已在入口统一过滤）
-    return data;
+    return stripCrudSelection(data);
   },
   argValue(data: Record<string, unknown>, arg: OperationArgDef): unknown {
     return data[arg.name];
@@ -181,9 +181,6 @@ function argQuery(data: Record<string, unknown>, _arg: OperationArgDef): unknown
   return q;
 }
 
-// ── argDataMap：save/update/delete 等，过滤特殊键 + 递归 ──
-// （实现见上方 builders.argDataMap，操作注册表统一引用该 builder。）
-
 // ── 默认 Builder 映射表（按 arg.type 查找） ──
 
 const defaultArgBuilders: Record<string, ArgBuilder> = {
@@ -235,6 +232,28 @@ function stripCrudEnvelope(data: Record<string, unknown>): Record<string, unknow
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(data)) {
     if (CRUD_ENVELOPE_KEYS.includes(key)) continue;
+    result[key] = value;
+  }
+  return result;
+}
+
+// ── CRUD 表格勾选态剥离 ──
+//
+// crud 的 checkbox selection 写在 crud scope 的 `ids` 键上（批量动作 ${ids} 即绑它）。
+// crud renderer 会把 dispatch scope 覆盖为 crud 虚拟作用域，而表单弹窗的
+// submitAction 默认 includeScope:'*'（见 flux-web.xlib NormalizeApi），
+// 于是 `ids` 混进 save/update 的提交体——后端 ObjMetaBasedValidator 按
+// unknown-prop 拒绝，表现为弹窗点确定后不关闭、保存静默失败。
+//
+// save/update 注册参数只有 data 一项（见 operationRegistry），`ids` 对它们永远是
+// 运行时残留而非业务字段；而 batchGet/batchDelete 走 argStringList，按名取值，
+// 不经过这里，所以剥掉它不影响批量操作。
+const CRUD_SELECTION_KEYS: readonly string[] = ['ids'];
+
+function stripCrudSelection(data: Record<string, unknown>): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (CRUD_SELECTION_KEYS.includes(key)) continue;
     result[key] = value;
   }
   return result;

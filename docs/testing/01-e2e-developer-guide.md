@@ -53,9 +53,11 @@
 |------|------|------|
 | `EngineAdapter` | `types.ts` | 接口定义；host 为 flux 单引擎，唯一实现是 `FluxAdapter` |
 | `FluxAdapter` | `FluxAdapter.ts` | Flux 引擎的 DOM 定位器实现（`data-slot` / `data-testid`） |
-| `BasePage` | `Page.ts` | 页面对象抽象基类，提供 `goto(hashRoute)` |
-| `CrudListPage` | `CrudListPage.ts` | CRUD 列表页面对象，封装增删改查操作 |
+| `BasePage` | `Page.ts` | 页面对象抽象基类：`goto` / `tryGoto` + 按 fieldName 定位字段 |
+| `CrudListPage` | `CrudListPage.ts` | CRUD 列表页面对象，封装检索/表单/行操作/断言等业务语义 API |
 | `FormDialog` | `FormDialog.ts` | 表单对话框页面对象，封装字段填写和提交 |
+| `LoginPage` | `LoginPage.ts` | 登录页页面对象：提交凭据、断言登录态 |
+| `hashRoute` | `hashRoute.ts` | hash 导航原语：`gotoHash`（生效校验 + 防回弹重试）/ `tryGotoHash` |
 | `GraphQLClient` | `GraphQLClient.ts` | 中心化 GraphQL 操作（适用于有后端的项目） |
 | `RpcClient` | `RpcClient.ts` | Nop RPC 协议客户端（兼容 nop-entropy-e2e 现有代码） |
 | `engine.ts` | `engine.ts` | 引擎工厂：`getEngine()`、`createEngine()`、`resetEngine()` |
@@ -482,11 +484,15 @@ test('debug', async ({ page }) => {
 
 ### Q: 测试报 `Error: Cannot find module '@nop-chaos/e2e-shared'`
 
-A: 确认 `pnpm install` 已运行。如果是下游项目（nop-entropy-e2e），需要先运行 sync 脚本：
+A: 如果是下游项目（nop-entropy-e2e / nop-app-erp），共享库以 **vendored source** 形式
+随目标目录一起存在（`packages/e2e-shared/src/`），无需从本仓库安装。重新同步：
 
 ```bash
 bash scripts/sync-e2e-shared.sh ../nop-entropy/nop-entropy-e2e/packages/e2e-shared
 ```
+
+> sync 脚本**不会**在目标 `package.json` 里写 `@nop-chaos/e2e-shared` 的 `file:` 依赖——
+> src 已整体复制，该依赖只会把下游 lockfile 绑定到本机绝对路径，破坏可移植性。
 
 ### Q: 如何跳过 webServer 启动？
 
@@ -574,10 +580,11 @@ bash scripts/sync-e2e-shared.sh ../nop-app-erp/tests/e2e/pages
 ```
 
 同步脚本功能：
-1. 拷贝 `packages/e2e-shared/src/` 到目标路径
-2. 在目标项目生成/更新 `package.json` 的依赖声明（指向源目录的 `file:` 依赖）
-3. 写入 `e2e-shared-version.txt` 版本标记
-4. **不覆盖**目标项目已有的特定测试文件（如 `_helper.ts`、spec 文件）
+1. 拷贝 `packages/e2e-shared/src/` 到目标路径（**vendored source**，下游自带副本）
+2. 写入 `e2e-shared-version.txt` 版本标记
+3. **不覆盖**目标项目已有的特定测试文件（如 `_helper.ts`、spec 文件、`page-objects/`）
+4. **不写入**指向本仓库的 `file:` 依赖（src 已完整复制，该依赖只会把下游 lockfile
+   绑定到本机绝对路径；脚本会顺带移除历史遗留的同类依赖）
 
 ### 版本管理
 
@@ -612,7 +619,7 @@ nop-entropy-e2e/  ────  nop-app-erp/
 
 | 变量 | 设计文档 | playwright.config.ts | 状态 |
 |------|---------|---------------------|------|
-| `E2E_ENGINE` | 定义 ✅ | 读取并传递 ✅ | 一致 |
+| `E2E_ENGINE` | 定义 ✅ | 已移除（flux 单引擎） | **已删除**，两端均不再读取 |
 | `E2E_AUTH_MODE` | 定义 ✅ | 下游项目使用 | 一致（本仓库不使用） |
 | `FRONTEND_DEV_MODE` | 定义 ✅ | 下游项目使用 | 一致（本仓库不使用） |
 | `FRONTEND_PORT` | 定义 ✅ | 下游项目使用 | 一致（本仓库不使用） |

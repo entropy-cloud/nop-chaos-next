@@ -188,6 +188,18 @@ describe('@mutation save', () => {
     const res = result('@mutation:CustomOp__doSomething', { key: 'val' });
     expect(res.data).toEqual({ data: { key: 'val' } });
   });
+  it('strips crud table selection (ids) leaked by includeScope:*', () => {
+    // crud checkbox selection 写在 crud scope 的 ids 上，表单弹窗 submitAction
+    // 默认 includeScope:'*' 会把它带进 save 提交体，后端按 unknown-prop 拒绝
+    const res = result('@mutation:NopAuthRole__save', {
+      ids: [], roleId: 'r1', roleName: '角色', isPrimary: 0,
+    });
+    expect(res.data).toEqual({ data: { roleId: 'r1', roleName: '角色', isPrimary: 0 } });
+  });
+  it('keeps batchDelete ids (declared argument, not selection leakage)', () => {
+    const res = result('@mutation:NopAuthRole__batchDelete', { ids: ['a', 'b'] });
+    expect(res.data).toEqual({ ids: ['a', 'b'] });
+  });
 });
 
 describe('@mutation delete', () => {
