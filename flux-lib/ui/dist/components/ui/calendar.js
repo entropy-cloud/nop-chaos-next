@@ -7,6 +7,38 @@ import { Button, buttonVariants } from './button.js';
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from 'lucide-react';
 function Calendar({ className, classNames, showOutsideDays = true, captionLayout = 'label', buttonVariant = 'ghost', locale, formatters, components, ...props }) {
     const defaultClassNames = getDefaultClassNames();
+    // plan 549 (IS-w2b-date-family-001): the components object must be identity-
+    // stable. Built inline, every parent re-render swapped the DayButton
+    // component identity (RDP memoizes components per identity) and remounted
+    // the whole day tree mid-click: a real pointerdown focuses the day button,
+    // the bubbling focus re-renders DateFieldControl (onFocus lives on the
+    // PopoverContent wrapper), the fresh components object drops in, and the
+    // pressed button is replaced before mouseup — day clicks were silently dead
+    // in every date control.
+    const dayButtonComponent = React.useCallback((dayButtonProps) => (_jsx(CalendarDayButton, { locale: locale, ...dayButtonProps })), [locale]);
+    const chevronComponent = React.useCallback(({ className, orientation, size, disabled }) => {
+        const iconProps = { className: cn('size-4', className), size, 'aria-disabled': disabled || undefined };
+        if (orientation === 'left') {
+            return _jsx(ChevronLeftIcon, { ...iconProps });
+        }
+        if (orientation === 'right') {
+            return _jsx(ChevronRightIcon, { ...iconProps });
+        }
+        return _jsx(ChevronDownIcon, { ...iconProps });
+    }, []);
+    const weekNumberComponent = React.useCallback(({ children, ...weekNumberProps }) => {
+        return (_jsx("td", { ...weekNumberProps, children: _jsx("div", { className: "flex size-(--cell-size) items-center justify-center text-center", children: children }) }));
+    }, []);
+    const rootComponent = React.useCallback(({ className, rootRef, ...rootProps }) => {
+        return (_jsx("div", { "data-slot": "calendar", ref: rootRef, className: className, ...rootProps }));
+    }, []);
+    const mergedComponents = React.useMemo(() => ({
+        Root: rootComponent,
+        Chevron: chevronComponent,
+        DayButton: dayButtonComponent,
+        WeekNumber: weekNumberComponent,
+        ...components,
+    }), [rootComponent, chevronComponent, dayButtonComponent, weekNumberComponent, components]);
     return (_jsx(DayPicker, { showOutsideDays: showOutsideDays, className: cn('nop-calendar ', 'group/calendar bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent', String.raw `rtl:**:[.rdp-button\_next>svg]:rotate-180`, String.raw `rtl:**:[.rdp-button\_previous>svg]:rotate-180`, className), captionLayout: captionLayout, locale: locale, formatters: {
             formatMonthDropdown: (date) => date.toLocaleString(locale?.code, { month: 'short' }),
             ...formatters,
@@ -41,25 +73,7 @@ function Calendar({ className, classNames, showOutsideDays = true, captionLayout
             disabled: cn('text-muted-foreground opacity-50', defaultClassNames.disabled),
             hidden: cn('invisible', defaultClassNames.hidden),
             ...classNames,
-        }, components: {
-            Root: ({ className, rootRef, ...props }) => {
-                return (_jsx("div", { "data-slot": "calendar", ref: rootRef, className: className, ...props }));
-            },
-            Chevron: ({ className, orientation, ...props }) => {
-                if (orientation === 'left') {
-                    return _jsx(ChevronLeftIcon, { className: cn('size-4', className), ...props });
-                }
-                if (orientation === 'right') {
-                    return _jsx(ChevronRightIcon, { className: cn('size-4', className), ...props });
-                }
-                return _jsx(ChevronDownIcon, { className: cn('size-4', className), ...props });
-            },
-            DayButton: ({ ...props }) => _jsx(CalendarDayButton, { locale: locale, ...props }),
-            WeekNumber: ({ children, ...props }) => {
-                return (_jsx("td", { ...props, children: _jsx("div", { className: "flex size-(--cell-size) items-center justify-center text-center", children: children }) }));
-            },
-            ...components,
-        }, ...props }));
+        }, components: mergedComponents, ...props }));
 }
 function CalendarDayButton({ className, day, modifiers, locale, ...props }) {
     const defaultClassNames = getDefaultClassNames();

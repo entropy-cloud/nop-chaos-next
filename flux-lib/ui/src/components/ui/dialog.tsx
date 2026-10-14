@@ -8,9 +8,9 @@ import { cn } from '../../lib/utils.js';
 import { Button } from './button.js';
 import { XIcon } from 'lucide-react';
 import { useDialogDrag } from './use-dialog-drag.js';
-import { useDialogInitialFocusFallback } from './use-dialog-initial-focus.js';
+import { createOverlayZIndex } from './overlay-z-index.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
-import { wrapSurfaceTabFocus } from './wrap-surface-tab-focus.js';
+import { useSurfaceFocusWrap } from './use-surface-focus-wrap.js';
 
 interface DialogContextValue {
   draggable: boolean;
@@ -35,7 +35,8 @@ const DialogContext = React.createContext<DialogContextValue>({
   containerElement: null,
 });
 
-const DialogZIndexContext = React.createContext<number | undefined>(undefined);
+const { ZIndexContext: DialogZIndexContext, useOverlayZIndex: useDialogOverlayZIndex } =
+  createOverlayZIndex();
 
 const DialogDragContext = React.createContext<DialogDragContextValue>({
   enabled: false,
@@ -89,7 +90,7 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
 
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
   const { containerElement } = React.useContext(DialogContext);
-  const zIndex = React.useContext(DialogZIndexContext);
+  const zIndex = useDialogOverlayZIndex();
   const isContained = containerElement != null;
 
   return (
@@ -116,7 +117,7 @@ const DialogContent = React.forwardRef<
     showCloseButton?: boolean;
     offsetRef?: React.MutableRefObject<{ x: number; y: number }>;
     baseTransform?: string;
-    size?: 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | 'default';
+    size?: 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | 'full' | 'default';
     topAnchored?: boolean;
   }
 >(function DialogContent(
@@ -169,7 +170,7 @@ const DialogContent = React.forwardRef<
     },
     [contentRef],
   );
-  useDialogInitialFocusFallback(popupElementRef);
+  const { handleSurfaceKeyDown } = useSurfaceFocusWrap(popupElementRef);
   const dragContextValue = React.useMemo(
     () => ({
       enabled: draggable,
@@ -190,8 +191,14 @@ const DialogContent = React.forwardRef<
           data-size={size}
           className={cn(
             'nop-dialog ',
-            'flex w-full max-w-[calc(100%-2rem)] flex-col rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-            'max-h-[calc(100dvh-2rem)]',
+            // Plan 552 / IS-lab-dialog-001: `full` is a full-bleed size (the
+            // host sets width/height 100vw/100vh inline); the shared 1rem-edge
+            // max-width clamp must not shrink it back to 100%-2rem.
+            size === 'full'
+              ? 'flex w-full max-w-none flex-col'
+              : 'flex w-full max-w-[calc(100%-2rem)] flex-col',
+            'rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+            size === 'full' ? 'max-h-none' : 'max-h-[calc(100dvh-2rem)]',
             isContained ? 'absolute' : 'fixed',
             noCenter
               ? ''
@@ -218,7 +225,7 @@ const DialogContent = React.forwardRef<
           }
           onPointerDown={draggable ? handlePointerDown : props.onPointerDown}
           onKeyDown={(event) => {
-            wrapSurfaceTabFocus(event);
+            handleSurfaceKeyDown(event);
             props.onKeyDown?.(event);
           }}
         >
@@ -289,12 +296,12 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   };
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the header doubles as the drag surface (legacy parity: handle=`.Modal-header` on a plain div); it is not a button — clicks pass through to children, only focus+arrows reposition.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the header doubles as the drag surface (AMIS parity: handle=`.Modal-header` on a plain div); it is not a button — clicks pass through to children, only focus+arrows reposition.
     <div
       data-slot="dialog-header"
       className={cn(
         'relative flex shrink-0 flex-col gap-2 p-4 pb-0',
-        // legacy parity: the whole header is the drag surface (no dedicated
+        // AMIS parity: the whole header is the drag surface (no dedicated
         // grip icon — a floating icon collides with the title in narrow
         // dialogs); `cursor-grab` is the only drag affordance. Keyboard moves
         // (arrows/Home) stay available when the header itself is focused.

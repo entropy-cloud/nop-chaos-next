@@ -76,21 +76,17 @@ export class CrudListPage extends BasePage {
   async waitForList(timeoutMs = 90_000): Promise<void> {
     await this.engine.crudContainer(this.page).waitFor({ state: 'visible', timeout: timeoutMs });
     await this.engine.table(this.page).waitFor({ state: 'visible', timeout: timeoutMs });
-    // 表格容器可见时数据行可能尚未加载（CRUD 在 mount 后才发起查询，期间表格显示
-    // 空/加载占位行）。等待数据查询完成的 networkidle，并尽力等待第一条数据行 attach。
-    // 合法空表无数据行时，3s 超时后放行（不影响后续 search/assert 的空判断）。
-    await this.page.waitForLoadState('networkidle').catch(() => {});
-    await this.engine
-      .rows(this.page)
-      .first()
-      .waitFor({ state: 'attached', timeout: 3_000 })
-      .catch(() => {});
+    // 契约等待（plan 593 C2）：`.nop-crud[data-load-state]` 非 loading 即就绪
+    // （ready=loadAction 成功 / idle=inline data / error=已 settle）。替代旧
+    // networkidle + "尽力等第一行"的盲等（W1/W6）。
+    await this.engine.waitForCrudSettled(this.page, timeoutMs);
   }
 
   /**
    * 冷启动兜底：后端刚启动时，SPA 首次挂载 CRUD 页面偶发失败（页面 schema 已正常
-   * 返回但前端渲染未挂载）。先短等一轮，失败则整页 reload 重挂载后再长等——
-   * reload 会重新发起页面 schema 与数据查询，绕过首次挂载的竞态。
+   * 返回但前端渲染未挂载）。主等待走就绪契约；仅当 CRUD 容器始终未挂载（连
+   * `data-load-state` 都不存在）时才整页 reload 重挂载——这是渲染器未挂载的更深竞态，
+   * 不在 DOM 契约可观测范围内，保留为最后兜底。
    */
   async waitForListWithReload(timeoutMs = 90_000): Promise<void> {
     try {
@@ -117,11 +113,10 @@ export class CrudListPage extends BasePage {
   // ── 搜索 ──
 
   async search(fieldName: string, value: string): Promise<void> {
-    await this.page
-      .locator('[data-slot="alert-dialog-overlay"]')
-      .waitFor({ state: 'hidden', timeout: 5_000 })
-      .catch(() => {});
-    await this.page.waitForTimeout(300);
+    // 契约（plan 593 C4）：先等上一操作的弹层关闭残留清空——替代旧"等 overlay hidden
+    // + 固定 300ms + click({ force: true })"。force-click 是绕过残留 inert 层的兜底，
+    // 契约等待后指针不再被拦截（W3 根因）。
+    await this.engine.waitForOverlaysClosed(this.page);
 
     const filterInput = this.engine.searchField(this.page, fieldName);
     const visible = await filterInput.isVisible().catch(() => false);
@@ -131,20 +126,19 @@ export class CrudListPage extends BasePage {
       const searchBtn = this.engine.searchButton(this.page);
       const searchBtnVisible = await searchBtn.isVisible().catch(() => false);
       if (searchBtnVisible) {
-        await searchBtn.click({ force: true });
+        await searchBtn.click();
       } else {
         await filterInput.press('Enter');
       }
-      await this.page.waitForTimeout(1500);
     } else {
       const refreshBtn = this.engine.refreshButton(this.page);
       const refreshVisible = await refreshBtn.isVisible().catch(() => false);
       if (refreshVisible) {
-        // force：行操作下拉的 PopOver overlay 可能残留在 DOM 中拦截指针事件
-        await refreshBtn.click({ force: true });
+        await refreshBtn.click();
       }
     }
-    await this.page.waitForLoadState('networkidle').catch(() => {});
+    // 契约等待替代 networkidle + 固定 1500ms（C2）。
+    await this.engine.waitForCrudReload(this.page);
   }
 
   // ── 表单（按 fieldName 表达业务数据，不暴露控件类型） ──
@@ -179,54 +173,28 @@ export class CrudListPage extends BasePage {
   }
 
   /**
-   * 点击行操作确认框的确认按钮（通用）。flux 壳层 alert-dialog 走 data-slot 契约
-   * （历史 portal 残留 DOM 取最新挂载的一个）。确认框未出现返回 false；点击后未关闭
-   * 抛错——残留 overlay 会拦截后续所有行操作，宁可显式失败。
+   * 点击行操作确认框的确认按钮（通用）。契约（plan 593 C4）：等 `[data-open]` 再点击、
+   * 以 detach 为完成信号——替代旧的"点击后验证 + 重试 ×3"（W4：首次点击可能落在重渲染
+   * 窗口被吞）。确认框未出现返回 false。
    */
   async tryClickConfirm(): Promise<boolean> {
-    const btn = this.page
-      .locator('[data-slot="alert-dialog-portal"] button:visible')
-      .filter({ hasText: /^(确认|确定|OK)$/ })
-      .last();
-
-    const appeared = await btn
-      .waitFor({ state: 'visible', timeout: 4_000 })
-      .then(() => true)
-      .catch(() => false);
-    if (!appeared) return false;
-
-    // 首次点击可能落在渲染器重渲染窗口期被吞掉——点击后验证框已消失，未消失则重试
-    for (let attempt = 0; attempt < 3; attempt++) {
-      await btn.click();
-      const closed = await this.page
-        .locator('[data-slot="alert-dialog-portal"] button:visible')
-        .first()
-        .waitFor({ state: 'hidden', timeout: 5_000 })
-        .then(() => true)
-        .catch(() => false);
-      if (closed) return true;
-      await this.page.waitForTimeout(500);
-    }
-    throw new Error('行操作确认框点击后未关闭');
+    return this.engine.tryConfirmDialogAction(this.page);
   }
 
   /**
-   * 行操作 + 确认框的整体封装（通用）。下拉菜单项点击偶发落空（菜单关闭时指针下
-   * 元素已更替）导致确认框不出现——整体重试行操作而不是静默放行，否则状态迁移没有
-   * 发生，后续断言/轮询只会收到难以定位的超时。
+   * 行操作 + 确认框的整体封装（通用）。契约（plan 593 C4）：`rowAction` 内部已等菜单
+   * `data-open` 再点菜单项、等菜单 detach——消除了"菜单关闭时指针下元素已更替导致菜单项
+   * 点击落空"的窗口（W5 根因），故不再需要整体重试。
    */
   async rowActionWithConfirm(rowIdentifier: string, actionNamePattern: RegExp): Promise<void> {
     const row = await this.findRowDeep(rowIdentifier);
     if (!row) {
       throw new Error('未找到行: ' + rowIdentifier);
     }
-    for (let attempt = 0; attempt < 2; attempt++) {
-      await this.engine.rowAction(row, actionNamePattern);
-      if (await this.tryClickConfirm()) {
-        await this.waitForList();
-        return;
-      }
-      await this.page.waitForTimeout(800);
+    await this.engine.rowAction(row, actionNamePattern);
+    if (await this.tryClickConfirm()) {
+      await this.waitForList();
+      return;
     }
     throw new Error('行操作未能触发确认框: ' + actionNamePattern);
   }
@@ -268,7 +236,8 @@ export class CrudListPage extends BasePage {
   async deleteRow(row: Locator): Promise<void> {
     await this.engine.rowAction(row, /删除|Delete/);
     await this.engine.confirmDialogAction(this.page);
-    await this.page.waitForTimeout(1000);
+    // 契约等待替代固定 1000ms（C2）：等删除后列表重新查询 settle。
+    await this.engine.waitForCrudReload(this.page);
   }
 
   async clickView(rowIdentifier: string): Promise<void> {
@@ -304,31 +273,11 @@ export class CrudListPage extends BasePage {
     const dialog = this.engine.dialog(this.page);
     await dialog.waitFor({ state: 'visible' });
 
-    // 等待编辑表单的 loadAction 填充字段后再填写：
-    // loadAction 触发 __get (ajax) 并用 form.setValues() 填充响应数据。
-    // 若在 setValues() 完成前填写字段，加载的数据会覆盖填写值（编辑用户
-    // 提交旧值的真实根因——jsdom 单测复现不了，仅真实浏览器暴露此时序）。
-    // 1) 等 loadAction ajax 完成（networkidle）；
-    await this.page.waitForLoadState('networkidle').catch(() => {});
-    // 2) 轮询直到表单出现带值的输入框，确认 setValues() 已完成、不再覆盖。
-    await this.page
-      .waitForFunction(
-        () => {
-          const inputs = document.querySelectorAll(
-            '[data-slot="dialog-surface"] input, [data-slot="dialog-content"] input',
-          );
-          for (const el of inputs) {
-            const v = (el as HTMLInputElement).value;
-            if (v && v.trim() !== '') return true;
-          }
-          return false;
-        },
-        undefined,
-        { timeout: 15_000 },
-      )
-      .catch(() => {});
-    // 3) 额外等 setValues 写入稳定（避免 fill 与异步 setValues 竞态）。
-    await this.page.waitForTimeout(300);
+    // 等待编辑表单的 loadAction 回填完成后再填写：契约（plan 593 C1）`.nop-form`
+    // `data-load-state` 非 loading 即安全（loaded=回填完成 / idle=无 loadAction）。
+    // 替代旧的 networkidle + input 轮询 + 固定 300ms（W2）——若在 setValues() 完成前
+    // 填写，加载的数据会覆盖填写值（编辑提交旧值的真实根因）。
+    await this.engine.waitForFormSettled(dialog);
   }
 
   async clickDelete(rowIdentifier: string): Promise<void> {
@@ -432,11 +381,14 @@ export class CrudListPage extends BasePage {
    * 找不到返回 null（由调用方决定报错或重试）。
    */
   async findRowDeep(text: string, sortHeaderText?: string): Promise<Locator | null> {
-    // 建单后列表可能停留在旧查询结果——先点刷新强制重查
+    // 建单后列表可能停留在旧查询结果——先点刷新强制重查。
+    // 契约（plan 593 C4）：先等弹层残留清空再点击（替代 force-click，W3）；点击后等
+    // 重新查询 settle（替代 networkidle，W6）。
+    await this.engine.waitForOverlaysClosed(this.page);
     const refreshBtn = this.engine.refreshButton(this.page);
     if (await refreshBtn.isVisible().catch(() => false)) {
-      await refreshBtn.click({ force: true });
-      await this.page.waitForLoadState('networkidle').catch(() => {});
+      await refreshBtn.click();
+      await this.engine.waitForCrudReload(this.page);
     }
 
     await this.engine.setPageSize(this.page, 100);
@@ -457,7 +409,6 @@ export class CrudListPage extends BasePage {
         // 无第 nextPage 页：已到末页，排序若还没试完则继续，否则终止
         if (!sortHeaderText || i >= 2) break;
       }
-      await this.page.waitForTimeout(400);
     }
     return this.findRowByText(text);
   }

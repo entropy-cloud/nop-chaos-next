@@ -99,7 +99,7 @@ flux 表单提交由 `submitAction`（ajax）驱动，data 语义：
 ```
 clickEdit:
   rowAction(编辑) → dialog visible
-  → 等待 loadAction 完成（第一个 input 有值）   ← 必须，否则填写被 setValues 覆盖
+  → 等待 form data-load-state != loading（契约 C1）   ← 必须，否则填写被 setValues 覆盖
   → fillForm（修改字段）→ clickSave（submitForm → ajax → closeSurface）
 
 clickView:
@@ -110,6 +110,30 @@ clickView:
 
 **view 表单**字段渲染为无 label 的 `span.nop-text`，无法按字段名定位；
 读取兜底顺序：dialog 字段 → 缓存表格行数据 → 模糊匹配缓存 key。
+
+## 4.1 就绪等待契约（plan 593，替代 W1–W6 workaround）
+
+宿主 E2E 原有的 reload 兜底、input 轮询、force-click、确认重试、菜单重试、networkidle
+盲等（W1–W6），根因都是"渲染器没把生命周期状态暴露为 DOM 契约"。`nop-chaos-flux` plan 593
+补齐五个契约后，`FluxAdapter` 用确定性等待替换全部 workaround：
+
+| 旧 workaround | 新契约等待 | 契约来源 |
+|---------------|-----------|---------|
+| W1 reload 兜底 | `waitForCrudSettled`（`.nop-crud[data-load-state]` 非 loading）；`waitForListWithReload` 仅在 CRUD 容器始终未挂载时 reload | C2 |
+| W2 input 轮询 + 300ms | `waitForFormSettled`（`.nop-form[data-load-state]` 非 loading） | C1 |
+| W3 `click({ force: true })` | `waitForOverlaysClosed`（无打开 popup / 无 `[data-base-ui-inert]`）后再点击 | C4 |
+| W4 确认点击验证 + 重试 ×3 | `tryConfirmDialogAction`（等 `[data-open]` 后点击、detach 为完成信号） | C4 |
+| W5 行操作整体重试 ×2 | `rowAction` 内 `waitForMenuOpen` + `waitForOverlayDetached`（消除菜单关闭窗口） | C4 |
+| W6 `networkidle` | `waitForCrudReload`（分页/排序/搜索/刷新后的 settle） | C2 |
+
+**关键契约语义**：
+
+- `.nop-crud[data-load-state]`：`idle`（无 loadAction，inline data）/ `loading` / `ready`（loadAction 成功）/ `error`。`!= loading` 即"可交互"。
+- `.nop-form[data-load-state]`：`idle` / `loading` / `loaded`（回填完成）/ `error`。
+- 弹层关闭**完成信号是 detach**（元素从 DOM 移除），不是 `data-closed`——`data-closed` 是真实浏览器退出动画窗口，happy-dom 不可观测（见 flux `renderer-markers-and-selectors.md`）。
+- `AlertDialogAction` 支持 `loading` 透传（C5）：async 确认期间 `data-loading` + `aria-busy` + disabled；本仓当前不做 runtime 自动接线（`action-interaction-state.md` 预留位）。
+
+**真相来源**：nop-chaos-flux 的四个契约测试（`form-load-state-contract.test.tsx`、`crud-load-state-contract.test.tsx`、`overlay-close-lifecycle-contract.test.tsx`、`alert-dialog-action-loading-contract.test.tsx`）。契约变更必须先改 flux 契约测试，再同步本文档与 adapter。
 
 ## 5. 行操作（rowAction）
 
@@ -141,4 +165,5 @@ flux CRUD 行操作可能直接显示（`[data-slot=table-actions]` 内）或在
 - **有序工作流**：flux 控件单测 → 本文档 adapter 设计 → adapter 实现 → 下游 e2e 确认。禁止跳过契约直接改 adapter 选择器（历史教训：combobox 选择器反复修改/删除）。
 - **e2e-shared 是单向同步源**（nop-chaos-next → 下游）。下游本地修改会被覆盖，所有修复必须落在 nop-chaos-next。
 - 删除"workaround"前，先确认其依赖的前置修复是否仍在（历史教训：3085760a2 删除 workarounds 依赖 page_simple.xpl formData 修复，而该修复随后被回退，导致回归）。
+- **plan 593 契约前提**：W1–W6 workaround 已被 §4.1 的契约等待替换。该替换依赖 flux 的 `data-load-state`（form/crud 根）、`data-loading`（table 根）、弹层 `data-open`/detach 契约**已在宿主消费的 flux 版本中可用**。宿主以预打包 tarball 消费 flux（`libs/nop-chaos-flux-0.1.0.tgz`）——flux 契约变更后必须 `pnpm rebuild:flux:build` 重打包并重建宿主，否则契约属性在宿主 DOM 中不存在，等待会退化为超时。
 - 行为变化必须同步更新本文档对应章节。

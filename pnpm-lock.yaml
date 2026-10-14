@@ -1064,7 +1064,7 @@ packages:
       zustand: ^5.0.12
 
   '@nop-chaos/flux@file:libs/nop-chaos-flux-0.1.0.tgz':
-    resolution: {integrity: sha512-1CJkyFbSF4y6pctATZJ9TzQJL6zpi8uL/OFF0KZaEXKFqRA7r/e3iHzYcrpwKHQ0IdlqWSLuiZQ5fQBvWG/laA==, tarball: file:libs/nop-chaos-flux-0.1.0.tgz}
+    resolution: {integrity: sha512-+DexwjJTYihlw8usn1u1yOUAYzHdsEsC/7lU3NBz7NORNhMKCqFfXkDTGGDLc7rD/ZuqSdBhi0jcZpMg7ohPbA==, tarball: file:libs/nop-chaos-flux-0.1.0.tgz}
     version: 0.1.0
     peerDependencies:
       '@nop-chaos/ui': '*'

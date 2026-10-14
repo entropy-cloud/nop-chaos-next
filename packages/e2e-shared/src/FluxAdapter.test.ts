@@ -11,6 +11,15 @@ describe('FluxAdapter', () => {
   it('implements all EngineAdapter interface methods', () => {
     const adapter = new FluxAdapter();
     const methods: (keyof EngineAdapter)[] = [
+      // 就绪等待契约（plan 593）
+      'waitForCrudSettled',
+      'waitForCrudReload',
+      'waitForFormSettled',
+      'waitForOverlaysClosed',
+      'waitForMenuOpen',
+      'waitForOverlayDetached',
+      'tryConfirmDialogAction',
+      // CRUD / 表单
       'crudContainer',
       'table',
       'rows',

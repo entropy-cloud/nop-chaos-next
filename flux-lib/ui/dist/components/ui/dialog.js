@@ -7,9 +7,9 @@ import { cn } from '../../lib/utils.js';
 import { Button } from './button.js';
 import { XIcon } from 'lucide-react';
 import { useDialogDrag } from './use-dialog-drag.js';
-import { useDialogInitialFocusFallback } from './use-dialog-initial-focus.js';
+import { createOverlayZIndex } from './overlay-z-index.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
-import { wrapSurfaceTabFocus } from './wrap-surface-tab-focus.js';
+import { useSurfaceFocusWrap } from './use-surface-focus-wrap.js';
 const DialogContext = React.createContext({
     draggable: false,
     noOverlay: false,
@@ -17,7 +17,7 @@ const DialogContext = React.createContext({
     closeOnOutsideClick: true,
     containerElement: null,
 });
-const DialogZIndexContext = React.createContext(undefined);
+const { ZIndexContext: DialogZIndexContext, useOverlayZIndex: useDialogOverlayZIndex } = createOverlayZIndex();
 const DialogDragContext = React.createContext({
     enabled: false,
     moveBy: () => { },
@@ -44,7 +44,7 @@ function DialogClose({ ...props }) {
 }
 function DialogOverlay({ className, ...props }) {
     const { containerElement } = React.useContext(DialogContext);
-    const zIndex = React.useContext(DialogZIndexContext);
+    const zIndex = useDialogOverlayZIndex();
     const isContained = containerElement != null;
     return (_jsx(DialogPrimitive.Backdrop, { "data-slot": "dialog-overlay", className: cn('nop-dialog ', 
         // [G6-视角7-02] single overlay token track: Sheet/Drawer/AlertDialog all
@@ -83,14 +83,20 @@ const DialogContent = React.forwardRef(function DialogContent({ className, child
         popupElementRef.current = node;
         contentRef(node);
     }, [contentRef]);
-    useDialogInitialFocusFallback(popupElementRef);
+    const { handleSurfaceKeyDown } = useSurfaceFocusWrap(popupElementRef);
     const dragContextValue = React.useMemo(() => ({
         enabled: draggable,
         descriptionId,
         moveBy,
         resetPosition,
     }), [descriptionId, draggable, moveBy, resetPosition]);
-    return (_jsx(DialogPortal, { "data-slot": "dialog-portal", container: containerElement ?? undefined, children: _jsxs(DialogZIndexContext.Provider, { value: zIndex, children: [!noOverlay && _jsx(DialogOverlay, {}), _jsxs(DialogPrimitive.Popup, { ref: setPopupElement, "data-slot": "dialog-content", "data-size": size, className: cn('nop-dialog ', 'flex w-full max-w-[calc(100%-2rem)] flex-col rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0', 'max-h-[calc(100dvh-2rem)]', isContained ? 'absolute' : 'fixed', noCenter
+    return (_jsx(DialogPortal, { "data-slot": "dialog-portal", container: containerElement ?? undefined, children: _jsxs(DialogZIndexContext.Provider, { value: zIndex, children: [!noOverlay && _jsx(DialogOverlay, {}), _jsxs(DialogPrimitive.Popup, { ref: setPopupElement, "data-slot": "dialog-content", "data-size": size, className: cn('nop-dialog ', 
+                    // Plan 552 / IS-lab-dialog-001: `full` is a full-bleed size (the
+                    // host sets width/height 100vw/100vh inline); the shared 1rem-edge
+                    // max-width clamp must not shrink it back to 100%-2rem.
+                    size === 'full'
+                        ? 'flex w-full max-w-none flex-col'
+                        : 'flex w-full max-w-[calc(100%-2rem)] flex-col', 'rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0', size === 'full' ? 'max-h-none' : 'max-h-[calc(100dvh-2rem)]', isContained ? 'absolute' : 'fixed', noCenter
                         ? ''
                         : topAnchored
                             ? 'top-[var(--dialog-top-offset)] left-[50%]'
@@ -106,7 +112,7 @@ const DialogContent = React.forwardRef(function DialogContent({ className, child
                             ...props.style,
                         }
                         : { zIndex, width: sizeVar, ...props.style }, onPointerDown: draggable ? handlePointerDown : props.onPointerDown, onKeyDown: (event) => {
-                        wrapSurfaceTabFocus(event);
+                        handleSurfaceKeyDown(event);
                         props.onKeyDown?.(event);
                     }, children: [_jsxs(DialogDragContext.Provider, { value: dragContextValue, children: [children, draggable ? (_jsx("p", { id: descriptionId, className: "sr-only", children: t('flux.dialog.moveDialogInstructions') })) : null] }), showCloseButton && (_jsxs(DialogPrimitive.Close, { "data-slot": "dialog-close", render: _jsx(Button, { variant: "ghost", className: "absolute top-2 right-2", size: "icon-sm" }), children: [_jsx(XIcon, {}), _jsx("span", { className: "sr-only", children: t('flux.dialog.close') })] }))] })] }) }));
 });
@@ -148,7 +154,7 @@ function DialogHeader({ className, ...props }) {
         }
     };
     return (_jsxs("div", { "data-slot": "dialog-header", className: cn('relative flex shrink-0 flex-col gap-2 p-4 pb-0', 
-        // legacy parity: the whole header is the drag surface (no dedicated
+        // AMIS parity: the whole header is the drag surface (no dedicated
         // grip icon — a floating icon collides with the title in narrow
         // dialogs); `cursor-grab` is the only drag affordance. Keyboard moves
         // (arrows/Home) stay available when the header itself is focused.

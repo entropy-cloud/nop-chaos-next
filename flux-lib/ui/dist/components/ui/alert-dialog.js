@@ -3,8 +3,10 @@ import * as React from 'react';
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog';
 import { cn } from '../../lib/utils.js';
 import { Button } from './button.js';
+import { createOverlayZIndex } from './overlay-z-index.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
-const AlertDialogZIndexContext = React.createContext(undefined);
+import { useSurfaceFocusWrap } from './use-surface-focus-wrap.js';
+const { ZIndexContext: AlertDialogZIndexContext, useOverlayZIndex: useAlertDialogOverlayZIndex } = createOverlayZIndex();
 function AlertDialog({ ...props }) {
     return _jsx(AlertDialogPrimitive.Root, { "data-slot": "alert-dialog", ...props });
 }
@@ -15,7 +17,7 @@ function AlertDialogPortal({ ...props }) {
     return _jsx(AlertDialogPrimitive.Portal, { "data-slot": "alert-dialog-portal", ...props });
 }
 function AlertDialogOverlay({ className, ...props }) {
-    const zIndex = React.useContext(AlertDialogZIndexContext);
+    const zIndex = useAlertDialogOverlayZIndex();
     return (_jsx(AlertDialogPrimitive.Backdrop, { "data-slot": "alert-dialog-overlay", className: cn('fixed inset-0 isolate bg-surface-overlay duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:pointer-events-none data-closed:animate-out data-closed:fade-out-0', className), style: zIndex === undefined ? undefined : { zIndex }, ...props }));
 }
 // plan 490 ladder remap: the historical prop names stay ('default' | 'sm',
@@ -26,10 +28,21 @@ const ALERT_DIALOG_TIER = {
     default: 'sm',
     sm: 'xs',
 };
-function AlertDialogContent({ className, size = 'default', ...props }) {
+function AlertDialogContent({ className, size = 'default', onKeyDown: consumerOnKeyDown, ...props }) {
     const zIndex = useGlobalZIndex();
+    // plan 587 M1 (declared increment): the alert dialog joins the shared
+    // surface focus compensation (wrap + initial-focus fallback) — neither layer
+    // was wired before.
+    const popupRef = React.useRef(null);
+    const { handleSurfaceKeyDown } = useSurfaceFocusWrap(popupRef);
     const tier = ALERT_DIALOG_TIER[size];
-    return (_jsx(AlertDialogPortal, { children: _jsxs(AlertDialogZIndexContext.Provider, { value: zIndex, children: [_jsx(AlertDialogOverlay, {}), _jsx(AlertDialogPrimitive.Popup, { "data-slot": "alert-dialog-content", "data-size": tier, className: cn('group/alert-dialog-content fixed top-1/2 left-1/2 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover py-4 px-[var(--overlay-anatomy-body-padding-x)] text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=sm]:max-w-[var(--overlay-size-sm)] data-[size=xs]:max-w-[var(--overlay-size-xs)] data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95', className), style: { zIndex }, ...props })] }) }));
+    // C4 (plan 593): explicit data-slot override — Base UI types don't declare
+    // data-* keys so we read it off props at runtime.
+    const dataSlot = props['data-slot'];
+    return (_jsx(AlertDialogPortal, { children: _jsxs(AlertDialogZIndexContext.Provider, { value: zIndex, children: [_jsx(AlertDialogOverlay, {}), _jsx(AlertDialogPrimitive.Popup, { ref: popupRef, "data-slot": dataSlot ?? 'alert-dialog-content', "data-size": tier, className: cn('group/alert-dialog-content fixed top-1/2 left-1/2 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover py-4 px-[var(--overlay-anatomy-body-padding-x)] text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=sm]:max-w-[var(--overlay-size-sm)] data-[size=xs]:max-w-[var(--overlay-size-xs)] data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95', className), style: { zIndex }, ...props, onKeyDown: (event) => {
+                        handleSurfaceKeyDown(event);
+                        consumerOnKeyDown?.(event);
+                    } })] }) }));
 }
 function AlertDialogHeader({ className, ...props }) {
     return (_jsx("div", { "data-slot": "alert-dialog-header", className: cn('grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-4 sm:group-data-[size=sm]/alert-dialog-content:place-items-start sm:group-data-[size=sm]/alert-dialog-content:text-left sm:group-data-[size=sm]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]', className), ...props }));
@@ -46,10 +59,13 @@ function AlertDialogTitle({ className, ...props }) {
 function AlertDialogDescription({ className, ...props }) {
     return (_jsx(AlertDialogPrimitive.Description, { "data-slot": "alert-dialog-description", className: cn('text-sm text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground', className), ...props }));
 }
-function AlertDialogAction({ className, variant = 'default', size = 'default', ...props }) {
+function AlertDialogAction({ className, variant = 'default', size = 'default', loading, ...props }) {
     // [G6-视角6-01] the action closes the dialog via the Close primitive —
     // symmetric with AlertDialogCancel; consumer onClick still runs.
-    return (_jsx(AlertDialogPrimitive.Close, { "data-slot": "alert-dialog-action", className: cn(className), render: _jsx(Button, { variant: variant, size: size }), ...props }));
+    // C5 (plan 593): `loading` forwards to the inner Button so async confirms
+    // can disable the action and expose data-loading/aria-busy — the Button
+    // disabled state also blocks the Close primitive from firing on click.
+    return (_jsx(AlertDialogPrimitive.Close, { "data-slot": "alert-dialog-action", className: cn(className), render: _jsx(Button, { variant: variant, size: size, loading: loading }), ...props }));
 }
 function AlertDialogCancel({ className, variant = 'outline', size = 'default', ...props }) {
     return (_jsx(AlertDialogPrimitive.Close, { "data-slot": "alert-dialog-cancel", className: cn(className), render: _jsx(Button, { variant: variant, size: size }), ...props }));

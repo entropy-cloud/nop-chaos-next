@@ -10,6 +10,22 @@ export type EngineType = 'flux';
 export interface EngineAdapter {
   engineName: string;
 
+  // ── 就绪等待契约（plan 593 DOM 契约；替代 networkidle / sleep / 轮询 / force-click） ──
+  /** 等待 CRUD 列表加载 settle（`data-load-state` != loading，C2）。 */
+  waitForCrudSettled(page: Page, timeoutMs?: number): Promise<void>;
+  /** 等待 CRUD 完成一次重新查询（分页/排序/搜索/刷新触发的 settle，C2）。 */
+  waitForCrudReload(page: Page, timeoutMs?: number): Promise<void>;
+  /** 等待表单 loadAction settle（`data-load-state` != loading，C1）。 */
+  waitForFormSettled(scope: Locator, timeoutMs?: number): Promise<void>;
+  /** 等待所有弹层关闭残留清空（无打开 popup / 无 modal inert backdrop，C4）。 */
+  waitForOverlaysClosed(page: Page, timeoutMs?: number): Promise<void>;
+  /** 等待下拉菜单打开（`data-open` 契约，C4）。 */
+  waitForMenuOpen(page: Page, timeoutMs?: number): Promise<void>;
+  /** 等待指定 `data-slot` 弹层 detach（完成信号，C4）。 */
+  waitForOverlayDetached(page: Page, slotSelector: string, timeoutMs?: number): Promise<void>;
+  /** 尝试点击确认框并等待其 detach；确认框未出现返回 false（C4）。 */
+  tryConfirmDialogAction(page: Page): Promise<boolean>;
+
   // CRUD 列表
   crudContainer(page: Page): Locator;
   table(page: Page): Locator;

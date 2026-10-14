@@ -1,8 +1,103 @@
 import type { Locator, Page } from '@playwright/test';
 import type { EngineAdapter } from './types';
+import { DEFAULT_DIALOG_TIMEOUT, DEFAULT_LIST_TIMEOUT } from './types';
 
 export class FluxAdapter implements EngineAdapter {
   engineName = 'flux';
+
+  // ── 就绪等待契约（plan 593 DOM 契约；替代 networkidle / sleep / 轮询 / force-click） ──
+  //
+  // 真相来源：nop-chaos-flux plan 593 的四个契约测试——
+  //   form-load-state-contract.test.tsx（C1）、crud-load-state-contract.test.tsx（C2/C3）、
+  //   overlay-close-lifecycle-contract.test.tsx（C4）、alert-dialog-action-loading-contract.test.tsx（C5）。
+
+  /**
+   * 等待 CRUD 列表加载 settle。
+   *
+   * 契约：`.nop-crud` 根发布 `data-load-state`（C2）。值非 `loading` 即"可交互"：
+   * `ready`（loadAction 成功）/ `idle`（无 loadAction，inline data）/ `error`（失败已 settle）。
+   * 首帧 loadAction 时为 `loading`——本等待覆盖"挂载后尚未查询"的窗口（旧 W1/W6 的根因）。
+   */
+  async waitForCrudSettled(page: Page, timeoutMs = DEFAULT_LIST_TIMEOUT): Promise<void> {
+    await page
+      .locator('.nop-crud[data-load-state]:not([data-load-state="loading"])')
+      .first()
+      .waitFor({ state: 'attached', timeout: timeoutMs });
+  }
+
+  /**
+   * 等待 CRUD 完成一次**重新查询**（分页/排序/搜索/刷新触发）。
+   *
+   * 与 `waitForCrudSettled` 的区别：先给状态机一个进入 `loading` 的机会（有界），再等
+   * settle——避免"调用时尚未开始查询、settle 条件立刻满足"的竞态。
+   */
+  async waitForCrudReload(page: Page, timeoutMs = DEFAULT_LIST_TIMEOUT): Promise<void> {
+    await page
+      .locator('.nop-crud[data-load-state="loading"]')
+      .first()
+      .waitFor({ state: 'attached', timeout: Math.min(1_500, timeoutMs) })
+      .catch(() => {});
+    await this.waitForCrudSettled(page, timeoutMs);
+  }
+
+  /**
+   * 等待表单 loadAction settle（编辑弹窗回填完成的前置）。
+   *
+   * 契约：`.nop-form` 根发布 `data-load-state`（C1）。编辑表单 loadAction 回填
+   * `setValues()` 完成前填写字段会被覆盖——`loaded` / `idle`（无 loadAction）即安全
+   * （旧 W2 的 input 轮询 + 300ms 的替代）。
+   */
+  async waitForFormSettled(scope: Locator, timeoutMs = DEFAULT_DIALOG_TIMEOUT): Promise<void> {
+    await scope
+      .locator('.nop-form[data-load-state]:not([data-load-state="loading"])')
+      .first()
+      .waitFor({ state: 'attached', timeout: timeoutMs });
+  }
+
+  /** 等待下拉菜单打开（`data-open` 契约，C4）——替代展开后的固定 sleep。 */
+  async waitForMenuOpen(page: Page, timeoutMs = 5_000): Promise<void> {
+    await page
+      .locator('[data-slot="dropdown-menu-content"][data-open]')
+      .first()
+      .waitFor({ state: 'visible', timeout: timeoutMs });
+  }
+
+  /** 等待指定弹层 detach（`data-slot` 契约的完成信号，C4）。 */
+  async waitForOverlayDetached(
+    page: Page,
+    slotSelector: string,
+    timeoutMs = 10_000,
+  ): Promise<void> {
+    await page
+      .locator(slotSelector)
+      .first()
+      .waitFor({ state: 'detached', timeout: timeoutMs })
+      .catch(() => {});
+  }
+
+  /**
+   * 等待所有弹层关闭残留清空：无打开的 popup、无 modal inert backdrop。
+   *
+   * 契约：行操作下拉关闭后 exit 动画窗口内全屏 `[data-base-ui-inert]` 会拦截指针
+   * （C4）——点击列表控件前必须先等它消失（替代 `click({ force: true })`）。
+   */
+  async waitForOverlaysClosed(page: Page, timeoutMs = 10_000): Promise<void> {
+    await page
+      .waitForFunction(
+        () => {
+          const openPopup = document.querySelector(
+            '[data-slot="dropdown-menu-content"][data-open],' +
+              '[data-slot="popover-content"][data-open],' +
+              '[data-slot="alert-dialog-content"][data-open],' +
+              '[data-slot="dialog-content"][data-open]',
+          );
+          return !openPopup && !document.querySelector('[data-base-ui-inert]');
+        },
+        undefined,
+        { timeout: timeoutMs },
+      )
+      .catch(() => {});
+  }
 
   // ── CRUD 容器 ──
 
@@ -51,17 +146,21 @@ export class FluxAdapter implements EngineAdapter {
       return;
     }
 
-    // 操作在"更多"下拉菜单中 → 展开 dropdown，点击菜单项
+    // 操作在"更多"下拉菜单中 → 展开 dropdown，等 `data-open` 契约后点菜单项。
+    // 契约（plan 593 C4）：替代旧的"展开后固定 sleep 300ms"——菜单未完全打开时
+    // 点击会落空（W5 根因）；等 `[data-open]` 是确定性的。
     const moreButton = row.getByRole('button').filter({ hasText: /更多|More/ }).first();
     if (await moreButton.count().then((c) => c > 0)) {
       await moreButton.click();
-      await page.waitForTimeout(300);
+      await this.waitForMenuOpen(page);
       const menuItem = page
         .locator('[data-slot="dropdown-menu-item"], [role="menuitem"]')
         .filter({ hasText: actionNamePattern })
         .first();
       if (await menuItem.count().then((c) => c > 0)) {
         await menuItem.click();
+        // 等菜单 detach（完成信号，C4）——关闭残留窗口内指针下元素已更替（W5 机制）。
+        await this.waitForOverlayDetached(page, '[data-slot="dropdown-menu-content"]');
         return;
       }
     }
@@ -112,7 +211,8 @@ export class FluxAdapter implements EngineAdapter {
     const native = page.locator('[data-slot="table-pagination"] select').first();
     if (await native.isVisible().catch(() => false)) {
       await native.selectOption(String(size));
-      await page.waitForLoadState('networkidle').catch(() => {});
+      // 契约等待替代 networkidle（C2）：等 CRUD 重新查询 settle。
+      await this.waitForCrudReload(page);
       return;
     }
     // 分页控件未渲染（无分页或单页放得下）——按调用方语义视为已生效
@@ -127,8 +227,8 @@ export class FluxAdapter implements EngineAdapter {
     } else {
       await th.click();
     }
-    await page.waitForLoadState('networkidle').catch(() => {});
-    await page.waitForTimeout(600);
+    // 契约等待替代 networkidle + 固定 600ms（C2）。
+    await this.waitForCrudReload(page);
   }
 
   async goToPage(page: Page, n: number): Promise<boolean> {
@@ -140,8 +240,8 @@ export class FluxAdapter implements EngineAdapter {
     const cls = (await link.getAttribute('class')) ?? '';
     if (/active|disabled|selected/.test(cls)) return false;
     await link.click();
-    await page.waitForLoadState('networkidle').catch(() => {});
-    await page.waitForTimeout(500);
+    // 契约等待替代 networkidle + 固定 500ms（C2）。
+    await this.waitForCrudReload(page);
     return true;
   }
 
@@ -326,7 +426,12 @@ export class FluxAdapter implements EngineAdapter {
         .evaluate((el) => !!(el as HTMLInputElement).value)
         .catch(() => true);
       if (registered) {
-        await page.waitForTimeout(300);
+        // 契约（C4）：选项提交后弹层关闭——等 `[data-open]` popup detach 替代固定 300ms。
+        await page
+          .locator('[data-slot="combobox-content"][data-open]')
+          .first()
+          .waitFor({ state: 'detached', timeout: 3_000 })
+          .catch(() => {});
         return;
       }
     }
@@ -515,30 +620,54 @@ export class FluxAdapter implements EngineAdapter {
     const dialogSurface = page.locator('[data-slot="dialog-surface"]').first();
 
     let confirmBtn: Locator;
+    let surface: Locator;
     if (await alertDialog.isVisible().catch(() => false)) {
+      surface = alertDialog;
       confirmBtn = alertDialog.locator('[data-slot="alert-dialog-action"]').first();
     } else if (await dialogSurface.isVisible().catch(() => false)) {
+      surface = dialogSurface;
       confirmBtn = dialogSurface.locator('[data-slot="surface-confirm-submit"]').first();
     } else {
       await page
         .locator('[data-slot="alert-dialog-content"], [data-slot="dialog-surface"]')
         .first()
         .waitFor({ state: 'visible', timeout: 10_000 });
+      surface = page.locator('[data-slot="alert-dialog-content"], [data-slot="dialog-surface"]').first();
       confirmBtn = page
-        .locator(
-          '[data-slot="alert-dialog-action"], [data-slot="surface-confirm-submit"]',
-        )
+        .locator('[data-slot="alert-dialog-action"], [data-slot="surface-confirm-submit"]')
         .first();
     }
 
     await confirmBtn.click();
 
-    await page
-      .locator('[data-slot="alert-dialog-content"], [data-slot="dialog-surface"]')
-      .first()
-      .waitFor({ state: 'hidden', timeout: 10_000 })
-      .catch(() => {});
-    await page.waitForLoadState('networkidle').catch(() => {});
+    // 契约（C4）：完成信号是 detach，不是 hidden（残留窗口内元素可能仍 visible）。
+    await surface.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {});
+    await this.waitForOverlaysClosed(page);
+  }
+
+  /**
+   * 尝试点击确认框：不存在返回 false，存在则点击并等 detach 返回 true。
+   *
+   * 契约（C4）：先等 `[data-open]` 再点击（替代"点击后验证 + 重试" W4）；detach 为
+   * 完成信号。`data-open` 门控消除了"确认框打开瞬间点击落在重渲染窗口被吞"的竞态。
+   */
+  async tryConfirmDialogAction(page: Page): Promise<boolean> {
+    const dialog = page.locator('[data-slot="alert-dialog-content"][data-open]').last();
+    const appeared = await dialog
+      .waitFor({ state: 'visible', timeout: 4_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!appeared) return false;
+
+    const btn = dialog
+      .locator('[data-slot="alert-dialog-action"]')
+      .last()
+      .or(dialog.getByRole('button').filter({ hasText: /^(确认|确定|OK)$/ }).last());
+    await btn.click();
+    return dialog
+      .waitFor({ state: 'detached', timeout: 5_000 })
+      .then(() => true)
+      .catch(() => false);
   }
 
   // ── Flux 特有方法（不在 EngineAdapter 接口中，供 PO 直接调用） ──

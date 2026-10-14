@@ -6,8 +6,9 @@ import { XIcon } from 'lucide-react';
 import { cn } from '../../lib/utils.js';
 import { Button } from './button.js';
 import { t } from '../../lib/i18n.js';
+import { createOverlayZIndex } from './overlay-z-index.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
-import { wrapSurfaceTabFocus } from './wrap-surface-tab-focus.js';
+import { useSurfaceFocusWrap } from './use-surface-focus-wrap.js';
 function toSwipeDirection(direction) {
     if (direction === 'top') {
         return 'up';
@@ -21,7 +22,7 @@ const DrawerContext = React.createContext({
     direction: 'bottom',
     containerElement: null,
 });
-const DrawerZIndexContext = React.createContext(undefined);
+const { ZIndexContext: DrawerZIndexContext, useOverlayZIndex: useDrawerOverlayZIndex } = createOverlayZIndex();
 const DRAWER_SIDE_SIZE_CAPS = {
     xs: 'data-[swipe-direction=left]:sm:max-w-[var(--overlay-size-xs)] data-[swipe-direction=right]:sm:max-w-[var(--overlay-size-xs)]',
     sm: 'data-[swipe-direction=left]:sm:max-w-[var(--overlay-size-sm)] data-[swipe-direction=right]:sm:max-w-[var(--overlay-size-sm)]',
@@ -48,7 +49,7 @@ function DrawerClose({ ...props }) {
 }
 function DrawerOverlay({ className, ...props }) {
     const { containerElement } = React.useContext(DrawerContext);
-    const zIndex = React.useContext(DrawerZIndexContext);
+    const zIndex = useDrawerOverlayZIndex();
     const isContained = containerElement != null;
     return (_jsx(DrawerPrimitive.Backdrop, { "data-slot": "drawer-overlay", className: cn('bg-surface-overlay supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0', isContained ? 'absolute inset-0' : 'fixed inset-0', className), style: zIndex === undefined ? undefined : { zIndex }, ...props }));
 }
@@ -57,6 +58,10 @@ function DrawerContent({ className, children, showMask = true, showCloseButton =
     const isContained = containerElement != null;
     const resizeController = useDrawerResize(direction, resizable);
     const zIndex = useGlobalZIndex();
+    // plan 587 M1 (declared increment): the drawer joins the initial-focus
+    // fallback layer — the wrap layer alone was wired before.
+    const popupRef = React.useRef(null);
+    const { handleSurfaceKeyDown } = useSurfaceFocusWrap(popupRef);
     const handleClassName = cn(
     // [G6-视角3-03] keyboard-reachable separator: visible focus state rides on
     // the same handle element that carries the pointer + arrow-key resize.
@@ -79,9 +84,7 @@ function DrawerContent({ className, children, showMask = true, showCloseButton =
                 : { height: resizeController.sizeVar, maxHeight: resizeController.sizeVar }),
         }
         : undefined;
-    const layers = (_jsxs(DrawerZIndexContext.Provider, { value: zIndex, children: [showMask && _jsx(DrawerOverlay, {}), _jsx(DrawerPrimitive.Viewport, { className: cn('inset-0 pointer-events-none', isContained ? 'absolute' : 'fixed'), style: { zIndex }, children: _jsx(DrawerPrimitive.Popup, { "data-slot": "drawer-popup", "data-size": size, onKeyDown: (event) => {
-                        wrapSurfaceTabFocus(event);
-                    }, className: cn('pointer-events-auto flex h-auto flex-col bg-popover text-sm text-popover-foreground outline-none', isContained ? 'absolute' : 'fixed', 'data-[swipe-direction=down]:inset-x-0 data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:mt-24 data-[swipe-direction=down]:max-h-[80vh] data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=down]:border-t data-[swipe-direction=down]:translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))] data-[swipe-direction=down]:data-starting-style:translate-y-full data-[swipe-direction=down]:data-ending-style:translate-y-full', 'data-[swipe-direction=up]:inset-x-0 data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:mb-24 data-[swipe-direction=up]:max-h-[80vh] data-[swipe-direction=up]:rounded-b-xl data-[swipe-direction=up]:border-b data-[swipe-direction=up]:-translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))] data-[swipe-direction=up]:data-starting-style:-translate-y-full data-[swipe-direction=up]:data-ending-style:-translate-y-full', 'data-[swipe-direction=left]:inset-x-0 data-[swipe-direction=left]:left-0 data-[swipe-direction=left]:w-3/4 data-[swipe-direction=left]:rounded-r-xl data-[swipe-direction=left]:border-r data-[swipe-direction=left]:-translate-x-[var(--drawer-swipe-movement-x,0px)] data-[swipe-direction=left]:data-starting-style:-translate-x-full data-[swipe-direction=left]:data-ending-style:-translate-x-full', 'data-[swipe-direction=right]:inset-y-0 data-[swipe-direction=right]:right-0 data-[swipe-direction=right]:w-3/4 data-[swipe-direction=right]:rounded-l-xl data-[swipe-direction=right]:border-l data-[swipe-direction=right]:translate-x-[var(--drawer-swipe-movement-x,0px)] data-[swipe-direction=right]:data-starting-style:translate-x-full data-[swipe-direction=right]:data-ending-style:translate-x-full', DRAWER_SIDE_SIZE_CAPS[size], 'duration-300 data-open:animate-in data-closed:animate-out'), style: { ['--drawer-direction']: direction, ...popupResizeStyle }, children: _jsxs(DrawerPrimitive.Content, { "data-slot": "drawer-content", "data-direction": direction, "data-resizable": resizable ? 'true' : undefined, className: resolvedClassName, style: style, ...props, children: [_jsx("div", { className: "mx-auto mt-4 hidden h-1 w-[100px] shrink-0 rounded-full bg-muted group-data-[direction=bottom]/drawer-content:block" }), resizable && (_jsx("div", { "data-slot": "drawer-resize-handle", "data-direction": direction, className: handleClassName, onPointerDown: resizeController.onPointerDown, onKeyDown: resizeController.onKeyDown, role: "separator", tabIndex: 0, "aria-orientation": direction === 'left' || direction === 'right' ? 'vertical' : 'horizontal', "aria-label": t('flux.drawer.resize') })), children, showCloseButton && (_jsxs(DrawerPrimitive.Close, { "data-slot": "drawer-close", render: _jsx(Button, { variant: "ghost", size: "icon-sm", className: "absolute top-2 right-2 z-30" }), children: [_jsx(XIcon, {}), _jsx("span", { className: "sr-only", children: t('flux.drawer.close') })] }))] }) }) })] }));
+    const layers = (_jsxs(DrawerZIndexContext.Provider, { value: zIndex, children: [showMask && _jsx(DrawerOverlay, {}), _jsx(DrawerPrimitive.Viewport, { className: cn('inset-0 pointer-events-none', isContained ? 'absolute' : 'fixed'), style: { zIndex }, children: _jsx(DrawerPrimitive.Popup, { ref: popupRef, "data-slot": "drawer-popup", "data-size": size, onKeyDown: handleSurfaceKeyDown, className: cn('pointer-events-auto flex h-auto flex-col bg-popover text-sm text-popover-foreground outline-none', isContained ? 'absolute' : 'fixed', 'data-[swipe-direction=down]:inset-x-0 data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:mt-24 data-[swipe-direction=down]:max-h-[80vh] data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=down]:border-t data-[swipe-direction=down]:translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))] data-[swipe-direction=down]:data-starting-style:translate-y-full data-[swipe-direction=down]:data-ending-style:translate-y-full', 'data-[swipe-direction=up]:inset-x-0 data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:mb-24 data-[swipe-direction=up]:max-h-[80vh] data-[swipe-direction=up]:rounded-b-xl data-[swipe-direction=up]:border-b data-[swipe-direction=up]:-translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))] data-[swipe-direction=up]:data-starting-style:-translate-y-full data-[swipe-direction=up]:data-ending-style:-translate-y-full', 'data-[swipe-direction=left]:inset-x-0 data-[swipe-direction=left]:left-0 data-[swipe-direction=left]:w-3/4 data-[swipe-direction=left]:rounded-r-xl data-[swipe-direction=left]:border-r data-[swipe-direction=left]:-translate-x-[var(--drawer-swipe-movement-x,0px)] data-[swipe-direction=left]:data-starting-style:-translate-x-full data-[swipe-direction=left]:data-ending-style:-translate-x-full', 'data-[swipe-direction=right]:inset-y-0 data-[swipe-direction=right]:right-0 data-[swipe-direction=right]:w-3/4 data-[swipe-direction=right]:rounded-l-xl data-[swipe-direction=right]:border-l data-[swipe-direction=right]:translate-x-[var(--drawer-swipe-movement-x,0px)] data-[swipe-direction=right]:data-starting-style:translate-x-full data-[swipe-direction=right]:data-ending-style:translate-x-full', DRAWER_SIDE_SIZE_CAPS[size], 'duration-300 data-open:animate-in data-closed:animate-out'), style: { ['--drawer-direction']: direction, ...popupResizeStyle }, children: _jsxs(DrawerPrimitive.Content, { "data-slot": "drawer-content", "data-direction": direction, "data-resizable": resizable ? 'true' : undefined, className: resolvedClassName, style: style, ...props, children: [_jsx("div", { className: "mx-auto mt-4 hidden h-1 w-[100px] shrink-0 rounded-full bg-muted group-data-[direction=bottom]/drawer-content:block" }), resizable && (_jsx("div", { "data-slot": "drawer-resize-handle", "data-direction": direction, className: handleClassName, onPointerDown: resizeController.onPointerDown, onKeyDown: resizeController.onKeyDown, role: "separator", tabIndex: 0, "aria-orientation": direction === 'left' || direction === 'right' ? 'vertical' : 'horizontal', "aria-label": t('flux.drawer.resize') })), children, showCloseButton && (_jsxs(DrawerPrimitive.Close, { "data-slot": "drawer-close", render: _jsx(Button, { variant: "ghost", size: "icon-sm", className: "absolute top-2 right-2 z-30" }), children: [_jsx(XIcon, {}), _jsx("span", { className: "sr-only", children: t('flux.drawer.close') })] }))] }) }) })] }));
     return (_jsx(DrawerPortal, { children: isContained ? (_jsx("div", { "data-slot": "drawer-contained-root", className: "relative block size-full", children: layers })) : (layers) }));
 }
 const DRAWER_RESIZE_GROW_KEY = {
