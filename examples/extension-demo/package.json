@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:standalone": "vite --config vite.standalone.config.ts",
-    "build": "tsc -p tsconfig.json --noEmit && node ../../packages/extension-dev/src/cli.mjs build --root . --id example-extension-demo --name \"Harbor Operations Suite\" --version 0.0.1 --entry src/index.ts --out dist",
+    "build": "tsc -p tsconfig.json --noEmit && nop-extension-dev build --root . --id example-extension-demo --name \"Harbor Operations Suite\" --version 0.0.1 --entry src/index.ts --out dist",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
@@ -19,10 +19,11 @@
     "@nop-chaos/theme-tokens": "workspace:*",
     "@nop-chaos/ui": "workspace:*",
     "@vitejs/plugin-react": "^6.1.1",
-    "lucide-react": "^1.7.0",
+    "i18next": "26.0.5",
+    "lucide-react": "^1.17.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "react-router-dom": "^7.14.0",
+    "react-i18next": "17.0.4",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.2",
     "vite": "^8.3.0"
@@ -30,7 +31,9 @@
   "peerDependencies": {
     "@nop-chaos/shared": "workspace:*",
     "@nop-chaos/ui": "workspace:*",
-    "lucide-react": "^1.7.0",
-    "react": "^19.0.0"
+    "i18next": "26.0.5",
+    "lucide-react": "^1.17.0",
+    "react": "^19.0.0",
+    "react-i18next": "17.0.4"
   }
 }

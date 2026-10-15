@@ -176,6 +176,29 @@ export default tseslint.config(
     },
   },
   {
+    name: 'workspace-package-boundaries',
+    files: [
+      'packages/*/src/**/*.{ts,tsx}',
+      'flux-lib/*/src/**/*.{ts,tsx}',
+      'examples/*/src/**/*.{ts,tsx}',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: react19RestrictedImports,
+          patterns: [
+            {
+              group: ['@nop-chaos/main', '@demo-extension'],
+              message:
+                'Packages and examples must not import from the host app (@nop-chaos/main). Move shared code into a lower-layer package (shared/core/ui).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['flux-lib/**/*.{ts,tsx}'],
     rules: {
       'unicorn/filename-case': [
@@ -216,7 +239,6 @@ export default tseslint.config(
   },
   {
     files: [
-      'packages/ui/src/**/*.{ts,tsx}',
       'packages/core/src/**/*.{ts,tsx}',
       'packages/shared/src/**/*.{ts,tsx}',
       'apps/main/src/**/*.{ts,tsx}',

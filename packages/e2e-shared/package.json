@@ -1,12 +1,15 @@
 {
   "name": "@nop-chaos/e2e-shared",
   "version": "0.0.1",
+  "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
+  "peerDependencies": {
+    "@playwright/test": "^1.63.0"
+  },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
     "@types/node": "^25.5.0"
   },
   "scripts": {

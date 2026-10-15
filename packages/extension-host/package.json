@@ -1,16 +1,13 @@
 {
   "name": "@nop-chaos/extension-host",
   "version": "0.0.1",
+  "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "dependencies": {
     "@nop-chaos/shared": "workspace:*"
-  },
-  "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",

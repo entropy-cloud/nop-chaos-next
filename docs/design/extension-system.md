@@ -29,6 +29,8 @@ Extension 是宿主应用的扩展机制，用于注入：
 interface ShellExtension {
   id: string;
   order?: number; // 加载顺序，后者覆盖前者
+  minHostApiVersion?: string; // 最低 host API 版本要求
+  profiles?: string[]; // 限定生效的 shell profile 名（如 ['mobile']）
 
   // 品牌配置
   app?: ExtensionAppConfig; // 兼容旧字段
@@ -38,7 +40,9 @@ interface ShellExtension {
   systemPages?: ExtensionSystemPagesConfig;
 
   // 扩展配置
-  languages?: ExtensionLanguage[];
+  languages?: ExtensionLanguage[]; // deprecated: 用 supportedLanguages
+  supportedLanguages?: ExtensionLanguage[];
+  i18n?: ExtensionI18nConfig;
   i18nResources?: ExtensionI18nResource[];
   themes?: ExtensionTheme[];
   styles?: ExtensionStyleAsset[];
@@ -47,6 +51,7 @@ interface ShellExtension {
   overrideMenus?: boolean; // deprecated
   userMenuItems?: ExtensionUserMenuItem[];
   auth?: ExtensionAuthConfig;
+  pageTransformers?: PageTransformerRegistration[];
 
   // 初始化钩子
   setup?: (context: ExtensionSetupContext) => void | Promise<void>;
@@ -122,7 +127,7 @@ interface ExtensionSystemPagesConfig {
 
 ### 3.1 加载入口
 
-文件：`apps/main/src/extensions/loadExtensions.ts`
+文件：`packages/extension-host/src/loadExtensions.ts`
 
 宿主现在支持两类 source：
 
@@ -172,7 +177,7 @@ Extension 模块本身仍支持三种导出方式：
 
 ### 3.3 Runtime 配置
 
-文件：`apps/main/src/extensions/runtime.ts`
+文件：`packages/extension-host/src/runtime.ts`
 
 提供统一的运行时配置访问：
 
@@ -580,6 +585,6 @@ Java `IndexHtmlProvider` 当前 `appendExtensionHtml()` 实现（截至 2026-08-
 | `apps/main/src/extensions/bootstrap.ts`            | 启动引导                                           |
 | `packages/extension-host/src/runtime.ts`           | 运行时配置                                         |
 | `packages/extension-dev`                           | 官方开发工具（构建/代理/静态服务/注入/userscript） |
-| `examples/extension-demo`                          | 示例 extension（SystemJS 构建）                    |
+| `examples/extension-demo`                          | 示例 extension（rolldown ESM 构建）                |
 | `scripts/sync-extension-demo.sh`                   | 扩展产物同步脚本                                   |
 | `docs/design/extension-development-guide.md`       | 无宿源码开发指南                                   |

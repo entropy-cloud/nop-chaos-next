@@ -5,7 +5,7 @@
 - Apply these rules to the entire repository.
 - This repo is a PNPM workspace monorepo.
 - Primary host app: `apps/main`.
-- Shared packages: `packages/shared`, `packages/ui`, `packages/core`.
+- Shared packages: `packages/shared`, `packages/core`, `flux-lib/ui` (the `@nop-chaos/ui` package; `packages/ui/` is a README-only pointer).
 - Mission driver available at `tools/mission-driver.sh` — see `missions/` for active mission configs.
 
 ### Mission Driver
@@ -44,8 +44,15 @@ Mission Driver 工作流：
 
 - `apps/main`: host React shell, routes, stores, pages, theme, i18n.
 - `packages/shared`: shared types and pure utilities.
-- `packages/ui`: reusable UI components, styles, and `cn()` helper.
 - `packages/core`: shell components, permission helpers, SystemJS utilities.
+- `packages/extension-host`: extension loading, runtime config merge, page transformers.
+- `packages/theme-tokens`: CSS custom-property design tokens.
+- `packages/tailwind-preset`: shared Tailwind preset + host extension factory.
+- `packages/delta-merge`: Nop Delta merge semantics.
+- `packages/e2e-shared`: cross-project Playwright EngineAdapter / PageObject / API clients.
+- `packages/extension-dev`: zero-source extension dev tooling (`nop-extension-dev` CLI).
+- `packages/vite-plugin-prototype-server`: Vite plugin for prototype mode.
+- `flux-lib/ui`: the `@nop-chaos/ui` package (reusable UI components, styles, `cn()` helper); `packages/ui/` is a README-only pointer.
 - `tests/e2e`: Playwright tests.
 - `docs`: project documentation.
 - `extensions/`（仓库根）: 本地联调外部业务 extension 的预留目录。其中的子目录是独立项目，不纳入本仓库版本控制（见 `.gitignore` 的 `/extensions/*` 规则，仅保留 `.gitkeep`）。注意区分：宿主源码目录 `apps/main/src/extensions/` 是版本化代码，**不得**被 gitignore 覆盖；同仓管理的示例 extension 放在 `examples/`（用 `pnpm generate:extension` 生成）。
@@ -67,6 +74,7 @@ Mission Driver 工作流：
 - `pnpm test`
 - `pnpm test:e2e`
 - `pnpm test:e2e:headed`
+- `pnpm audit:governance`（门禁聚合：knip 死代码/依赖 + jscpd 重复率 + i18n 单例边界 + 超大文件；CI `Governance Gates` job 执行同一脚本）
 
 ## Package Commands
 
@@ -101,7 +109,7 @@ Mission Driver 工作流：
 - Playwright config is in `playwright.config.ts`.
 - `testDir` is `tests/e2e`.
 - Base URL is `http://127.0.0.1:4175`.
-- Playwright starts its own preview server with `pnpm build` plus Vite preview for `@nop-chaos/main`.
+- Playwright starts its own preview server: `vite build --mode mock` then `vite preview --mode mock` for `@nop-chaos/main`.
 - Unit tests are mostly colocated as `*.test.ts`.
 - E2E tests use `*.spec.ts`.
 
@@ -112,7 +120,7 @@ Mission Driver 工作流：
 - Prettier config: `.prettierrc`。
 - EditorConfig: `.editorconfig`。
 - TypeScript base config: `tsconfig.base.json`。
-- Tailwind base config: `tailwind.config.ts`。
+- Tailwind base config: `tailwind.config.ts`（Tailwind v4 CSS-first：入口为 `apps/main/src/styles/tailwind.css`，其中 `@config '../../tailwind.config.ts'`）。
 - App scanning config: `apps/main/tailwind.config.ts`。
 - Dead code detection: `knip.json`。
 - Duplicate code detection: `.jscpd.json`。
@@ -123,7 +131,7 @@ Mission Driver 工作流：
 - Prettier handles formatting automatically via `.prettierrc` and pre-commit hook.
 - Config: 2-space indentation, single quotes, trailing commas, print width 100, semicolons, LF line endings.
 - Keep JSX compact and readable.
-- Preserve generator-style formatting in `packages/ui` unless the touched code truly needs changes.
+- Preserve generator-style formatting in `flux-lib/ui` unless the touched code truly needs changes.
 
 ## Imports
 
@@ -135,7 +143,7 @@ Mission Driver 工作流：
 ## TypeScript
 
 - Keep reusable pure logic in `packages/shared`.
-- Keep React-specific reusable logic in `packages/core` or `packages/ui`.
+- Keep React-specific reusable logic in `packages/core` or `flux-lib/ui` (the `@nop-chaos/ui` package).
 - Export package API types from package entry points when they are part of the public surface.
 
 ## Naming
@@ -166,7 +174,7 @@ Mission Driver 工作流：
 ## Styling
 
 - Tailwind is the main styling approach.
-- Theme tokens come from CSS custom properties in `apps/main/src/styles/index.css` and Tailwind config.
+- Theme tokens come from CSS custom properties in `packages/theme-tokens/src/styles.css`（基础 token）与 `apps/main/src/styles/flux-host-token-extension.css`（host 扩展），由 Tailwind config 消费；`apps/main/src/styles/index.css` 承担工具类与覆盖，不定义 token。
 - Reuse primitives from `@nop-chaos/ui` before adding local one-off components.
 - Use `cn()` for class composition.
 - Preserve the repo's glass/theme-driven visual language instead of flattening it into generic defaults.

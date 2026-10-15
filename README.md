@@ -59,9 +59,11 @@ nop-chaos-next/
 ├── packages/
 │   ├── core/               # 核心工具和类型
 │   ├── shared/             # 共享类型定义
+│   ├── extension-host/     # Extension 加载与运行时配置
 │   ├── theme-tokens/       # 主题 token（来自 nop-chaos-flux）
 │   ├── tailwind-preset/    # Tailwind 预设（来自 nop-chaos-flux）
-│   └── ui/                 # 共享 UI 组件（来自 nop-chaos-flux）
+│   ├── delta-merge/        # Nop Delta 归并语义
+│   └── e2e-shared/         # 跨项目 Playwright 适配器 / PageObject
 ├── flux-lib/
 │   └── ui/                 # @nop-chaos/ui workspace 包（来自 nop-chaos-flux）
 ├── examples/
@@ -86,19 +88,19 @@ Extension 是宿主应用的扩展机制，用于注入：
 
 Extension 在启动时加载一次，用于配置和资源注入。
 
-**查看详情**：[Extension 系统](docs/15-extension-system.md)
+**查看详情**：[Extension 系统](docs/design/extension-system.md)
 
 ### 2. 内置页面模板
 
 项目提供完整的业务页面模板：
 
-| 页面            | 说明               | 文档                                          |
-| --------------- | ------------------ | --------------------------------------------- |
-| Dashboard       | 数据概览和统计卡片 | [Dashboard](docs/01-dashboard.md)             |
-| AI Workbench    | AI 辅助工作台      | [AI Workbench](docs/02-ai-workbench.md)       |
-| Flow Editor     | 流程编辑器         | [Flow Editor](docs/03-flow-editor.md)         |
-| Master-Detail   | 主子表 CRUD        | [Master-Detail](docs/04-master-detail.md)     |
-| Layout Settings | 布局设置           | [Layout Settings](docs/06-layout-settings.md) |
+| 页面            | 说明               | 文档                                              |
+| --------------- | ------------------ | ------------------------------------------------- |
+| Dashboard       | 数据概览和统计卡片 | [Dashboard](docs/design/dashboard.md)             |
+| AI Workbench    | AI 辅助工作台      | [AI Workbench](docs/design/ai-workbench.md)       |
+| Flow Editor     | 流程编辑器         | [Flow Editor](docs/design/flow-editor.md)         |
+| Master-Detail   | 主子表 CRUD        | [Master-Detail](docs/design/master-detail.md)     |
+| Layout Settings | 布局设置           | [Layout Settings](docs/design/layout-settings.md) |
 
 ## 快速开始
 
@@ -119,7 +121,7 @@ pnpm dev
 
 `libs/*.tgz` 是仓库状态的一部分（随 git 提交），`pnpm install` 无需兄弟仓库在场即可完成安装和构建。
 
-本地访问：`http://localhost:5173`
+本地访问：`http://localhost:4173`
 
 ### 2. 常用命令
 
@@ -188,7 +190,7 @@ pnpm test:e2e --list                       # 列出所有测试（不运行）
 pnpm generate:extension
 ```
 
-查看文档：[Extension 生成器](docs/22-extension-generator.md)
+查看文档：[Extension 生成器](docs/examples/extension-generator.md)
 
 ### 本地联调
 
@@ -203,15 +205,15 @@ VITE_ENABLE_MOCK=true
 VITE_DEMO_EXTENSION_ALIAS_PATH=../external-extension/src/index.ts
 ```
 
-查看详情：[Extension 系统 - 调试与部署](docs/15-extension-system.md#73-调试与部署)
+查看详情：[Extension 系统 - 调试与部署](docs/design/extension-system.md#73-调试与部署)
 
 ## 文档索引
 
-- [文档索引](docs/00-index.md)
+- [文档索引](docs/index.md)
 - [构建指南](docs/references/build-guide.md)
-- [Mock 数据说明](docs/07-mock-data.md)
-- [样式与交互规则](docs/09-style-interaction-guidelines.md)
-- [后端联调指南](docs/16-backend-integration.md)
+- [Mock 数据说明](docs/references/mock-data.md)
+- [样式与交互规则](docs/references/style-interaction-guidelines.md)
+- [后端联调指南](docs/design/backend-integration.md)
 
 ## 技术栈
 
@@ -235,7 +237,7 @@ VITE_DEMO_EXTENSION_ALIAS_PATH=../external-extension/src/index.ts
 
 - 使用 `pnpm` 脚本进行跨 workspace 工作
 - 保持相关包的 `pnpm typecheck`、`pnpm build`、`pnpm test`、`pnpm lint` 通过
-- 遵循[样式与交互规则](docs/09-style-interaction-guidelines.md)
+- 遵循[样式与交互规则](docs/references/style-interaction-guidelines.md)
 
 ## 许可证
 

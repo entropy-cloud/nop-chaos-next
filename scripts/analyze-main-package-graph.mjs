@@ -70,6 +70,29 @@ function detectPackageName(context, specifier) {
   return null;
 }
 
+/**
+ * Map an absolute file path to the deepest workspace package that contains it.
+ * Used to catch cross-package escapes expressed as relative specifiers
+ * (e.g. `import '../../packages/x/src/styles.css'`), which `detectPackageName`
+ * cannot see because it only matches bare workspace package names.
+ */
+function resolveWorkspacePackageForPath(context, filePath) {
+  const normalizedFilePath = path.resolve(filePath);
+  let best = null;
+
+  for (const entry of context.workspacePackages) {
+    const relative = path.relative(entry.directory, normalizedFilePath);
+
+    if (relative && !relative.startsWith('..') && !path.isAbsolute(relative)) {
+      if (!best || entry.directory.length > best.directory.length) {
+        best = entry;
+      }
+    }
+  }
+
+  return best;
+}
+
 function detectCycles(graph) {
   const visited = new Set();
   const active = new Set();
@@ -148,6 +171,23 @@ for (const entry of context.workspacePackages) {
     const specifiers = extractSpecifiers(sourceText);
 
     for (const specifier of specifiers) {
+      if (specifier.startsWith('.')) {
+        // Relative escape into another workspace package (e.g.
+        // `import '../../packages/x/src/styles.css'`): `detectPackageName`
+        // only matches bare package names, so resolve the path instead.
+        const targetFile = path.resolve(path.dirname(filePath), specifier);
+        const targetPackage = resolveWorkspacePackageForPath(context, targetFile);
+
+        if (targetPackage && targetPackage.name !== entry.name) {
+          deepImportViolations.push({
+            sourcePackage: entry.name,
+            targetPackage: targetPackage.name,
+            specifier,
+            filePath: path.relative(repoRoot, filePath).replace(/\\/g, '/'),
+          });
+        }
+      }
+
       if (specifier.includes('/src/')) {
         const targetPackageName = detectPackageName(context, specifier);
 

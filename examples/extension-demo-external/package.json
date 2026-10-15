@@ -17,17 +17,12 @@
   },
   "dependencies": {
     "@nop-chaos/extension-dev": "file:./sdks/nop-chaos-extension-dev-0.1.0.tgz",
-    "@nop-chaos/flux": "file:./sdks/nop-chaos-flux-0.1.0.tgz",
     "@nop-chaos/shared": "file:./sdks/nop-chaos-shared-0.1.0.tgz",
-    "@nop-chaos/tailwind-preset": "file:./sdks/nop-chaos-tailwind-preset-0.1.0.tgz",
-    "@nop-chaos/theme-tokens": "file:./sdks/nop-chaos-theme-tokens-0.1.0.tgz",
-    "@nop-chaos/ui": "file:./sdks/nop-chaos-ui-0.1.0.tgz",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "peerDependencies": {
     "@nop-chaos/shared": "*",
-    "@nop-chaos/ui": "*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

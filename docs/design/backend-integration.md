@@ -70,7 +70,6 @@
 当前代表性实现：
 
 - `apps/main/src/pages/dashboard/index.tsx`
-- `apps/main/src/pages/plugins/management/index.tsx`
 - `apps/main/src/pages/flow-editor/index.tsx`
 - `apps/main/src/pages/data-management/master-detail/[id]/index.tsx`
 

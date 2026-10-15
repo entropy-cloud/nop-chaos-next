@@ -1,6 +1,6 @@
 # Package Exports Spec
 
-> Last updated: 2026-05-16
+> Last updated: 2026-10-16
 
 ## Overview
 
@@ -22,11 +22,13 @@ These packages use `"build": "tsc -p tsconfig.json --noEmit"` (type-check only, 
 
 **Packages using src-style exports:**
 
-| Package                     | Rationale                                      |
-| --------------------------- | ---------------------------------------------- |
-| `@nop-chaos/shared`         | Pure types and utilities; leaf dependency      |
-| `@nop-chaos/core`           | Shell components and helpers; consumed by apps |
-| `@nop-chaos/extension-host` | Extension loading and runtime config           |
+| Package                     | Rationale                                                              |
+| --------------------------- | ---------------------------------------------------------------------- |
+| `@nop-chaos/shared`         | Pure types and utilities; leaf dependency                              |
+| `@nop-chaos/core`           | Shell components and helpers; consumed by apps                         |
+| `@nop-chaos/extension-host` | Extension loading and runtime config                                   |
+| `@nop-chaos/e2e-shared`     | Playwright adapters/fixtures; consumed by tests                        |
+| `@nop-chaos/extension-dev`  | Zero-source extension tooling (`src/index.mjs` + hand-written `.d.ts`) |
 
 ## Strategy B: dist-style exports (build step required)
 
@@ -48,11 +50,13 @@ These packages use a build script that compiles TypeScript to JS and copies/asse
 
 **Packages using dist-style exports:**
 
-| Package                      | Build artifact                | Rationale                                       |
-| ---------------------------- | ----------------------------- | ----------------------------------------------- |
-| `@nop-chaos/ui`              | Component JS bundle + CSS     | Requires tree-shakeable dist for app bundling   |
-| `@nop-chaos/theme-tokens`    | Token name constants JS + CSS | CSS file is the primary artifact                |
-| `@nop-chaos/tailwind-preset` | Tailwind config JS            | Consumed by Tailwind runtime, not TS references |
+| Package                                   | Build artifact                | Rationale                                                                                 |
+| ----------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `@nop-chaos/ui`                           | Component JS bundle + CSS     | Requires tree-shakeable dist for app bundling（源码位于 `flux-lib/ui`，非 `packages/ui`） |
+| `@nop-chaos/theme-tokens`                 | Token name constants JS + CSS | CSS file is the primary artifact                                                          |
+| `@nop-chaos/tailwind-preset`              | Tailwind config JS            | Consumed by Tailwind runtime, not TS references                                           |
+| `@nop-chaos/delta-merge`                  | Compiled JS + declarations    | Hybrid: `types` → `dist/index.d.ts`, `default` → `dist/index.js`                          |
+| `@nop-chaos/vite-plugin-prototype-server` | Compiled JS + declarations    | Hybrid, same shape as `delta-merge`                                                       |
 
 ## peerDependency Strategy
 

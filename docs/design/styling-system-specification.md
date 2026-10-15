@@ -11,7 +11,7 @@
 
 | 层级     | 技术                           | 包                                      | 说明                                       |
 | -------- | ------------------------------ | --------------------------------------- | ------------------------------------------ |
-| 样式基础 | Tailwind CSS v4                | `tailwindcss@^4.2.2`                    | 原子化 CSS，项目唯一样式语言               |
+| 样式基础 | Tailwind CSS v4                | `tailwindcss@^4.3.3`                    | 原子化 CSS，项目唯一样式语言               |
 | 组件原语 | @base-ui/react                 | `@base-ui/react@^1.3.0`                 | 无头组件原语（非 @radix-ui）               |
 | 变体系统 | class-variance-authority (CVA) | `class-variance-authority@^0.7.1`       | 组件变体/尺寸定义                          |
 | 类名合并 | clsx + tailwind-merge          | `clsx@^2.1.1` + `tailwind-merge@^3.5.0` | 通过 `cn()` 工具函数统一                   |
@@ -170,15 +170,16 @@ apps/main/tailwind.config.ts            ← 应用级配置
 ```typescript
 // 关键配置项
 {
-  darkMode: ['class', '.dark'],
+  darkMode: ['selector', '[data-mode="dark"]'],
   theme: {
     extend: {
       colors: {
-        // 所有颜色通过 CSS 变量映射
+        // 所有颜色通过 CSS 变量映射；关键语义色使用双轨 fallback
         border: 'hsl(var(--border))',
         primary: { DEFAULT: 'hsl(var(--primary))', foreground: 'hsl(var(--primary-foreground))' },
-        // ... 完整的语义色映射
-        destructive: { DEFAULT: 'hsl(var(--danger))', foreground: 'hsl(var(--primary-foreground))' },
+        // 完整色集合还包含 danger / info / popover / sidebar 分组，
+        // 且 destructive 等走双轨 fallback（如 `hsl(var(--destructive, var(--danger)))`）
+        destructive: 'hsl(var(--destructive, var(--danger)))',
         success: 'hsl(var(--success))',
         warning: 'hsl(var(--warning))',
       },
@@ -217,22 +218,23 @@ const config: Config = {
 };
 ```
 
-### 3.4 首屏资源加载合同
+### 3.2 首屏资源加载合同
 
-- `apps/main/index.html` 对 Google Fonts 使用 `preconnect` + `preload as=style` + `media="print" onload` 的非阻塞加载模式
-- Font Awesome 也使用同样的非阻塞样式加载，不再同步阻塞首屏解析
+- `apps/main/index.html` 以 `preload as=style` + `media="print" onload="this.media='all'"` 非阻塞加载 Font Awesome 图标样式（`/vendor/fontawesome/all.min.css`）
+- 当前 `index.html` 不加载 Google Fonts；如需引入，应沿用同样的“非阻塞优先”加载策略
 - 这些资源策略属于当前主应用的 live baseline，后续替换字体或图标方案时应保持“非阻塞优先”的同级合同
 
-### 3.2 Tailwind v4 CSS 入口
+### 3.3 Tailwind v4 CSS 入口
 
 ```css
 /* apps/main/src/styles/tailwind.css */
 @import 'tailwindcss';
 @config '../../tailwind.config.ts';
 @source '../../../../flux-lib/ui'; /* 补充扫描共享 UI 源码 */
+@source '../../node_modules/@nop-chaos/flux/dist'; /* 扫描 flux 引擎产物中的类名 */
 ```
 
-### 3.3 自定义工具类
+### 3.4 自定义工具类
 
 定义在 `apps/main/src/styles/index.css` 的 `@layer utilities` 中：
 
@@ -243,7 +245,7 @@ const config: Config = {
 | `.theme-blob` / `.blob-a/b/c`            | 动态背景渐变装饰                          |
 | `.menu-scroll` / `.menu-scroll-expanded` | 菜单滚动条控制                            |
 | `.tab-strip` / `.tab-item`               | 标签页导航工具                            |
-| `.meta_text` / `.eyebrow-text`           | 元信息文本样式                            |
+| `.eyebrow-text` / `.text-balance`        | 元信息文本样式                            |
 
 ---
 
@@ -381,9 +383,9 @@ import { getTableRowClassName } from '@nop-chaos/ui'
 
 ### 5.1 实现方式
 
-通过在 `<html>` 根元素上切换 `.dark` 类和 `data-mode='dark'` 属性实现。
+通过在 `<html>` 根元素上切换 `data-mode='dark'` 属性实现。
 
-- Tailwind 使用 `darkMode: ['class', '.dark']`
+- Tailwind 使用 `darkMode: ['selector', '[data-mode="dark"]']`（旧 `['class', '.dark']` 约定已停用；`applyThemeToDocument` 仍写 `.dark` 类仅为兼容第三方选择器）
 - 组件中使用 `dark:` 前缀定义暗色样式
 - CSS 变量通过 `:root[data-mode='dark']` 选择器自动切换值
 
@@ -514,16 +516,16 @@ apps/main/src/styles/index.css            ← 应用级工具类和覆盖
 
 ### 10.1 当前状态
 
-| 方面              | 状态      | 说明                               |
-| ----------------- | --------- | ---------------------------------- |
-| Tailwind CSS 配置 | ✅ 正确   | v4 + 共享预设 + 语义色映射         |
-| cn() 工具函数     | ✅ 正确   | clsx + tailwind-merge，标准实现    |
-| CVA 变体系统      | ✅ 正确   | 12+ 组件使用 CVA 定义变体          |
-| data-slot 标记    | ✅ 正确   | 49+ 组件使用 data-slot             |
-| 暗色模式          | ✅ 正确   | darkMode class 策略 + CSS 变量双轨 |
-| 组件原语          | ⚠️ 不同   | 使用 @base-ui/react 替代 @radix-ui |
-| components.json   | ❌ 不存在 | 不使用 shadcn CLI，组件手动维护    |
-| 文档一致性        | ⚠️ 需更新 | 部分文档仍提及 @radix-ui           |
+| 方面              | 状态      | 说明                                  |
+| ----------------- | --------- | ------------------------------------- |
+| Tailwind CSS 配置 | ✅ 正确   | v4 + 共享预设 + 语义色映射            |
+| cn() 工具函数     | ✅ 正确   | clsx + tailwind-merge，标准实现       |
+| CVA 变体系统      | ✅ 正确   | 12+ 组件使用 CVA 定义变体             |
+| data-slot 标记    | ✅ 正确   | 49+ 组件使用 data-slot                |
+| 暗色模式          | ✅ 正确   | darkMode selector 策略 + CSS 变量双轨 |
+| 组件原语          | ⚠️ 不同   | 使用 @base-ui/react 替代 @radix-ui    |
+| components.json   | ❌ 不存在 | 不使用 shadcn CLI，组件手动维护       |
+| 文档一致性        | ⚠️ 需更新 | 部分文档仍提及 @radix-ui              |
 
 ### 10.2 关于 @base-ui/react 替代 @radix-ui
 
@@ -559,6 +561,6 @@ apps/main/src/styles/index.css            ← 应用级工具类和覆盖
 
 ## 相关文档
 
-- `docs/09-style-interaction-guidelines.md` — 交互反馈与布局规则
+- `docs/references/style-interaction-guidelines.md` — 交互反馈与布局规则
 - `nop-chaos-flux/docs/architecture/styling-system.md` — 参考设计（语义 props、classAliases）
 - `nop-chaos-flux/docs/architecture/theme-compatibility.md` — 参考设计（主题兼容性）

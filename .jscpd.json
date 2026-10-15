@@ -11,9 +11,11 @@
     "**/__tests__/**",
     "**/coverage/**",
     "**/.turbo/**",
-    "**/test-results/**"
+    "**/test-results/**",
+    "**/sdks/**",
+    "examples/extension-demo-external/extension-host-shell-plugin.mjs"
   ],
-  "threshold": 0,
+  "threshold": 1.5,
   "reporters": ["console"],
   "silent": false,
   "absolute": true

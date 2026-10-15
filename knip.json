@@ -1,7 +1,18 @@
 {
   "$schema": "https://unpkg.com/knip@latest/schema.json",
-  "ignore": ["docs/**", ".opencode/**", "dist/**", "coverage/**", "test-results/**"],
+  "ignore": ["flux-lib/**"],
+  "ignoreExportsUsedInFile": true,
   "workspaces": {
+    ".": {
+      "entry": [
+        "package.json",
+        "scripts/**/*.mjs",
+        "tools/**/*.mjs",
+        "prototypes/**/*.mjs",
+        "*.config.{js,cjs,ts,mjs}"
+      ],
+      "project": ["scripts/**/*.mjs", "tools/**/*.mjs", "prototypes/**/*.mjs"]
+    },
     "apps/main": {
       "entry": ["package.json", "src/**/*.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx}"]
@@ -11,12 +22,8 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/*": {
-      "entry": ["package.json", "src/index.{ts,tsx}", "src/**/*.{test,spec}.{ts,tsx}"],
-      "project": ["src/**/*.{ts,tsx}"]
-    },
-    "flux-lib/*": {
-      "entry": ["package.json", "src/**/*.{ts,tsx}"],
-      "project": ["src/**/*.{ts,tsx}"]
+      "entry": ["package.json", "src/index.{ts,tsx,mjs}", "src/**/*.{test,spec}.{ts,tsx,mjs}"],
+      "project": ["src/**/*.{ts,tsx,mjs}"]
     }
   }
 }

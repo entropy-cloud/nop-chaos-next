@@ -23,10 +23,10 @@
 
 ### 1.2 三类受众
 
-| 受众                            | 工作内容                                          | 入口文档                                           |
-| ------------------------------- | ------------------------------------------------- | -------------------------------------------------- |
-| **业务应用开发者**              | 编写 Flux JSON Schema，配置后端菜单和 schemaPath  | [backend-integration.md](./backend-integration.md) |
-| **平台团队 / Extension 开发者** | 定制 shell 品牌、主题、语言、系统页、注入插件清单 | [extension-system.md](./extension-system.md)       |
+| 受众                            | 工作内容                                         | 入口文档                                           |
+| ------------------------------- | ------------------------------------------------ | -------------------------------------------------- |
+| **业务应用开发者**              | 编写 Flux JSON Schema，配置后端菜单和 schemaPath | [backend-integration.md](./backend-integration.md) |
+| **平台团队 / Extension 开发者** | 定制 shell 品牌、主题、语言、系统页、用户菜单    | [extension-system.md](./extension-system.md)       |
 
 ---
 
@@ -99,7 +99,6 @@ Extension 在壳启动时加载一次，用于注入配置和资源，不涉及�
 - 主题和样式资源
 - 语言和 i18n 资源
 - 内置页面注册和系统页替换
-- 插件清单声明
 - 认证配置
 - 左下角用户菜单扩展
 
@@ -116,14 +115,15 @@ interface MenuItem {
   titleKey?: string;
   path: string;
   icon?: string;
+  badge?: string;
   children?: MenuItem[];
   pageType: 'builtin' | 'flux' | 'iframe' | 'external';
   componentId?: string; // builtin 页面 ID
-  schemaPath?: string; // flux 页面的后端 schema 路径
   schemaPath?: string; // Flux schema 接口路径
   frameSrc?: string; // iframe 的 src
   externalUrl?: string; // 外链 URL
   roles?: string[]; // 权限角色
+  sort?: number; // 菜单排序
   hideInMenu?: boolean; // 是否在侧栏隐藏（但路由仍存在）
 }
 ```

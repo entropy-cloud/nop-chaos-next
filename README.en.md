@@ -83,38 +83,23 @@ Extensions are the host application's configuration mechanism, injecting:
 - Language and i18n resources
 - Menu extensions
 - Built-in page registration
-- Plugin manifest declarations
 - Authentication configuration
 
 Extensions are loaded once at startup for configuration and resource injection.
 
-**Learn more**: [Extension System](docs/15-extension-system.md)
+**Learn more**: [Extension System](docs/design/extension-system.md)
 
-### 2. Plugin System
-
-Plugins are page-level extensions loaded remotely via SystemJS:
-
-- Independent page rendering logic
-- Independent build and deployment
-- Runtime loading and unloading
-- Isolated communication with the host
-
-Plugins are suited for business pages, workbenches, and admin interfaces that require independent development and deployment.
-
-**Learn more**: [Plugin Dev Guide](docs/08-plugin-dev-guide.md)
-
-### 3. Built-in Page Templates
+### 2. Built-in Page Templates
 
 The project provides complete business page templates:
 
-| Page              | Description                  | Docs                                          |
-| ----------------- | ---------------------------- | --------------------------------------------- |
-| Dashboard         | Data overview and stat cards | [Dashboard](docs/01-dashboard.md)             |
-| AI Workbench      | AI-assisted workbench        | [AI Workbench](docs/02-ai-workbench.md)       |
-| Flow Editor       | Flow editor                  | [Flow Editor](docs/03-flow-editor.md)         |
-| Master-Detail     | Master-detail CRUD           | [Master-Detail](docs/04-master-detail.md)     |
-| Plugin Management | Plugin management page       | [Plugin System](docs/05-plugin-system.md)     |
-| Layout Settings   | Layout settings              | [Layout Settings](docs/06-layout-settings.md) |
+| Page            | Description                  | Docs                                              |
+| --------------- | ---------------------------- | ------------------------------------------------- |
+| Dashboard       | Data overview and stat cards | [Dashboard](docs/design/dashboard.md)             |
+| AI Workbench    | AI-assisted workbench        | [AI Workbench](docs/design/ai-workbench.md)       |
+| Flow Editor     | Flow editor                  | [Flow Editor](docs/design/flow-editor.md)         |
+| Master-Detail   | Master-detail CRUD           | [Master-Detail](docs/design/master-detail.md)     |
+| Layout Settings | Layout settings              | [Layout Settings](docs/design/layout-settings.md) |
 
 ## Quick Start
 
@@ -135,7 +120,7 @@ pnpm dev
 
 `libs/*.tgz` is committed repository state, so `pnpm install` works without sibling repos present.
 
-Local playground: `http://localhost:5173`
+Local playground: `http://localhost:4173`
 
 ### 2. Common commands
 
@@ -176,7 +161,7 @@ Create a new extension:
 pnpm generate:extension
 ```
 
-See [Extension Generator](docs/22-extension-generator.md) for details.
+See [Extension Generator](docs/examples/extension-generator.md) for details.
 
 ### Local debugging
 
@@ -191,15 +176,15 @@ VITE_ENABLE_MOCK=true
 VITE_DEMO_EXTENSION_ALIAS_PATH=../external-extension/src/index.ts
 ```
 
-See [Extension System - Debug & Deploy](docs/15-extension-system.md#73-调试与部署) for details.
+See [Extension System - Debug & Deploy](docs/design/extension-system.md#73-调试与部署) for details.
 
-## Plugin Development
+## Extension Development
 
-See the complete [Plugin Dev Guide](docs/08-plugin-dev-guide.md).
+See the [Extension System](docs/design/extension-system.md) design doc.
 
-### Plugin example
+### Extension example
 
-The project includes a complete plugin example:
+The project includes a complete extension example:
 
 ```bash
 pnpm dev:extensions
@@ -209,11 +194,11 @@ Example location: `examples/extension-demo/`
 
 ## Documentation Index
 
-- [Docs Index](docs/00-index.md)
+- [Docs Index](docs/index.md)
 - [Build Guide](docs/references/build-guide.md)
-- [Mock Data](docs/07-mock-data.md)
-- [Style & Interaction Guidelines](docs/09-style-interaction-guidelines.md)
-- [Backend Integration](docs/16-backend-integration.md)
+- [Mock Data](docs/references/mock-data.md)
+- [Style & Interaction Guidelines](docs/references/style-interaction-guidelines.md)
+- [Backend Integration](docs/design/backend-integration.md)
 
 ## Tech Stack
 
@@ -225,11 +210,11 @@ Example location: `examples/extension-demo/`
 - **i18n**: i18next
 - **Charts**: Recharts
 - **Testing**: Vitest, Playwright
-- **Plugins**: SystemJS
+- **Extension loading**: SystemJS / ESM with host shared-module import map
 
 ## Project Status
 
-- Suited for: enterprise application development, plugin architecture, multi-tenant systems
+- Suited for: enterprise application development, extension architecture, multi-tenant systems
 - Current status: active development, includes complete business page templates
 - Main entry: `apps/main`
 
@@ -237,7 +222,7 @@ Example location: `examples/extension-demo/`
 
 - Use `pnpm` scripts for cross-workspace operations
 - Keep `pnpm typecheck`, `pnpm build`, `pnpm test`, `pnpm lint` passing for relevant packages
-- Follow the [Style & Interaction Guidelines](docs/09-style-interaction-guidelines.md)
+- Follow the [Style & Interaction Guidelines](docs/references/style-interaction-guidelines.md)
 
 ## License
 

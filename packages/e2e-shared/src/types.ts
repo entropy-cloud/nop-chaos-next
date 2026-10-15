@@ -2,7 +2,6 @@ import type { Locator, Page } from '@playwright/test';
 
 export const DEFAULT_LIST_TIMEOUT = 15_000;
 export const DEFAULT_DIALOG_TIMEOUT = 15_000;
-export const DEFAULT_NAV_TIMEOUT = 30_000;
 
 /** host 为 flux 单引擎；类型保留仅为下游兼容，恒为 'flux'。 */
 export type EngineType = 'flux';
