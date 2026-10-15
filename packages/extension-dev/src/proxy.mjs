@@ -115,7 +115,9 @@ export function startDevInHostProxy({
           });
           upstreamRes.on('end', () => {
             const body = Buffer.concat(chunks);
-            const encoding = String(upstreamRes.headers['content-encoding'] ?? 'identity').toLowerCase();
+            const encoding = String(
+              upstreamRes.headers['content-encoding'] ?? 'identity',
+            ).toLowerCase();
 
             /** @type {Buffer} */
             let decoded;
@@ -127,7 +129,9 @@ export function startDevInHostProxy({
               logger.error(`[dev-in-host] failed to decode ${req.url}: ${message}`);
               if (!res.headersSent) {
                 res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
-                res.end(`[nop-extension-dev] failed to decode HTML response (${encoding}): ${message}`);
+                res.end(
+                  `[nop-extension-dev] failed to decode HTML response (${encoding}): ${message}`,
+                );
               } else {
                 res.destroy();
               }

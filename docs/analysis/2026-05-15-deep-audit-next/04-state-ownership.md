@@ -84,7 +84,9 @@
       setNodes(cloneNodes(normalizedNodes));
       setEdges(cloneEdges(normalizedEdges));
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [fitView, id, initializeHistory]);
   ```
 - **严重程度**: P2
@@ -104,7 +106,7 @@
     const sources = getExtensionSources();
     // 没有 didBootstrap 防护...
     const loaded = await loadExtensions({ sources, context: { logger } });
-    applyExtensionDefinitions(loaded);  // 重复调用会重复注册
+    applyExtensionDefinitions(loaded); // 重复调用会重复注册
     setLoadedExtensions(loaded);
     applyDocumentBranding(loaded);
   }
@@ -123,7 +125,7 @@
   ```ts
   // useShellConfig.ts
   export function useShellConfig() {
-    return getShellRuntimeConfig();  // 静态快照，没有订阅
+    return getShellRuntimeConfig(); // 静态快照，没有订阅
   }
   ```
   ```ts

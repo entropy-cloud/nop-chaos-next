@@ -46,7 +46,11 @@ for (const entry of allFiles) {
 }
 
 // Copy specific support files
-for (const file of ['version-manifest.json', 'setup-extension.mjs', 'extension-host-shell-plugin.mjs']) {
+for (const file of [
+  'version-manifest.json',
+  'setup-extension.mjs',
+  'extension-host-shell-plugin.mjs',
+]) {
   if (existsSync(join(sourceSdks, file))) {
     cpSync(join(sourceSdks, file), join(targetSdks, file));
     console.log(`  + ${file}`);

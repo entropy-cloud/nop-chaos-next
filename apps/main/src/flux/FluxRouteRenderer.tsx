@@ -72,10 +72,12 @@ export function FluxRouteRenderer({ schemaPath, title }: FluxRouteRendererProps)
     const controller = new AbortController();
 
     void fetchFluxPage(schemaPath, controller.signal)
-      .then((value) => applyPageTransformers(value, {
-        schemaPath,
-        pageType: 'flux',
-      }))
+      .then((value) =>
+        applyPageTransformers(value, {
+          schemaPath,
+          pageType: 'flux',
+        }),
+      )
       .then((transformed) => {
         setResolvedSchemaPath(schemaPath);
         setSchema(transformed);

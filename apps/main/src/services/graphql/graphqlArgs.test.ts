@@ -33,33 +33,33 @@ describe('defaultArgBuilders', () => {
     });
 
     it('returns false for "n" string', () => {
-      expect(defaultArgBuilders.Boolean!({ flag: 'n' }, { name: 'flag', type: 'Boolean' }, opts)).toBe(
-        false,
-      );
+      expect(
+        defaultArgBuilders.Boolean!({ flag: 'n' }, { name: 'flag', type: 'Boolean' }, opts),
+      ).toBe(false);
     });
 
     it('returns false for "0" string', () => {
-      expect(defaultArgBuilders.Boolean!({ flag: '0' }, { name: 'flag', type: 'Boolean' }, opts)).toBe(
-        false,
-      );
+      expect(
+        defaultArgBuilders.Boolean!({ flag: '0' }, { name: 'flag', type: 'Boolean' }, opts),
+      ).toBe(false);
     });
 
     it('returns false for "N" string', () => {
-      expect(defaultArgBuilders.Boolean!({ flag: 'N' }, { name: 'flag', type: 'Boolean' }, opts)).toBe(
-        false,
-      );
+      expect(
+        defaultArgBuilders.Boolean!({ flag: 'N' }, { name: 'flag', type: 'Boolean' }, opts),
+      ).toBe(false);
     });
 
     it('returns true for truthy value', () => {
-      expect(defaultArgBuilders.Boolean!({ flag: 'yes' }, { name: 'flag', type: 'Boolean' }, opts)).toBe(
-        true,
-      );
+      expect(
+        defaultArgBuilders.Boolean!({ flag: 'yes' }, { name: 'flag', type: 'Boolean' }, opts),
+      ).toBe(true);
     });
 
     it('returns true for boolean true', () => {
-      expect(defaultArgBuilders.Boolean!({ flag: true }, { name: 'flag', type: 'Boolean' }, opts)).toBe(
-        true,
-      );
+      expect(
+        defaultArgBuilders.Boolean!({ flag: true }, { name: 'flag', type: 'Boolean' }, opts),
+      ).toBe(true);
     });
   });
 
@@ -69,9 +69,9 @@ describe('defaultArgBuilders', () => {
     });
 
     it('parses integer from string', () => {
-      expect(
-        defaultArgBuilders.Int!({ count: '42' }, { name: 'count', type: 'Int' }, opts),
-      ).toBe(42);
+      expect(defaultArgBuilders.Int!({ count: '42' }, { name: 'count', type: 'Int' }, opts)).toBe(
+        42,
+      );
     });
 
     it('parses integer from number', () => {
@@ -95,9 +95,9 @@ describe('defaultArgBuilders', () => {
     });
 
     it('parses float from number', () => {
-      expect(defaultArgBuilders.Float!({ price: 3.14 }, { name: 'price', type: 'Float' }, opts)).toBe(
-        3.14,
-      );
+      expect(
+        defaultArgBuilders.Float!({ price: 3.14 }, { name: 'price', type: 'Float' }, opts),
+      ).toBe(3.14);
     });
   });
 
@@ -107,16 +107,18 @@ describe('defaultArgBuilders', () => {
     });
 
     it('converts value to string', () => {
-      expect(
-        defaultArgBuilders.String!({ name: 42 }, { name: 'name', type: 'String' }, opts),
-      ).toBe('42');
+      expect(defaultArgBuilders.String!({ name: 42 }, { name: 'name', type: 'String' }, opts)).toBe(
+        '42',
+      );
     });
   });
 
   describe('argMap', () => {
     it('returns raw value', () => {
       const data = { obj: { key: 'val' } };
-      expect(defaultArgBuilders.Map!(data, { name: 'obj', type: 'Map' }, opts)).toEqual({ key: 'val' });
+      expect(defaultArgBuilders.Map!(data, { name: 'obj', type: 'Map' }, opts)).toEqual({
+        key: 'val',
+      });
     });
 
     it('returns undefined for missing key', () => {
@@ -139,7 +141,11 @@ describe('defaultArgBuilders', () => {
 
     it('returns array value as-is', () => {
       expect(
-        defaultArgBuilders['[String]']!({ ids: ['a', 'b'] }, { name: 'ids', type: '[String]' }, opts),
+        defaultArgBuilders['[String]']!(
+          { ids: ['a', 'b'] },
+          { name: 'ids', type: '[String]' },
+          opts,
+        ),
       ).toEqual(['a', 'b']);
     });
   });
@@ -286,7 +292,7 @@ describe('normalizePickerLoadOptions', () => {
       { url: '', valueField: 'id', labelField: 'name' },
       'findPage',
     );
-    expect(result.data).toEqual({ 'filter_id__in': ['1', '2'] });
+    expect(result.data).toEqual({ filter_id__in: ['1', '2'] });
     expect(result.selection).toBe('items{id,name}');
   });
 
@@ -296,17 +302,13 @@ describe('normalizePickerLoadOptions', () => {
       { url: '', valueField: 'code' },
       'findPage',
     );
-    expect(result.data).toEqual({ 'filter_code__in': ['a', 'b'] });
+    expect(result.data).toEqual({ filter_code__in: ['a', 'b'] });
     expect(result.selection).toBe('items{code,id}');
   });
 
   it('defaults valueField to id and labelField to id', () => {
-    const result = normalizePickerLoadOptions(
-      { op: 'loadOptions', value: 'x' },
-      opts,
-      'findPage',
-    );
-    expect(result.data).toEqual({ 'filter_id__in': ['x'] });
+    const result = normalizePickerLoadOptions({ op: 'loadOptions', value: 'x' }, opts, 'findPage');
+    expect(result.data).toEqual({ filter_id__in: ['x'] });
     expect(result.selection).toBe('items{id,id}');
   });
 
@@ -316,7 +318,7 @@ describe('normalizePickerLoadOptions', () => {
       { url: '', valueField: 'id', labelField: 'name', delimiter: '|' },
       'findPage',
     );
-    expect(result.data).toEqual({ 'filter_id__in': ['a', 'b'] });
+    expect(result.data).toEqual({ filter_id__in: ['a', 'b'] });
   });
 });
 
@@ -504,6 +506,8 @@ describe('operationRegistry', () => {
 
   it('contains batchModify with two args and explicit builders', () => {
     expect(operationRegistry.batchModify.arguments).toHaveLength(2);
-    expect(operationRegistry.batchModify.arguments.every((a) => typeof a.builder === 'function')).toBe(true);
+    expect(
+      operationRegistry.batchModify.arguments.every((a) => typeof a.builder === 'function'),
+    ).toBe(true);
   });
 });

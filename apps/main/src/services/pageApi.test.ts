@@ -21,7 +21,9 @@ vi.mock('../config/i18n', () => ({
 }));
 
 vi.mock('../config/i18n/languages', async () => {
-  const actual = await vi.importActual<typeof import('../config/i18n/languages')>('../config/i18n/languages');
+  const actual = await vi.importActual<typeof import('../config/i18n/languages')>(
+    '../config/i18n/languages',
+  );
   return actual;
 });
 
@@ -40,7 +42,10 @@ describe('pageApi', () => {
   });
 
   it('caches backend page queries by locale and path', async () => {
-    mockNopRpcRequest.mockResolvedValue({ status: 0, data: { type: 'page', body: [{ type: 'tpl', tpl: 'hello' }] } });
+    mockNopRpcRequest.mockResolvedValue({
+      status: 0,
+      data: { type: 'page', body: [{ type: 'tpl', tpl: 'hello' }] },
+    });
     const { fetchPageSchema } = await import('./pageApi');
 
     const first = await fetchPageSchema('/pages/demo.page.yaml');
@@ -52,7 +57,10 @@ describe('pageApi', () => {
   });
 
   it('separates cached pages by locale', async () => {
-    mockNopRpcRequest.mockResolvedValue({ status: 0, data: { type: 'page', body: [{ type: 'tpl', tpl: 'hello' }] } });
+    mockNopRpcRequest.mockResolvedValue({
+      status: 0,
+      data: { type: 'page', body: [{ type: 'tpl', tpl: 'hello' }] },
+    });
     const { fetchPageSchema } = await import('./pageApi');
 
     await fetchPageSchema('/pages/demo.page.yaml');
@@ -63,7 +71,9 @@ describe('pageApi', () => {
   });
 
   it('does not keep failed backend queries in cache', async () => {
-    mockNopRpcRequest.mockRejectedValueOnce(new Error('boom')).mockResolvedValueOnce({ status: 0, data: { type: 'page' } });
+    mockNopRpcRequest
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockResolvedValueOnce({ status: 0, data: { type: 'page' } });
     const { fetchPageSchema } = await import('./pageApi');
 
     await expect(fetchPageSchema('/pages/demo.page.yaml')).rejects.toThrow('boom');

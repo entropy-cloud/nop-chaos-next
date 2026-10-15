@@ -44,13 +44,13 @@ Quarkus 在 `quarkus:dev` 模式下运行 RPC API + 从 `nop-web-site` JAR 的 `
 
 Vite 配置（`apps/main/vite.config.ts`:89-109）已预设 API 代理：
 
-| 路径（Vite proxy 正则） | 代理目标 |
-|------------------------|---------|
-| `/r` | `http://localhost:8080` |
-| `/graphql` | `http://localhost:8080` |
-| `^/p/` (正则锚点) | `http://localhost:8080` |
-| `^/f/` (正则锚点) | `http://localhost:8080` |
-| `^/q/` (正则锚点) | `http://localhost:8080` |
+| 路径（Vite proxy 正则） | 代理目标                |
+| ----------------------- | ----------------------- |
+| `/r`                    | `http://localhost:8080` |
+| `/graphql`              | `http://localhost:8080` |
+| `^/p/` (正则锚点)       | `http://localhost:8080` |
+| `^/f/` (正则锚点)       | `http://localhost:8080` |
+| `^/q/` (正则锚点)       | `http://localhost:8080` |
 
 这意味着 nop-chaos-next 的 Vite dev server（默认端口 4173）可以独立服务于前端，而 API 调用由 Vite 透明代理到 Quarkus 后端。
 
@@ -81,14 +81,14 @@ nop-entropy-e2e 的浏览器测试逻辑与前端来源无关。测试通过 `pa
 
 ### 环境变量引用
 
-| 变量 | 默认值 | 描述 |
-|------|--------|------|
-| `FRONTEND_DEV_MODE` | (unset) | 设为 `true` 启用开发模式（使用 Vite 提供前端） |
+| 变量                 | 默认值                    | 描述                                                                         |
+| -------------------- | ------------------------- | ---------------------------------------------------------------------------- |
+| `FRONTEND_DEV_MODE`  | (unset)                   | 设为 `true` 启用开发模式（使用 Vite 提供前端）                               |
 | `NOP_CHAOS_NEXT_DIR` | `../../../nop-chaos-next` | 从 e2e package 目录到 nop-chaos-next 仓库根目录的相对路径（仅 dev 模式使用） |
-| `FRONTEND_PORT` | `4173` | Vite dev server 端口（仅 dev 模式使用） |
-| `BASE_URL` | (动态) | 完全覆盖 baseURL（已存在，保持不变） |
-| `SKIP_WEBSERVER` | (unset) | 跳过 web server 启动，使用已运行的外部服务器（已存在） |
-| `PORT` | `8080`/`8081`/`8082` | Quarkus 后端端口（已存在） |
+| `FRONTEND_PORT`      | `4173`                    | Vite dev server 端口（仅 dev 模式使用）                                      |
+| `BASE_URL`           | (动态)                    | 完全覆盖 baseURL（已存在，保持不变）                                         |
+| `SKIP_WEBSERVER`     | (unset)                   | 跳过 web server 启动，使用已运行的外部服务器（已存在）                       |
+| `PORT`               | `8080`/`8081`/`8082`      | Quarkus 后端端口（已存在）                                                   |
 
 ### 配置变化（playwright.config.ts）
 
@@ -107,11 +107,9 @@ const nopChaosNextDir = process.env.NOP_CHAOS_NEXT_DIR || '../../../nop-chaos-ne
 //   - 如果显式设置了 BASE_URL，使用该值
 //   - 否则，dev 模式 → Vite dev server; 非 dev 模式 → Quarkus
 const explicitBaseUrl = process.env.BASE_URL;
-const baseURL = explicitBaseUrl ?? (
-  frontendDevMode
-    ? `http://localhost:${frontendPort}`
-    : `http://localhost:${backendPort}`
-);
+const baseURL =
+  explicitBaseUrl ??
+  (frontendDevMode ? `http://localhost:${frontendPort}` : `http://localhost:${backendPort}`);
 
 export default defineConfig({
   // ... testDir, fullyParallel, workers, timeout, reporter, etc. (unchanged) ...
@@ -124,7 +122,10 @@ export default defineConfig({
   },
 
   webServer: (() => {
-    const servers: Exclude<import('@playwright/test').PlaywrightTestConfig['webServer'], undefined> = [];
+    const servers: Exclude<
+      import('@playwright/test').PlaywrightTestConfig['webServer'],
+      undefined
+    > = [];
 
     // 1. Quarkus backend (always, unless SKIP_WEBSERVER)
     if (!process.env.SKIP_WEBSERVER) {
@@ -153,9 +154,7 @@ export default defineConfig({
     return servers.length > 0 ? servers : undefined;
   })(),
 
-  projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-  ],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });
 ```
 
@@ -231,6 +230,7 @@ FRONTEND_DEV_MODE=true pnpm test:auth
 ```
 
 Playwright 自动：
+
 1. 启动 Quarkus 后端（端口 8080）
 2. 启动 nop-chaos-next Vite dev server（端口 4173）
 3. 设置 `baseURL = http://localhost:4173`
@@ -240,6 +240,7 @@ Playwright 自动：
 ### 工作流 2：预启动 Vite dev server + 后端
 
 终端 1：
+
 ```bash
 cd nop-chaos-next
 pnpm dev
@@ -247,6 +248,7 @@ pnpm dev
 ```
 
 终端 2：
+
 ```bash
 cd nop-entropy-e2e/packages/nop-auth-e2e
 SKIP_WEBSERVER=1 FRONTEND_DEV_MODE=true BASE_URL=http://localhost:4173 pnpm test
@@ -291,6 +293,7 @@ nop-chaos-next e2e                     nop-entropy e2e
 ```
 
 这两种 e2e 层服务于不同目的且相互补充：
+
 - **nop-chaos-next e2e**：测试前端行为、模拟边界、Flux 渲染、CSS 隔离等。纯前端，仅轻量级模拟。
 - **nop-entropy e2e**：测试完整集成——真实后端 + 前端渲染。有状态、数据库回溯、RPC 互操作性。
 - **开发模式桥接**：`FRONTEND_DEV_MODE` 允许 nop-entropy e2e 从 nop-chaos-next 的 Vite dev server 获取前端，弥合纯前端测试和完整集成测试之间的差距，无需完整构建周期。
@@ -300,24 +303,30 @@ nop-chaos-next e2e                     nop-entropy e2e
 实现后，验证包含：
 
 1. **回归：默认模式不变**
+
    ```
    cd nop-entropy-e2e && pnpm test:auth
    ```
+
    必须通过，零配置，使用 nop-web-site JAR 前端。
 
 2. **开发模式：自动启动**
+
    ```
    cd nop-entropy-e2e && FRONTEND_DEV_MODE=true pnpm test:auth
    ```
+
    必须通过，启动 Vite dev server + Quarkus，使用 Vite 前端。
 
 3. **开发模式：外部服务器**
+
    ```
    # Terminal 1: start Vite
    cd nop-chaos-next && pnpm dev
    # Terminal 2: run tests
    cd nop-entropy-e2e && SKIP_WEBSERVER=1 FRONTEND_DEV_MODE=true BASE_URL=http://localhost:4173 pnpm test:auth
    ```
+
    必须通过，使用外部 Vite dev server。
 
 4. **RPC-only 测试不变**

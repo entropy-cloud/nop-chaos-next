@@ -131,8 +131,8 @@ function parseArguments(argv) {
 
 const options = parseArguments(process.argv.slice(2));
 const context = createMainPackageContext(repoRoot);
-const packageEntries = [...context.workspacePackages, ...context.externalPackages].sort((left, right) =>
-  left.name.localeCompare(right.name),
+const packageEntries = [...context.workspacePackages, ...context.externalPackages].sort(
+  (left, right) => left.name.localeCompare(right.name),
 );
 const graph = new Map(packageEntries.map((entry) => [entry.name, new Set()]));
 const edgesBySource = new Map(packageEntries.map((entry) => [entry.name, new Map()]));
@@ -186,12 +186,17 @@ for (const entry of context.workspacePackages) {
 }
 
 const normalizedGraph = new Map(
-  [...graph.entries()].map(([name, dependencies]) => [name, [...dependencies].sort((left, right) => left.localeCompare(right))]),
+  [...graph.entries()].map(([name, dependencies]) => [
+    name,
+    [...dependencies].sort((left, right) => left.localeCompare(right)),
+  ]),
 );
 const workspaceGraph = new Map(
   context.workspacePackages.map((entry) => [
     entry.name,
-    normalizedGraph.get(entry.name)?.filter((dependency) => context.workspaceByName.has(dependency)) ?? [],
+    normalizedGraph
+      .get(entry.name)
+      ?.filter((dependency) => context.workspaceByName.has(dependency)) ?? [],
   ]),
 );
 const cycles = detectCycles(workspaceGraph);
@@ -207,8 +212,12 @@ for (const { name, layer } of layers.layers) {
 const reportLines = [];
 
 reportLines.push('Workspace package dependency layers');
-for (const [layer, names] of [...chunkLayerPlan.entries()].sort((left, right) => left[0] - right[0])) {
-  reportLines.push(`  layer ${layer}: ${names.sort((left, right) => left.localeCompare(right)).join(', ')}`);
+for (const [layer, names] of [...chunkLayerPlan.entries()].sort(
+  (left, right) => left[0] - right[0],
+)) {
+  reportLines.push(
+    `  layer ${layer}: ${names.sort((left, right) => left.localeCompare(right)).join(', ')}`,
+  );
 }
 
 reportLines.push('');
@@ -217,7 +226,9 @@ if (context.externalPackages.length === 0) {
   reportLines.push('  none');
 } else {
   for (const entry of context.externalPackages) {
-    reportLines.push(`  ${entry.name}: ${path.relative(repoRoot, entry.directory).replace(/\\/g, '/')}`);
+    reportLines.push(
+      `  ${entry.name}: ${path.relative(repoRoot, entry.directory).replace(/\\/g, '/')}`,
+    );
   }
 }
 
@@ -225,7 +236,9 @@ reportLines.push('');
 reportLines.push('Workspace import graph');
 for (const entry of context.workspacePackages) {
   const dependencies = normalizedGraph.get(entry.name) ?? [];
-  reportLines.push(`  ${entry.name}: ${dependencies.length === 0 ? 'none' : dependencies.join(', ')}`);
+  reportLines.push(
+    `  ${entry.name}: ${dependencies.length === 0 ? 'none' : dependencies.join(', ')}`,
+  );
 }
 
 reportLines.push('');
@@ -284,6 +297,12 @@ if (options.json) {
   fs.writeFileSync(options.json, JSON.stringify(payload, null, 2));
 }
 
-if (options.check && (cycles.length > 0 || layers.unresolved.length > 0 || deepImportViolations.length > 0 || undeclaredImportViolations.length > 0)) {
+if (
+  options.check &&
+  (cycles.length > 0 ||
+    layers.unresolved.length > 0 ||
+    deepImportViolations.length > 0 ||
+    undeclaredImportViolations.length > 0)
+) {
   process.exit(1);
 }

@@ -127,7 +127,9 @@ export default function FlowEditorPage() {
           ) : null}
           {flowQuery.isError ? (
             <div className="rounded-xl border border-[hsl(var(--danger))] px-4 py-3 text-sm text-[hsl(var(--danger))]">
-              {flowQuery.error instanceof Error ? flowQuery.error.message : t('errors.serverDescription')}
+              {flowQuery.error instanceof Error
+                ? flowQuery.error.message
+                : t('errors.serverDescription')}
             </div>
           ) : null}
 

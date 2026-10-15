@@ -47,8 +47,12 @@ describe('tabStore', () => {
   });
 
   it('activates the next available tab when closing the current tab', () => {
-    useTabStore.getState().openTab({ path: '/settings', title: 'Settings', icon: 'settings', closable: true });
-    useTabStore.getState().openTab({ path: '/settings/theme', title: 'Theme', icon: 'palette', closable: true });
+    useTabStore
+      .getState()
+      .openTab({ path: '/settings', title: 'Settings', icon: 'settings', closable: true });
+    useTabStore
+      .getState()
+      .openTab({ path: '/settings/theme', title: 'Theme', icon: 'palette', closable: true });
 
     const nextPath = useTabStore.getState().closeTab('/settings/theme');
 
@@ -67,8 +71,12 @@ describe('tabStore', () => {
   });
 
   it('keeps only home and selected tab when closing other tabs', () => {
-    useTabStore.getState().openTab({ path: '/settings', title: 'Settings', icon: 'settings', closable: true });
-    useTabStore.getState().openTab({ path: '/settings/theme', title: 'Theme', icon: 'palette', closable: true });
+    useTabStore
+      .getState()
+      .openTab({ path: '/settings', title: 'Settings', icon: 'settings', closable: true });
+    useTabStore
+      .getState()
+      .openTab({ path: '/settings/theme', title: 'Theme', icon: 'palette', closable: true });
 
     useTabStore.getState().closeOtherTabs('/settings');
 
@@ -78,7 +86,9 @@ describe('tabStore', () => {
 
   it('resets to the canonical home tab when closing all tabs', () => {
     homePath.setCurrentHomePath('/settings');
-    useTabStore.getState().openTab({ path: '/settings/theme', title: 'Theme', icon: 'palette', closable: true });
+    useTabStore
+      .getState()
+      .openTab({ path: '/settings/theme', title: 'Theme', icon: 'palette', closable: true });
 
     useTabStore.getState().closeAllTabs();
 

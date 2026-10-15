@@ -231,12 +231,12 @@ getSystemPageComponentId(page: keyof ExtensionSystemPagesConfig): string | undef
 
 多个 extension 按 `order` 排序后归并，后者覆盖前者：
 
-| 字段类型                     | 归并策略            |
-| ---------------------------- | ------------------- |
-| 标量字段（name, logoUrl 等） | 后者覆盖            |
-| i18n 资源                    | 按语言合并          |
-| builtinPages                 | 按 componentId 覆盖 |
-| loginUi 块                   | 后者覆盖（含 `features`） |
+| 字段类型                     | 归并策略                                   |
+| ---------------------------- | ------------------------------------------ |
+| 标量字段（name, logoUrl 等） | 后者覆盖                                   |
+| i18n 资源                    | 按语言合并                                 |
+| builtinPages                 | 按 componentId 覆盖                        |
+| loginUi 块                   | 后者覆盖（含 `features`）                  |
 | shell                        | 后者覆盖（不含内部的 `profiles` 路由字段） |
 
 `userMenuItems` 使用类似 Nop Delta 的同名节点合并语义：
@@ -380,14 +380,14 @@ VITE_DEMO_EXTENSION_ALIAS_PATH=../external-extension/src/index.ts
 }
 ```
 
-| 字段         | 类型       | 必填 | 说明                                   |
-| ------------ | ---------- | ---- | -------------------------------------- |
-| `id`         | `string`   | 是   | Extension 唯一标识                     |
-| `name`       | `string`   | 是   | 显示名称                               |
-| `version`    | `string`   | 否   | 语义版本                               |
-| `description`| `string`   | 否   | 描述                                   |
-| `entry`      | `string`   | 是   | 相对于 extension 根目录的 JS 入口路径  |
-| `styleAssets`| `string[]` | 否   | 相对于 extension 根目录的 CSS 文件路径 |
+| 字段          | 类型       | 必填 | 说明                                   |
+| ------------- | ---------- | ---- | -------------------------------------- |
+| `id`          | `string`   | 是   | Extension 唯一标识                     |
+| `name`        | `string`   | 是   | 显示名称                               |
+| `version`     | `string`   | 否   | 语义版本                               |
+| `description` | `string`   | 否   | 描述                                   |
+| `entry`       | `string`   | 是   | 相对于 extension 根目录的 JS 入口路径  |
+| `styleAssets` | `string[]` | 否   | 相对于 extension 根目录的 CSS 文件路径 |
 
 类型定义：`ExtensionManifest`（`packages/shared/src/types/extension.ts`）
 
@@ -438,8 +438,18 @@ Java 后端（`nop-entropy-master/nop-frontend-support/nop-web/.../IndexHtmlProv
 
 ```html
 <div id="root"></div>
-<link rel="stylesheet" data-nop-extension data-nop-extension-id="example-extension-demo" href="/extensions/example-extension-demo/assets/index-3Z9nCm1K.css" />
-<script type="module" data-nop-extension data-nop-extension-id="example-extension-demo" src="/extensions/example-extension-demo/assets/index-COw24fxy.js"></script>
+<link
+  rel="stylesheet"
+  data-nop-extension
+  data-nop-extension-id="example-extension-demo"
+  href="/extensions/example-extension-demo/assets/index-3Z9nCm1K.css"
+/>
+<script
+  type="module"
+  data-nop-extension
+  data-nop-extension-id="example-extension-demo"
+  src="/extensions/example-extension-demo/assets/index-COw24fxy.js"
+></script>
 ```
 
 > **当前 Java 实现状态**（截至 2026-08-28）：`IndexHtmlProvider` 已实现按 `extension.json` 扫描、按 `nop.web.index-extension-names` 白名单过滤、按顺序渲染 `<link>` / `<script type="module">` 注入占位符。`data-nop-extension` / `data-nop-extension-id` 属性的写入需要在 Java 端补一次补丁（计划在 `nop-entropy-master` 仓库单独拟 plan）；在该补丁落地前，前端 DOM 扫描虽然代码就绪，但生产环境实际不会匹配到任何 `<script>` 标签。Prototype 模式下不受影响：`vite-plugin-prototype-server` 仍然注入 `window.__NOP_EXTENSIONS__` 数组，前端 `getWindowExtensionSources()` 仍按原契约工作。
@@ -478,7 +488,7 @@ export default defineConfig(({ command }) => {
 });
 ```
 
-   关键：`build.rollupOptions.input = 'src/index.ts'`，`format: 'es'`，`entryFileNames: 'assets/index.js'`。这样打包产物是 ESM library (`export default extension`)，而不是 standalone React 页面。
+关键：`build.rollupOptions.input = 'src/index.ts'`，`format: 'es'`，`entryFileNames: 'assets/index.js'`。这样打包产物是 ESM library (`export default extension`)，而不是 standalone React 页面。
 
 2. **`extensionManifestPlugin` 在 entry transform 中扫描 `new URL('./xxx', import.meta.url)` 字面量**，在 `closeBundle` 中把对应资源复制到 `dist/assets/`，并在 `writeBundle` 中写 `extension.json`：
 
@@ -487,7 +497,7 @@ extensionManifestPlugin({
   id: 'example-extension-demo',
   name: 'Harbor Operations Suite',
   version: '0.0.1',
-})
+});
 ```
 
 构建后自动在 `dist/` 目录下生成包含正确哈希文件名的 `extension.json`：
@@ -498,7 +508,11 @@ extensionManifestPlugin({
   "name": "Harbor Operations Suite",
   "version": "0.0.1",
   "entry": "./assets/index.js",
-  "styleAssets": ["./assets/harbor-xxx.css", "./assets/shell-xxx.css", "./assets/component-page-xxx.css"],
+  "styleAssets": [
+    "./assets/harbor-xxx.css",
+    "./assets/shell-xxx.css",
+    "./assets/component-page-xxx.css"
+  ],
   "assets": ["./assets/harbor-mark-xxx.svg"]
 }
 ```
@@ -556,16 +570,16 @@ Java `IndexHtmlProvider` 当前 `appendExtensionHtml()` 实现（截至 2026-08-
 
 ## 9. 相关文件
 
-| 文件                                         | 用途           |
-| -------------------------------------------- | -------------- |
-| `packages/shared/src/types/extension.ts`     | 类型定义       |
-| `packages/shared/src/version.ts`             | HOST_API_VERSION 契约 |
-| `packages/shared/src/plugins/sharedModuleNames.ts` | 共享模块名单（单一来源） |
-| `apps/main/src/extensions/config.ts`         | 扩展发现逻辑   |
-| `packages/extension-host/src/loadExtensions.ts` | 加载逻辑（SystemJS/ESM 入口） |
-| `apps/main/src/extensions/bootstrap.ts`      | 启动引导       |
-| `packages/extension-host/src/runtime.ts`     | 运行时配置     |
-| `packages/extension-dev`                     | 官方开发工具（构建/代理/静态服务/注入/userscript） |
-| `examples/extension-demo`                    | 示例 extension（SystemJS 构建） |
-| `scripts/sync-extension-demo.sh`             | 扩展产物同步脚本 |
-| `docs/design/extension-development-guide.md` | 无宿源码开发指南 |
+| 文件                                               | 用途                                               |
+| -------------------------------------------------- | -------------------------------------------------- |
+| `packages/shared/src/types/extension.ts`           | 类型定义                                           |
+| `packages/shared/src/version.ts`                   | HOST_API_VERSION 契约                              |
+| `packages/shared/src/plugins/sharedModuleNames.ts` | 共享模块名单（单一来源）                           |
+| `apps/main/src/extensions/config.ts`               | 扩展发现逻辑                                       |
+| `packages/extension-host/src/loadExtensions.ts`    | 加载逻辑（SystemJS/ESM 入口）                      |
+| `apps/main/src/extensions/bootstrap.ts`            | 启动引导                                           |
+| `packages/extension-host/src/runtime.ts`           | 运行时配置                                         |
+| `packages/extension-dev`                           | 官方开发工具（构建/代理/静态服务/注入/userscript） |
+| `examples/extension-demo`                          | 示例 extension（SystemJS 构建）                    |
+| `scripts/sync-extension-demo.sh`                   | 扩展产物同步脚本                                   |
+| `docs/design/extension-development-guide.md`       | 无宿源码开发指南                                   |

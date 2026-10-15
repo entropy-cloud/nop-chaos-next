@@ -49,7 +49,7 @@ export default function AIWorkbenchPage() {
   const resizingRef = useRef(false);
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? sessions[0];
   const selectedAssistantId =
-    switchMode === 'current' ? activeSession?.assistantId ?? assistantId : assistantId;
+    switchMode === 'current' ? (activeSession?.assistantId ?? assistantId) : assistantId;
   const currentAssistant =
     assistantCatalog.find((item) => item.id === selectedAssistantId) ?? assistantCatalog[0];
 

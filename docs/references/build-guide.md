@@ -6,11 +6,11 @@
 
 ## 1. Prerequisites
 
-| Tool | Version | Notes |
-|------|---------|-------|
-| Node.js | 20+ | Tested on Node 25 |
-| pnpm | 10.0.0 | Set via `packageManager` field; `corepack enable` recommended |
-| Git | any | |
+| Tool    | Version | Notes                                                         |
+| ------- | ------- | ------------------------------------------------------------- |
+| Node.js | 20+     | Tested on Node 25                                             |
+| pnpm    | 10.0.0  | Set via `packageManager` field; `corepack enable` recommended |
+| Git     | any     |                                                               |
 
 ---
 
@@ -29,8 +29,8 @@
     ...
 ```
 
-| Sibling repo | Integration method | What it provides |
-|-------------|-------------------|------------------|
+| Sibling repo     | Integration method                                                                               | What it provides                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `nop-chaos-flux` | Imported into `libs/*.tgz` via `pnpm import:flux`; optional source sync via `pnpm sync:flux:src` | Flux bundle plus source baselines for `flux-lib/ui`, `packages/theme-tokens`, and `packages/tailwind-preset` |
 
 Without the tgz files in `libs/`, `pnpm install` / `pnpm build` will fail. `flux-lib` remains in-repo so local customization does not require the sibling Flux repo after the baseline is synced.
@@ -81,10 +81,10 @@ pnpm build
 
 `pnpm sync:flux:src` copies three packages from `../nop-chaos-flux/packages/`:
 
-| Source | Destination |
-|--------|------------|
-| `packages/ui/` | `flux-lib/ui/` |
-| `packages/theme-tokens/` | `packages/theme-tokens/` |
+| Source                      | Destination                 |
+| --------------------------- | --------------------------- |
+| `packages/ui/`              | `flux-lib/ui/`              |
+| `packages/theme-tokens/`    | `packages/theme-tokens/`    |
 | `packages/tailwind-preset/` | `packages/tailwind-preset/` |
 
 It also strips upstream test files and refreshes the workspace install, but it is no longer a prerequisite for ordinary `pnpm install` / `pnpm build` once the repo already contains the desired `flux-lib` baseline.
@@ -110,22 +110,22 @@ pnpm dev:main     # Main app only
 
 ### nop-chaos-next (this repo)
 
-| Command | Description |
-|---------|-------------|
-| `pnpm install` | Install all workspace dependencies |
-| `pnpm import:flux` | Build and copy Flux tgz file into `libs/` |
-| `pnpm import:upstreams` | Alias for `pnpm import:flux` |
-| `pnpm refresh:libs` | Refresh lockfile/install from `libs/*.tgz` |
-| `pnpm sync:flux:src` | Sync UI packages from `../nop-chaos-flux` |
-| `pnpm rebuild:flux:build` | Repack Flux, sync Flux packages, then build this repo |
-| `pnpm dev` | Start dev server (all packages) |
-| `pnpm dev:main` | Start main app dev server only |
-| `pnpm build` | Build all packages |
-| `pnpm typecheck` | TypeScript type check |
-| `pnpm lint` | ESLint + source artifact check |
-| `pnpm test` | Unit tests (Vitest) |
-| `pnpm test:e2e` | E2E tests (Playwright) |
-| `pnpm clean:dist-packages` | Clean repo-local `libs/` tgz cache |
+| Command                    | Description                                           |
+| -------------------------- | ----------------------------------------------------- |
+| `pnpm install`             | Install all workspace dependencies                    |
+| `pnpm import:flux`         | Build and copy Flux tgz file into `libs/`             |
+| `pnpm import:upstreams`    | Alias for `pnpm import:flux`                          |
+| `pnpm refresh:libs`        | Refresh lockfile/install from `libs/*.tgz`            |
+| `pnpm sync:flux:src`       | Sync UI packages from `../nop-chaos-flux`             |
+| `pnpm rebuild:flux:build`  | Repack Flux, sync Flux packages, then build this repo |
+| `pnpm dev`                 | Start dev server (all packages)                       |
+| `pnpm dev:main`            | Start main app dev server only                        |
+| `pnpm build`               | Build all packages                                    |
+| `pnpm typecheck`           | TypeScript type check                                 |
+| `pnpm lint`                | ESLint + source artifact check                        |
+| `pnpm test`                | Unit tests (Vitest)                                   |
+| `pnpm test:e2e`            | E2E tests (Playwright)                                |
+| `pnpm clean:dist-packages` | Clean repo-local `libs/` tgz cache                    |
 
 ### nop-chaos-flux (sibling repo)
 
@@ -240,6 +240,7 @@ pnpm test:e2e
 **Cause**: required files under `libs/*.tgz` are missing.
 
 **Fix**:
+
 ```bash
 pnpm import:flux
 pnpm refresh:libs
@@ -250,6 +251,7 @@ pnpm refresh:libs
 **Cause**: `nop-chaos-flux` is not cloned alongside this repo, or the source packages are missing.
 
 **Fix**:
+
 ```bash
 cd /path/to/parent
 git clone https://gitee.com/canonical-entropy/nop-chaos-flux.git

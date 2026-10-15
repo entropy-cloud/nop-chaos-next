@@ -127,7 +127,8 @@ describe('useAuthBootstrap logic (store-level)', () => {
   });
 
   it('ignores stale bootstrap responses after token ownership changes', async () => {
-    let resolveUser: ((value: { id: string; username: string; roles: string[] }) => void) | undefined;
+    let resolveUser:
+      ((value: { id: string; username: string; roles: string[] }) => void) | undefined;
     mockFetchCurrentUser.mockImplementation(
       () =>
         new Promise((resolve) => {

@@ -7,3 +7,8 @@ pnpm-lock.yaml
 packages/*/dist/
 apps/*/dist/
 flux-lib/*/dist/
+
+# flux-lib/* is vendor code synced from the sibling nop-chaos-flux repo
+# (scripts/sync-flux-lib.sh). Its formatting is owned upstream and would be
+# overwritten on the next sync, so the host repo must not rewrite it.
+flux-lib/

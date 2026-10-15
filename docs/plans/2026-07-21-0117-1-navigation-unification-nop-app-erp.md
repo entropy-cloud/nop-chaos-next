@@ -58,7 +58,8 @@ Targets: `../nop-app-erp/tests/e2e/pages/Navigation.ts`, `../nop-app-erp/tests/e
 
 - Item Types: `Fix | Decision | Proof`
 
-    - [x] Identify all files importing from `./Navigation` in nop-app-erp `tests/e2e/`
+  - [x] Identify all files importing from `./Navigation` in nop-app-erp `tests/e2e/`
+
 - [x] Map each call site to the shared Navigation function signature
 - [x] Document divergence between shared and local Navigation implementations
 - [x] Decide adaptation strategy: (a) rewrite local to re-export shared, (b) hybrid local wrapper, (c) update shared and re-sync
@@ -166,5 +167,6 @@ Closure Audit Evidence:
 - nop-app-erp verification: `npx playwright test --list` shows 614 tests with no import errors
 
 Follow-up:
+
 - Running actual e2e tests against a live Quarkus backend (`watch-only residual`, Phase 3.4–3.7)
 - No remaining plan-owned work

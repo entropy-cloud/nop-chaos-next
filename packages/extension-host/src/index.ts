@@ -3,9 +3,9 @@ export {
   unregisterPageTransformer,
   getPageTransformers,
   applyPageTransformers,
-  clearPageTransformers
-} from './pageTransformers'
-export { loadExtensions } from './loadExtensions'
+  clearPageTransformers,
+} from './pageTransformers';
+export { loadExtensions } from './loadExtensions';
 export {
   resolveShellRuntimeConfig,
   mergeExtensionMenus,
@@ -17,11 +17,11 @@ export {
   getShellRuntimeConfig,
   getExtensionDefaultHomePath,
   getSystemPageComponentId,
-  hasMenuOverride
-} from './runtime'
+  hasMenuOverride,
+} from './runtime';
 export type {
   ShellRuntimeConfig,
   ShellBrandingRuntimeConfig,
   ShellLoginUiRuntimeConfig,
-  ShellUserMenuItem
-} from './runtime'
+  ShellUserMenuItem,
+} from './runtime';

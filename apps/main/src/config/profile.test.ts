@@ -9,7 +9,9 @@ import {
   resolveShellProfile,
 } from './profile';
 
-function makeLoaded(extension: Partial<LoadedExtension['extension']> & { id: string }): LoadedExtension {
+function makeLoaded(
+  extension: Partial<LoadedExtension['extension']> & { id: string },
+): LoadedExtension {
   return {
     source: { id: extension.id, load: async () => ({}) },
     extension: extension as LoadedExtension['extension'],
@@ -148,7 +150,10 @@ describe('applyExtensionProfileOverrides', () => {
     resolveShellProfile();
 
     const changed = applyExtensionProfileOverrides([
-      makeLoaded({ id: 'pos-ext', shell: { profiles: { pos: { chromeMode: 'full', siteId: 'pos-terminal' } } } }),
+      makeLoaded({
+        id: 'pos-ext',
+        shell: { profiles: { pos: { chromeMode: 'full', siteId: 'pos-terminal' } } },
+      }),
     ]);
 
     expect(changed).toBe(true);
@@ -163,7 +168,11 @@ describe('applyExtensionProfileOverrides', () => {
 
     applyExtensionProfileOverrides([
       makeLoaded({ id: 'first', order: 1, shell: { profiles: { pos: { siteId: 'first-pos' } } } }),
-      makeLoaded({ id: 'second', order: 2, shell: { profiles: { pos: { siteId: 'second-pos' } } } }),
+      makeLoaded({
+        id: 'second',
+        order: 2,
+        shell: { profiles: { pos: { siteId: 'second-pos' } } },
+      }),
     ]);
 
     expect(getShellProfile().siteId).toBe('second-pos');

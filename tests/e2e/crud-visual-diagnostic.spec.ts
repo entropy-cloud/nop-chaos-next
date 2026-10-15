@@ -5,12 +5,11 @@ const MODE = process.env.PLAYWRIGHT_APP_MODE ?? '';
 const isFlux = MODE === 'flux-prototype';
 
 test.describe('flux CRUD visual diagnostic', () => {
-  test.skip(
-    () => !isFlux,
-    'Requires PLAYWRIGHT_APP_MODE=flux-prototype',
-  );
+  test.skip(() => !isFlux, 'Requires PLAYWRIGHT_APP_MODE=flux-prototype');
 
-  test('inspect header bg / borders / pagination padding / checkbox alignment', async ({ page }) => {
+  test('inspect header bg / borders / pagination padding / checkbox alignment', async ({
+    page,
+  }) => {
     await login(page, { username: 'proto', mockMenuRoutes: false });
     const nav = page.getByRole('navigation', { name: 'Primary navigation' }).first();
     await nav.getByRole('button', { name: '系统管理' }).click();

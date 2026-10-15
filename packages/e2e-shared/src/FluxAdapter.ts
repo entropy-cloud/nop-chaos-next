@@ -140,7 +140,10 @@ export class FluxAdapter implements EngineAdapter {
   async rowAction(row: Locator, actionNamePattern: RegExp): Promise<void> {
     const page = row.page();
     const actionContainer = row.locator('[data-slot="table-actions"]').first();
-    const button = actionContainer.getByRole('button').filter({ hasText: actionNamePattern }).first();
+    const button = actionContainer
+      .getByRole('button')
+      .filter({ hasText: actionNamePattern })
+      .first();
     if (await button.count().then((c) => c > 0)) {
       await button.click();
       return;
@@ -149,7 +152,10 @@ export class FluxAdapter implements EngineAdapter {
     // 操作在"更多"下拉菜单中 → 展开 dropdown，等 `data-open` 契约后点菜单项。
     // 契约（plan 593 C4）：替代旧的"展开后固定 sleep 300ms"——菜单未完全打开时
     // 点击会落空（W5 根因）；等 `[data-open]` 是确定性的。
-    const moreButton = row.getByRole('button').filter({ hasText: /更多|More/ }).first();
+    const moreButton = row
+      .getByRole('button')
+      .filter({ hasText: /更多|More/ })
+      .first();
     if (await moreButton.count().then((c) => c > 0)) {
       await moreButton.click();
       await this.waitForMenuOpen(page);
@@ -283,9 +289,7 @@ export class FluxAdapter implements EngineAdapter {
     if (rendererType !== undefined) {
       if (typeof value === 'boolean') {
         // checkbox / switch：点击 interactive 元素切换 aria-checked
-        const toggle = field
-          .locator('[data-slot="checkbox"], [data-slot="switch"]')
-          .first();
+        const toggle = field.locator('[data-slot="checkbox"], [data-slot="switch"]').first();
         if (await toggle.count().then((c) => c > 0)) {
           const checked = await toggle.getAttribute('aria-checked');
           if ((checked === 'true') !== value) {
@@ -304,7 +308,9 @@ export class FluxAdapter implements EngineAdapter {
 
       // 其余 input 类控件（input-text / textarea / input-number / ...）：
       // fill 触发 React onChange → form store 更新
-      const input = field.locator('input:not([type="checkbox"]):not([type="radio"]), textarea').first();
+      const input = field
+        .locator('input:not([type="checkbox"]):not([type="radio"]), textarea')
+        .first();
       if (await input.count().then((c) => c > 0)) {
         await input.fill(strValue);
         return;
@@ -361,7 +367,12 @@ export class FluxAdapter implements EngineAdapter {
       const isInsideCombobox = await nativeField
         .evaluate((el: Element) => !!el.closest('[role="combobox"]'))
         .catch(() => false);
-      if (tagName === 'INPUT' && inputType !== 'checkbox' && inputType !== 'radio' && !isInsideCombobox) {
+      if (
+        tagName === 'INPUT' &&
+        inputType !== 'checkbox' &&
+        inputType !== 'radio' &&
+        !isInsideCombobox
+      ) {
         await nativeField.fill(strValue);
         return;
       }
@@ -503,10 +514,12 @@ export class FluxAdapter implements EngineAdapter {
     return page.evaluate((val: string) => {
       const openPopup = document.querySelector('[data-slot="combobox-content"][data-open]');
       const scope: ParentNode = openPopup ?? document;
-      const live = Array.from(scope.querySelectorAll('[data-slot="combobox-item"]')).filter((it) => {
-        const r = it.getBoundingClientRect();
-        return r.width > 0 && r.height > 0;
-      });
+      const live = Array.from(scope.querySelectorAll('[data-slot="combobox-item"]')).filter(
+        (it) => {
+          const r = it.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        },
+      );
 
       const byValue = live.find((it) => it.getAttribute('data-value') === val);
       if (byValue) {
@@ -526,14 +539,13 @@ export class FluxAdapter implements EngineAdapter {
   }
 
   submitButton(dialog: Locator): Locator {
-    return dialog.locator('button').filter({ hasText: /确定|确认|保存|Submit|Save|提交/ }).first();
+    return dialog
+      .locator('button')
+      .filter({ hasText: /确定|确认|保存|Submit|Save|提交/ })
+      .first();
   }
 
-  async selectOption(
-    dialog: Locator,
-    fieldLabels: string[],
-    optionTexts: string[],
-  ): Promise<void> {
+  async selectOption(dialog: Locator, fieldLabels: string[], optionTexts: string[]): Promise<void> {
     const page = dialog.page();
 
     for (let i = 0; i < fieldLabels.length; i++) {
@@ -591,7 +603,9 @@ export class FluxAdapter implements EngineAdapter {
     // Flux object-field: find by child label text (case-insensitive)
     return s
       .locator('[data-slot="field-control"].nop-object-field')
-      .filter({ has: s.locator('[data-slot="field-label"]').filter({ hasText: new RegExp(fieldName, 'i') }) })
+      .filter({
+        has: s.locator('[data-slot="field-label"]').filter({ hasText: new RegExp(fieldName, 'i') }),
+      })
       .first();
   }
 
@@ -600,7 +614,9 @@ export class FluxAdapter implements EngineAdapter {
     // Flux array-field: find by label, then locate nth array-field-item
     const container = s
       .locator('[data-slot="field-control"].nop-array-field')
-      .filter({ has: s.locator('[data-slot="field-label"]').filter({ hasText: new RegExp(fieldName, 'i') }) })
+      .filter({
+        has: s.locator('[data-slot="field-label"]').filter({ hasText: new RegExp(fieldName, 'i') }),
+      })
       .first();
     return container.locator('[data-slot="array-field-item"]').nth(index);
   }
@@ -632,7 +648,9 @@ export class FluxAdapter implements EngineAdapter {
         .locator('[data-slot="alert-dialog-content"], [data-slot="dialog-surface"]')
         .first()
         .waitFor({ state: 'visible', timeout: 10_000 });
-      surface = page.locator('[data-slot="alert-dialog-content"], [data-slot="dialog-surface"]').first();
+      surface = page
+        .locator('[data-slot="alert-dialog-content"], [data-slot="dialog-surface"]')
+        .first();
       confirmBtn = page
         .locator('[data-slot="alert-dialog-action"], [data-slot="surface-confirm-submit"]')
         .first();
@@ -662,7 +680,12 @@ export class FluxAdapter implements EngineAdapter {
     const btn = dialog
       .locator('[data-slot="alert-dialog-action"]')
       .last()
-      .or(dialog.getByRole('button').filter({ hasText: /^(确认|确定|OK)$/ }).last());
+      .or(
+        dialog
+          .getByRole('button')
+          .filter({ hasText: /^(确认|确定|OK)$/ })
+          .last(),
+      );
     await btn.click();
     return dialog
       .waitFor({ state: 'detached', timeout: timeoutMs })

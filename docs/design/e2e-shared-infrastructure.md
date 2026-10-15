@@ -8,11 +8,11 @@
 
 Nop 平台生态中有三个独立项目各自维护 E2E 测试：
 
-| 项目 | E2E 目录 | 测试规模 | 前端来源 | 后端 |
-|------|---------|---------|---------|------|
-| **nop-chaos-next** | `tests/e2e/` | ~23 spec | Vite dev / build+preview | Mock (route interception) |
-| **nop-entropy** | `nop-entropy-e2e/` (3 pkg) | ~15 spec | `nop-web-site` JAR (Quarkus) | Quarkus real backend |
-| **nop-app-erp** | `tests/e2e/` | ~180 spec | `app-erp-all` uber-jar（含 `nop-web-site` 依赖） | Quarkus uber-jar real backend |
+| 项目               | E2E 目录                   | 测试规模  | 前端来源                                         | 后端                          |
+| ------------------ | -------------------------- | --------- | ------------------------------------------------ | ----------------------------- |
+| **nop-chaos-next** | `tests/e2e/`               | ~23 spec  | Vite dev / build+preview                         | Mock (route interception)     |
+| **nop-entropy**    | `nop-entropy-e2e/` (3 pkg) | ~15 spec  | `nop-web-site` JAR (Quarkus)                     | Quarkus real backend          |
+| **nop-app-erp**    | `tests/e2e/`               | ~180 spec | `app-erp-all` uber-jar（含 `nop-web-site` 依赖） | Quarkus uber-jar real backend |
 
 三个项目存在大量重复的基础设施代码——页面交互的定位器逻辑、渲染引擎的 DOM 差异、登录认证、RPC/GraphQL 客户端，需要一个统一抽象层。
 
@@ -115,9 +115,9 @@ export interface EngineAdapter {
 
 // types.ts — 配置
 export interface CrudPageConfig {
-  entityRoute: string;     // hash 路由段，如 "NopAuthUser"
-  entityName?: string;     // GraphQL 实体名（与 entityRoute 不同时设置）
-  domain?: string;         // 业务域（用于日志、筛选）
+  entityRoute: string; // hash 路由段，如 "NopAuthUser"
+  entityName?: string; // GraphQL 实体名（与 entityRoute 不同时设置）
+  domain?: string; // 业务域（用于日志、筛选）
   engine?: EngineAdapter;
   columnHeaders?: string[];
 }
@@ -125,19 +125,19 @@ export interface CrudPageConfig {
 
 ### 引擎选择器分界（FluxAdapter）
 
-| 交互 | Flux 适配器 |
-|------|------------|
-| CRUD 容器 | `[data-slot="crud-table"]` |
-| 表格 | `[data-slot="crud-table"] .nop-table` |
-| 行 | `tbody tr[data-slot="table-row"]` |
-| 单元格 | `[data-field="fieldName"]` |
-| 新增按钮 | `[data-testid="btn-add"]` |
-| 行操作 | `getByRole('button')` / `data-testid` |
-| 对话框 | `[data-slot="dialog-surface"]` |
-| 表单字段 | `getByLabel('Field Label')` |
-| 提交按钮 | `getByRole('button', { name: /确定|确认|保存|Confirm|Save/ })` |
-| 下拉选择 | `getByRole('option')` |
-| 日期输入 | `getByLabel(labelText)` |
+| 交互      | Flux 适配器                           |
+| --------- | ------------------------------------- |
+| CRUD 容器 | `[data-slot="crud-table"]`            |
+| 表格      | `[data-slot="crud-table"] .nop-table` |
+| 行        | `tbody tr[data-slot="table-row"]`     |
+| 单元格    | `[data-field="fieldName"]`            |
+| 新增按钮  | `[data-testid="btn-add"]`             |
+| 行操作    | `getByRole('button')` / `data-testid` |
+| 对话框    | `[data-slot="dialog-surface"]`        |
+| 表单字段  | `getByLabel('Field Label')`           |
+| 提交按钮  | `getByRole('button', { name: /确定    | 确认 | 保存 | Confirm | Save/ })` |
+| 下拉选择  | `getByRole('option')`                 |
+| 日期输入  | `getByLabel(labelText)`               |
 
 ### 实现注意事项
 
@@ -175,40 +175,43 @@ await page.evaluate(() => {
 ```typescript
 // BasePage (abstract)
 export abstract class BasePage {
-  constructor(protected page: Page, protected engine: EngineAdapter) {}
+  constructor(
+    protected page: Page,
+    protected engine: EngineAdapter,
+  ) {}
   async goto(hashRoute: string): Promise<void>;
 }
 
 // CrudListPage — 完整方法集，覆盖 nop-app-erp 现有实现的所有方法
 export class CrudListPage extends BasePage {
-  async navigate(): Promise<void>              // goto entityRoute-main
-  async waitForList(): Promise<void>
-  get graphQL(): GraphQLClient
+  async navigate(): Promise<void>; // goto entityRoute-main
+  async waitForList(): Promise<void>;
+  get graphQL(): GraphQLClient;
 
   // 按钮操作
-  async getAddButton(): Promise<Locator>
-  async clickAdd(): Promise<FormDialog>
-  async editRow(row: Locator): Promise<FormDialog>
-  async deleteRow(row: Locator): Promise<void>
-  async deleteEntityViaApi(entityName: string, id: string | number): Promise<void>
+  async getAddButton(): Promise<Locator>;
+  async clickAdd(): Promise<FormDialog>;
+  async editRow(row: Locator): Promise<FormDialog>;
+  async deleteRow(row: Locator): Promise<void>;
+  async deleteEntityViaApi(entityName: string, id: string | number): Promise<void>;
 
   // 行查询
-  async findRowByField(field: string, value: string): Promise<Locator | null>
-  async findRowByText(text: string): Promise<Locator | null>
-  async getCellText(rowIndex: number, fieldName: string): Promise<string>
+  async findRowByField(field: string, value: string): Promise<Locator | null>;
+  async findRowByText(text: string): Promise<Locator | null>;
+  async getCellText(rowIndex: number, fieldName: string): Promise<string>;
 
   // 断言
-  async assertGraphQLOk(): Promise<void>
+  async assertGraphQLOk(): Promise<void>;
 }
 
 // FormDialog
 export class FormDialog {
-  async waitForVisible(): Promise<void>
-  async waitForHidden(): Promise<void>
-  async setField(name: string, value: string): Promise<void>
-  async getField(name: string): Promise<string>
-  async selectOption(fieldLabels: string[], optionTexts: string[]): Promise<void>
-  async submit(): Promise<void>
+  async waitForVisible(): Promise<void>;
+  async waitForHidden(): Promise<void>;
+  async setField(name: string, value: string): Promise<void>;
+  async getField(name: string): Promise<string>;
+  async selectOption(fieldLabels: string[], optionTexts: string[]): Promise<void>;
+  async submit(): Promise<void>;
 }
 ```
 
@@ -220,33 +223,42 @@ export class FormDialog {
 // GraphQLClient — 完整方法集，覆盖 nop-app-erp 现有实现的所有方法
 export class GraphQLClient {
   // CRUD 标准操作
-  async findPage<T>(entity, fields, filter?, limit?): Promise<T[]>
-  async get<T>(entity, id, fields): Promise<T | null>
-  async save<T>(entity, data, fields?): Promise<T>
-  async update<T>(entity, data, fields): Promise<T>
-  async delete(entity, id): Promise<boolean>
+  async findPage<T>(entity, fields, filter?, limit?): Promise<T[]>;
+  async get<T>(entity, id, fields): Promise<T | null>;
+  async save<T>(entity, data, fields?): Promise<T>;
+  async update<T>(entity, data, fields): Promise<T>;
+  async delete(entity, id): Promise<boolean>;
 
   // 高级查询
-  async findPageTotal(entity, filter): Promise<number>
-  async findFirst<T>(entity, filter, selection): Promise<T | null>
-  async findItems<T>(entity, filter, selection, limit?): Promise<T[]>
-  async deleteByFilter(entity, filter): Promise<number>
-  async deleteById(entity, id): Promise<void>
+  async findPageTotal(entity, filter): Promise<number>;
+  async findFirst<T>(entity, filter, selection): Promise<T | null>;
+  async findItems<T>(entity, filter, selection, limit?): Promise<T[]>;
+  async deleteByFilter(entity, filter): Promise<number>;
+  async deleteById(entity, id): Promise<void>;
 
   // 自定义操作
-  async callMutation<T>(entity, action, args, fields?): Promise<{ data: T | null; errors: any[] | null }>
-  async callMutationOk<T>(entity, action, args, fields?): Promise<T>
-  async callQuery<T>(entity, action, args): Promise<{ data: T | null; errors: any[] | null; json: any }>
+  async callMutation<T>(
+    entity,
+    action,
+    args,
+    fields?,
+  ): Promise<{ data: T | null; errors: any[] | null }>;
+  async callMutationOk<T>(entity, action, args, fields?): Promise<T>;
+  async callQuery<T>(
+    entity,
+    action,
+    args,
+  ): Promise<{ data: T | null; errors: any[] | null; json: any }>;
 
   // 原始操作
-  async raw<T>(query, variables?): Promise<T>
+  async raw<T>(query, variables?): Promise<T>;
 }
 
 // RpcClient 与独立函数兼容导出 — 用于兼容 Nop RPC 协议的场景
 // 支持两种导入风格：
 //   import { loginRpc, rpc } from '@nop-chaos/e2e-shared';    ← 独立函数（兼容现有 nop-entropy-e2e 代码）
 //   import { RpcClient } from '@nop-chaos/e2e-shared';        ← 类风格
-export async function loginRpc(request, username?, password?): Promise<string>;  // 独立函数
+export async function loginRpc(request, username?, password?): Promise<string>; // 独立函数
 export async function rpc<T>(request, operation, params?): Promise<RpcResponse<T>>;
 export function resetAuth(): void;
 export class RpcClient {
@@ -261,13 +273,15 @@ export class RpcClient {
 ```typescript
 // engine.ts
 export type EngineType = 'flux';
-export function getEngineType(): EngineType;          // 恒返回 'flux'（host 为 flux 单引擎）
-export function createEngine(type?: EngineType): EngineAdapter;  // 恒返回 FluxAdapter
-export function getEngine(): EngineAdapter;           // 缓存单例
+export function getEngineType(): EngineType; // 恒返回 'flux'（host 为 flux 单引擎）
+export function createEngine(type?: EngineType): EngineAdapter; // 恒返回 FluxAdapter
+export function getEngine(): EngineAdapter; // 缓存单例
 
 // fixtures.ts
 export const test = base.extend<{ engine: EngineAdapter }>({
-  engine: async ({}, use) => { await use(getEngine()); },
+  engine: async ({}, use) => {
+    await use(getEngine());
+  },
   page: async ({ page }, use) => {
     // console error 收集 + 过滤 + 自动断言（可选，通过 env 控制）
     await use(page);
@@ -279,10 +293,10 @@ export const test = base.extend<{ engine: EngineAdapter }>({
 
 提供两种登录模式，由 env var `E2E_AUTH_MODE` 切换：
 
-| 模式 | 值 | 行为 |
-|------|-----|------|
-| 浏览器登录 | `browser`（默认） | 浏览器自动填表单、提交，保存 storage state |
-| RPC 登录 | `rpc` | 通过 `POST /r/LoginApi__login` 获取 token，设到 localStorage |
+| 模式       | 值                | 行为                                                         |
+| ---------- | ----------------- | ------------------------------------------------------------ |
+| 浏览器登录 | `browser`（默认） | 浏览器自动填表单、提交，保存 storage state                   |
+| RPC 登录   | `rpc`             | 通过 `POST /r/LoginApi__login` 获取 token，设到 localStorage |
 
 全局 setup 通过 `global-setup.ts` 登录一次、保存 auth state，所有测试自动复用。
 
@@ -293,25 +307,23 @@ export const test = base.extend<{ engine: EngineAdapter }>({
 ```typescript
 // playwright.config.ts 中的前端模式逻辑
 const frontendDevMode = process.env.FRONTEND_DEV_MODE === 'true';
-const baseURL = process.env.BASE_URL ?? (
-  frontendDevMode
-    ? `http://localhost:${FRONTEND_PORT}`
-    : `http://localhost:${BACKEND_PORT}`
-);
+const baseURL =
+  process.env.BASE_URL ??
+  (frontendDevMode ? `http://localhost:${FRONTEND_PORT}` : `http://localhost:${BACKEND_PORT}`);
 ```
 
 统一 env var 命名：
 
-| 变量 | 默认值 | 描述 | 适用范围 |
-|------|--------|------|---------|
-| `E2E_AUTH_MODE` | `browser` | 登录方式：`browser` / `rpc` | 有真实后端的项目 |
-| `FRONTEND_DEV_MODE` | (unset) | 启用 Vite dev server 模式 | 需要调试前端的项目 |
-| `FRONTEND_PORT` | `4173` | Vite dev server 端口 | 同上 |
-| `BASE_URL` | (动态) | 覆盖 baseURL | 所有项目 |
-| `SKIP_WEBSERVER` | (unset) | 跳过后端自动启动 | 所有项目 |
-| `E2E_USER` | `nop` | 登录用户名 | 有真实后端的项目 |
-| `E2E_PASSWORD` | `123` | 登录密码 | 有真实后端的项目 |
-| `NOP_CHAOS_NEXT_DIR` | 见各项目 | nop-chaos-next 仓库路径（默认相对路径，假设兄弟目录布局；CI 或非标准布局应通过 `MISSION_DRIVER_HOME` 或直接设置该变量覆盖） | 启用 FRONTEND_DEV_MODE 时 |
+| 变量                 | 默认值    | 描述                                                                                                                        | 适用范围                  |
+| -------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `E2E_AUTH_MODE`      | `browser` | 登录方式：`browser` / `rpc`                                                                                                 | 有真实后端的项目          |
+| `FRONTEND_DEV_MODE`  | (unset)   | 启用 Vite dev server 模式                                                                                                   | 需要调试前端的项目        |
+| `FRONTEND_PORT`      | `4173`    | Vite dev server 端口                                                                                                        | 同上                      |
+| `BASE_URL`           | (动态)    | 覆盖 baseURL                                                                                                                | 所有项目                  |
+| `SKIP_WEBSERVER`     | (unset)   | 跳过后端自动启动                                                                                                            | 所有项目                  |
+| `E2E_USER`           | `nop`     | 登录用户名                                                                                                                  | 有真实后端的项目          |
+| `E2E_PASSWORD`       | `123`     | 登录密码                                                                                                                    | 有真实后端的项目          |
+| `NOP_CHAOS_NEXT_DIR` | 见各项目  | nop-chaos-next 仓库路径（默认相对路径，假设兄弟目录布局；CI 或非标准布局应通过 `MISSION_DRIVER_HOME` 或直接设置该变量覆盖） | 启用 FRONTEND_DEV_MODE 时 |
 
 ## 共享代码存放与分发策略
 
@@ -319,12 +331,12 @@ const baseURL = process.env.BASE_URL ?? (
 
 选型理由：
 
-| 选项 | 评估 |
-|------|------|
+| 选项                                                | 评估                                                                              |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- |
 | **nop-chaos-next `packages/e2e-shared`** ← **推荐** | 代码源与前端框架在同一仓库，引擎适配器语义由前端定义；已有 tgz 打包流程 (`libs/`) |
-| nop-entropy-e2e 现有 `e2e-shared` | nop-chaos-next 不依赖 nop-entropy，单向依赖不合适 |
-| 独立仓库 | 管理成本高，不匹配现有"单仓库+兄弟目录"工作流 |
-| nop-app-erp 的 `pages/` 作为源 | 最成熟的实现，但语义上 e2e 基础设施应属前端框架项目 |
+| nop-entropy-e2e 现有 `e2e-shared`                   | nop-chaos-next 不依赖 nop-entropy，单向依赖不合适                                 |
+| 独立仓库                                            | 管理成本高，不匹配现有"单仓库+兄弟目录"工作流                                     |
+| nop-app-erp 的 `pages/` 作为源                      | 最成熟的实现，但语义上 e2e 基础设施应属前端框架项目                               |
 
 ### 分发方式：npm pack + libs/ + sync 脚本
 
@@ -360,6 +372,7 @@ nop-chaos-next/
 ```
 
 同步脚本功能：
+
 1. 拷贝 `src/` 目录到目标路径
 2. 根据目标项目的包管理器生成/更新 `package.json` 的依赖声明
 3. 不覆盖目标项目已有的项目特定测试文件（如 `_helper.ts`、spec 文件）
@@ -446,6 +459,7 @@ packages/e2e-shared/
 ### nop-entropy-e2e 的 `helpers/` 和 `pages/`
 
 现有 `e2e-shared` 中的：
+
 - `rpc/rpc-helper.ts` → 迁移到共享库的 `RpcClient`
 - `pages/login-page.ts` → 迁移到共享库的 `Navigation` + `BasePage`
 - 本地 CRUD PageObject → 被共享库的 `CrudListPage` + `FormDialog` 替代
@@ -457,35 +471,36 @@ packages/e2e-shared/
 ### nop-app-erp 的 `tests/e2e/pages/`
 
 现有的 `pages/` 代码是共享库的直接前身。迁移后：
+
 - 共享库取走通用部分（EngineAdapter、BasePage、CrudListPage、FormDialog、GraphQLClient、Navigation）
 - nop-app-erp 保留项目特有的 `_helper.ts` 和 spec
 - `Navigation.ts` 中的 `login()` 实现（填 `input[name="username"]` / `input[name="password"]`）可作为共享库 `Navigation` 的默认登录实现
 
 ## Env Var 兼容性
 
-| 项目现有变量 | 统一变量 | 兼容措施 |
-|-------------|---------|---------|
-| nop-app-erp: `E2E_ENGINE` | （已失效） | 共享库已收敛为 flux 单引擎，该变量不再影响适配器选择 |
-| nop-app-erp: `E2E_USER` / `E2E_PASSWORD` | `E2E_USER` / `E2E_PASSWORD` | 同名，完全兼容 |
-| nop-entropy-e2e: `PORT` | `PORT` | 保留，`FRONTEND_DEV_MODE` 时读 `FRONTEND_PORT` |
-| nop-entropy-e2e: `BASE_URL` | `BASE_URL` | 同名，语义不变 |
-| nop-entropy-e2e: `SKIP_WEBSERVER` | `SKIP_WEBSERVER` | 同名，语义不变 |
-| nop-chaos-next: `PLAYWRIGHT_APP_MODE` | 保留 | nop-chaos-next 特有（控制 mock/模式选择） |
-| nop-chaos-next: `PLAYWRIGHT_BASE_URL` | `BASE_URL` | 建议别名，不强制迁移 |
-| 新增 | `FRONTEND_DEV_MODE` | — |
-| 新增 | `FRONTEND_PORT` | — |
-| 新增 | `E2E_AUTH_MODE` | — |
-| 新增 | `NOP_CHAOS_NEXT_DIR` | — |
+| 项目现有变量                             | 统一变量                    | 兼容措施                                             |
+| ---------------------------------------- | --------------------------- | ---------------------------------------------------- |
+| nop-app-erp: `E2E_ENGINE`                | （已失效）                  | 共享库已收敛为 flux 单引擎，该变量不再影响适配器选择 |
+| nop-app-erp: `E2E_USER` / `E2E_PASSWORD` | `E2E_USER` / `E2E_PASSWORD` | 同名，完全兼容                                       |
+| nop-entropy-e2e: `PORT`                  | `PORT`                      | 保留，`FRONTEND_DEV_MODE` 时读 `FRONTEND_PORT`       |
+| nop-entropy-e2e: `BASE_URL`              | `BASE_URL`                  | 同名，语义不变                                       |
+| nop-entropy-e2e: `SKIP_WEBSERVER`        | `SKIP_WEBSERVER`            | 同名，语义不变                                       |
+| nop-chaos-next: `PLAYWRIGHT_APP_MODE`    | 保留                        | nop-chaos-next 特有（控制 mock/模式选择）            |
+| nop-chaos-next: `PLAYWRIGHT_BASE_URL`    | `BASE_URL`                  | 建议别名，不强制迁移                                 |
+| 新增                                     | `FRONTEND_DEV_MODE`         | —                                                    |
+| 新增                                     | `FRONTEND_PORT`             | —                                                    |
+| 新增                                     | `E2E_AUTH_MODE`             | —                                                    |
+| 新增                                     | `NOP_CHAOS_NEXT_DIR`        | —                                                    |
 
 ### Env Var 命名说明
 
 环境变量使用三种前缀，各有语义区分：
 
-| 前缀 | 举例 | 语义 |
-|------|------|------|
-| `E2E_*` | `E2E_ENGINE`、`E2E_AUTH_MODE`、`E2E_USER` | 通用 E2E 测试配置，跨项目一致 |
-| `FRONTEND_*` | `FRONTEND_DEV_MODE`、`FRONTEND_PORT` | 前端来源切换（区别于引擎选择），因为影响的是 Vite dev server 而非测试行为 |
-| `NOP_*` | `NOP_CHAOS_NEXT_DIR` | 与项目路径相关，非测试语义配置 |
-| 无前缀 | `BASE_URL`、`SKIP_WEBSERVER`、`PORT` | 已有 Playwright 常用变量名，保留不重名以降低迁移成本 |
+| 前缀         | 举例                                      | 语义                                                                      |
+| ------------ | ----------------------------------------- | ------------------------------------------------------------------------- |
+| `E2E_*`      | `E2E_ENGINE`、`E2E_AUTH_MODE`、`E2E_USER` | 通用 E2E 测试配置，跨项目一致                                             |
+| `FRONTEND_*` | `FRONTEND_DEV_MODE`、`FRONTEND_PORT`      | 前端来源切换（区别于引擎选择），因为影响的是 Vite dev server 而非测试行为 |
+| `NOP_*`      | `NOP_CHAOS_NEXT_DIR`                      | 与项目路径相关，非测试语义配置                                            |
+| 无前缀       | `BASE_URL`、`SKIP_WEBSERVER`、`PORT`      | 已有 Playwright 常用变量名，保留不重名以降低迁移成本                      |
 
 其中 `FRONTEND_*` 只影响前端静态资源的服务方式（从 Quarkus JAR 切换到 Vite dev server），与测试逻辑正交——可以 `FRONTEND_DEV_MODE=true` 用 Vite dev server + Flux 适配器测试。后文 `docs/design/e2e-frontend-mode.md` 对此有独立详细设计。

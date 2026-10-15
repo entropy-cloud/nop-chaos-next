@@ -5,7 +5,11 @@ describe('systemjs utils', () => {
   beforeEach(() => {
     delete (
       globalThis as typeof globalThis & {
-        System?: { import: (url: string) => Promise<unknown>; addImportMap: (map: { imports: Record<string, string> }) => void; set: (name: string, module: unknown) => void };
+        System?: {
+          import: (url: string) => Promise<unknown>;
+          addImportMap: (map: { imports: Record<string, string> }) => void;
+          set: (name: string, module: unknown) => void;
+        };
       }
     ).System;
   });

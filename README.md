@@ -29,12 +29,12 @@ NOP Chaos Next 是基于 flux 渲染引擎的前端应用框架，提供完整�
 
 ## 与 NOP Chaos Flux 的关系
 
-| 维度         | NOP Chaos Flux                 | NOP Chaos Next               |
-| ------------ | ------------------------------ | ---------------------------- |
-| **定位**     | 低代码 Runtime 和渲染框架      | 前端应用框架和脚手架         |
+| 维度         | NOP Chaos Flux                 | NOP Chaos Next                 |
+| ------------ | ------------------------------ | ------------------------------ |
+| **定位**     | 低代码 Runtime 和渲染框架      | 前端应用框架和脚手架           |
 | **核心能力** | 七个 primitives 构建的 runtime | Extension 系统 + flux 渲染引擎 |
-| **渲染层**   | 自研 renderer 架构             | 基于 flux 渲染引擎           |
-| **使用场景** | 平台团队构建低代码基础设施     | 业务团队构建企业级应用       |
+| **渲染层**   | 自研 renderer 架构             | 基于 flux 渲染引擎             |
+| **使用场景** | 平台团队构建低代码基础设施     | 业务团队构建企业级应用         |
 
 - **Flux** = "如何从 JSON 生成 UI"（底层 runtime）
 - **Next** = "如何构建可扩展的业务应用"（应用框架）
@@ -92,13 +92,13 @@ Extension 在启动时加载一次，用于配置和资源注入。
 
 项目提供完整的业务页面模板：
 
-| 页面              | 说明               | 文档                                          |
-| ----------------- | ------------------ | --------------------------------------------- |
-| Dashboard         | 数据概览和统计卡片 | [Dashboard](docs/01-dashboard.md)             |
-| AI Workbench      | AI 辅助工作台      | [AI Workbench](docs/02-ai-workbench.md)       |
-| Flow Editor       | 流程编辑器         | [Flow Editor](docs/03-flow-editor.md)         |
-| Master-Detail     | 主子表 CRUD        | [Master-Detail](docs/04-master-detail.md)     |
-| Layout Settings   | 布局设置           | [Layout Settings](docs/06-layout-settings.md) |
+| 页面            | 说明               | 文档                                          |
+| --------------- | ------------------ | --------------------------------------------- |
+| Dashboard       | 数据概览和统计卡片 | [Dashboard](docs/01-dashboard.md)             |
+| AI Workbench    | AI 辅助工作台      | [AI Workbench](docs/02-ai-workbench.md)       |
+| Flow Editor     | 流程编辑器         | [Flow Editor](docs/03-flow-editor.md)         |
+| Master-Detail   | 主子表 CRUD        | [Master-Detail](docs/04-master-detail.md)     |
+| Layout Settings | 布局设置           | [Layout Settings](docs/06-layout-settings.md) |
 
 ## 快速开始
 
@@ -158,10 +158,10 @@ E2E 测试使用 Playwright 框架，测试文件位于 `tests/e2e/`。共享测
 
 ### 三种测试模式
 
-| 模式 | 命令 | 说明 |
-|------|------|------|
-| **Mock（默认）** | `pnpm test:e2e` | MSW 拦截 API，纯前端行为测试，无需后端 |
-| **Flux Prototype** | `pnpm test:e2e:flux-prototype` | 使用 Flux JSON 原型文件渲染测试 |
+| 模式               | 命令                           | 说明                                          |
+| ------------------ | ------------------------------ | --------------------------------------------- |
+| **Mock（默认）**   | `pnpm test:e2e`                | MSW 拦截 API，纯前端行为测试，无需后端        |
+| **Flux Prototype** | `pnpm test:e2e:flux-prototype` | 使用 Flux JSON 原型文件渲染测试               |
 | **Extension Demo** | `pnpm test:e2e:extension-demo` | 测试 extension 系统的 Harbor login 和内置页面 |
 
 ### 快速命令参考

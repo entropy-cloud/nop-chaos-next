@@ -34,7 +34,11 @@ export type {
   ExtensionManifest,
 } from './types/extension';
 
-export type { PageTransformerContext, PageTransformFn, PageTransformerRegistration } from './types/pageTransformer';
+export type {
+  PageTransformerContext,
+  PageTransformFn,
+  PageTransformerRegistration,
+} from './types/pageTransformer';
 
 export type { MenuItem, MenuResponse } from './types/menu';
 
@@ -46,13 +50,7 @@ export type { DisplayMode, ThemeId } from './types/theme';
 export type { ThemeConfig } from './types/theme';
 export { normalizeThemeId } from './types/theme';
 
-export type {
-  User,
-  AuthTokens,
-  AuthState,
-  AuthBootstrapStatus,
-  AuthSession,
-} from './types/user';
+export type { User, AuthTokens, AuthState, AuthBootstrapStatus, AuthSession } from './types/user';
 
 export type { AuthRuntimeConfig } from './auth/config';
 export { getAuthConfig, setAuthConfig, resetAuthConfig } from './auth/config';

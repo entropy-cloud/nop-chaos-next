@@ -286,13 +286,7 @@ function buildMockLoginResponse(username: string, roles: string[] = ['admin', 'd
 }
 
 export async function login(page: Page, options: LoginOptions = {}): Promise<LoginVariant> {
-  const {
-    setup,
-    username,
-    roles,
-    defaultPassword = '123456',
-    harborPassword = '123456',
-  } = options;
+  const { setup, username, roles, defaultPassword = '123456', harborPassword = '123456' } = options;
   const preferredUsername = username ?? 'nop';
 
   await page.addInitScript(() => {
@@ -307,8 +301,7 @@ export async function login(page: Page, options: LoginOptions = {}): Promise<Log
 
   await page.route('**/r/LoginApi__login?*', async (route) => {
     const requestBody = route.request().postDataJSON() as
-      | { principalId?: string; principalSecret?: string }
-      | undefined;
+      { principalId?: string; principalSecret?: string } | undefined;
     const requestedUsername = requestBody?.principalId?.trim() || preferredUsername;
     const requestedPassword = requestBody?.principalSecret?.trim() || defaultPassword;
 

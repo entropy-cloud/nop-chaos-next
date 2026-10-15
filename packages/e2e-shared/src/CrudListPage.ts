@@ -247,7 +247,9 @@ export class CrudListPage extends BasePage {
       await this.captureRowData(rowIdentifier);
       await this.engine.rowAction(row, /查看/);
     }
-    await this.engine.dialog(this.page).waitFor({ state: 'visible', timeout: DEFAULT_DIALOG_TIMEOUT });
+    await this.engine
+      .dialog(this.page)
+      .waitFor({ state: 'visible', timeout: DEFAULT_DIALOG_TIMEOUT });
   }
 
   /**
@@ -263,7 +265,9 @@ export class CrudListPage extends BasePage {
     }
     await this.captureRowData(rowIdentifier);
     await this.engine.rowAction(row, /查看/);
-    await this.engine.dialog(this.page).waitFor({ state: 'visible', timeout: DEFAULT_DIALOG_TIMEOUT });
+    await this.engine
+      .dialog(this.page)
+      .waitFor({ state: 'visible', timeout: DEFAULT_DIALOG_TIMEOUT });
   }
 
   async clickEdit(rowIdentifier: string): Promise<void> {

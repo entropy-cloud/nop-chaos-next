@@ -73,6 +73,7 @@ await dialog.evaluate((el) => {
 ```
 
 同时副带修复：
+
 - `FluxAdapter.setFieldValue` 增加 disabled/readOnly 检查，跳过不可编辑输入框
 - `FluxAdapter.confirmDialogAction` 改用 `page.evaluate` 原生 DOM click，修复 `position: fixed` 弹窗 Playwright click 静默失败问题
 - `auth-user.spec.ts` afterEach 添加 `loginRpc` 防止 401 cleanup 失败

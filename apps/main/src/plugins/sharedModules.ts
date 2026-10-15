@@ -26,7 +26,12 @@ declare global {
   var __NOP_SHARED__: Record<string, unknown> | undefined;
 }
 
-const { setAuthConfig: _setAuthConfig, resetAuthConfig: _resetAuthConfig, setRefreshTokenFetcher: _setRefreshTokenFetcher, ...pluginSafeSharedLib } = SharedLib;
+const {
+  setAuthConfig: _setAuthConfig,
+  resetAuthConfig: _resetAuthConfig,
+  setRefreshTokenFetcher: _setRefreshTokenFetcher,
+  ...pluginSafeSharedLib
+} = SharedLib;
 const { setI18nGetter: _setI18nGetter, ...pluginSafeUiLib } = UiLib;
 
 /**

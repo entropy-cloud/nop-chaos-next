@@ -150,7 +150,9 @@ export function ItemsSection({
                         type="number"
                         value={item.price}
                         onChange={(event) =>
-                          updateItem(item.id, { price: parseNumberInput(event.target.value, item.price) })
+                          updateItem(item.id, {
+                            price: parseNumberInput(event.target.value, item.price),
+                          })
                         }
                         className={priceError ? 'border-[hsl(var(--danger))]' : ''}
                       />
@@ -161,7 +163,12 @@ export function ItemsSection({
                     <TableCell>￥{calculateSubtotal(item).toLocaleString()}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-2">
-                        <Button type="button" size="sm" variant="outline" onClick={() => removeItem(item.id)}>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => removeItem(item.id)}
+                        >
                           {t('common.delete')}
                         </Button>
                       </div>

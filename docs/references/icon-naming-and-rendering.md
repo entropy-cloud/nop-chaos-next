@@ -14,11 +14,11 @@
 
 ## 2. 通用入口
 
-| 文件                                           | 说明                                                                           |
-| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| 文件                                           | 说明                                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- |
 | `packages/core/src/utils/iconMap.tsx`          | `faNameMap` 统一映射、`getIconByName()`/`resolveIcon()`/`renderIcon()` 渲染入口 |
-| `packages/core/src/components/LowCodeIcon.tsx` | 通用 icon 组件                                                                 |
-| `packages/shared/src/types/icon.ts`            | `AppIconName` 类型定义                                                         |
+| `packages/core/src/components/LowCodeIcon.tsx` | 通用 icon 组件                                                                  |
+| `packages/shared/src/types/icon.ts`            | `AppIconName` 类型定义                                                          |
 
 ---
 

@@ -49,7 +49,9 @@
     const seenPaths = new Set<string>();
     return items.filter((item) => {
       const normalized = normalizePath(item.path);
-      if (seenPaths.has(normalized)) { return false; }
+      if (seenPaths.has(normalized)) {
+        return false;
+      }
       seenPaths.add(normalized);
       return true;
     });

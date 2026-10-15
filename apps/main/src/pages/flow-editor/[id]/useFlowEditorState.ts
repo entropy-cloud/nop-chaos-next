@@ -1,12 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import { useReactFlow } from '@xyflow/react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from '@nop-chaos/ui';
 import { useTranslation } from 'react-i18next';
-import {
-  fetchFlowDetail,
-  type FlowDocument,
-} from '../../../services/mockApi';
+import { fetchFlowDetail, type FlowDocument } from '../../../services/mockApi';
 import { cloneEdges, cloneNodes, normalizeEdge } from './utils';
 import type { DeleteTarget, FlowEdge, FlowNode, FlowNodeData } from './types';
 import { useFlowHistory } from './useFlowHistory';
@@ -58,7 +63,10 @@ export function useFlowEditorState(): FlowEditorState {
   const { t } = useTranslation();
   const _navigate = useNavigate();
   const { id = 'new' } = useParams();
-  const { screenToFlowPosition: _screenToFlowPosition, fitView } = useReactFlow<FlowNode, FlowEdge>();
+  const { screenToFlowPosition: _screenToFlowPosition, fitView } = useReactFlow<
+    FlowNode,
+    FlowEdge
+  >();
 
   const [flowDocument, setFlowDocument] = useState<FlowDocument | null>(null);
   const [nodes, setNodes] = useState<FlowNode[]>([]);
@@ -143,7 +151,11 @@ export function useFlowEditorState(): FlowEditorState {
 
     void fetchFlowDetail(id, controller.signal)
       .then((payload) => {
-        if (controller.signal.aborted || activeRequestIdRef.current !== requestId || activeFlowRouteIdRef.current !== id) {
+        if (
+          controller.signal.aborted ||
+          activeRequestIdRef.current !== requestId ||
+          activeFlowRouteIdRef.current !== id
+        ) {
           return;
         }
 
@@ -151,9 +163,7 @@ export function useFlowEditorState(): FlowEditorState {
           ...node,
           data: node.data as FlowNodeData,
         })) as FlowNode[];
-        const normalizedEdges = payload.edges.map((edge) =>
-          normalizeEdge(edge as FlowEdge),
-        );
+        const normalizedEdges = payload.edges.map((edge) => normalizeEdge(edge as FlowEdge));
         const snapshot = JSON.stringify({
           nodes: normalizedNodes,
           edges: normalizedEdges,
@@ -174,13 +184,15 @@ export function useFlowEditorState(): FlowEditorState {
         }, 50);
       })
       .catch((error: unknown) => {
-        if (controller.signal.aborted || activeRequestIdRef.current !== requestId || activeFlowRouteIdRef.current !== id) {
+        if (
+          controller.signal.aborted ||
+          activeRequestIdRef.current !== requestId ||
+          activeFlowRouteIdRef.current !== id
+        ) {
           return;
         }
 
-        toast.error(
-          error instanceof Error ? error.message : t('flowEditor.loadFailed'),
-        );
+        toast.error(error instanceof Error ? error.message : t('flowEditor.loadFailed'));
       });
 
     return () => {

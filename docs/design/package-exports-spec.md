@@ -13,8 +13,8 @@ Packages that are **pure TypeScript** and can be consumed directly by downstream
 ```jsonc
 {
   "exports": {
-    ".": "./src/index.ts"
-  }
+    ".": "./src/index.ts",
+  },
 }
 ```
 
@@ -22,11 +22,11 @@ These packages use `"build": "tsc -p tsconfig.json --noEmit"` (type-check only, 
 
 **Packages using src-style exports:**
 
-| Package              | Rationale                                          |
-| -------------------- | -------------------------------------------------- |
-| `@nop-chaos/shared`  | Pure types and utilities; leaf dependency          |
-| `@nop-chaos/core`    | Shell components and helpers; consumed by apps     |
-| `@nop-chaos/extension-host` | Extension loading and runtime config       |
+| Package                     | Rationale                                      |
+| --------------------------- | ---------------------------------------------- |
+| `@nop-chaos/shared`         | Pure types and utilities; leaf dependency      |
+| `@nop-chaos/core`           | Shell components and helpers; consumed by apps |
+| `@nop-chaos/extension-host` | Extension loading and runtime config           |
 
 ## Strategy B: dist-style exports (build step required)
 
@@ -37,10 +37,10 @@ Packages that produce **non-TypeScript artifacts** (CSS, bundled JS, etc.) and n
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "default": "./dist/index.js",
     },
-    "./styles.css": "./dist/styles.css"
-  }
+    "./styles.css": "./dist/styles.css",
+  },
 }
 ```
 
@@ -48,11 +48,11 @@ These packages use a build script that compiles TypeScript to JS and copies/asse
 
 **Packages using dist-style exports:**
 
-| Package                   | Build artifact                | Rationale                                       |
-| ------------------------- | ----------------------------- | ----------------------------------------------- |
-| `@nop-chaos/ui`           | Component JS bundle + CSS     | Requires tree-shakeable dist for app bundling   |
-| `@nop-chaos/theme-tokens` | Token name constants JS + CSS | CSS file is the primary artifact                |
-| `@nop-chaos/tailwind-preset` | Tailwind config JS         | Consumed by Tailwind runtime, not TS references |
+| Package                      | Build artifact                | Rationale                                       |
+| ---------------------------- | ----------------------------- | ----------------------------------------------- |
+| `@nop-chaos/ui`              | Component JS bundle + CSS     | Requires tree-shakeable dist for app bundling   |
+| `@nop-chaos/theme-tokens`    | Token name constants JS + CSS | CSS file is the primary artifact                |
+| `@nop-chaos/tailwind-preset` | Tailwind config JS            | Consumed by Tailwind runtime, not TS references |
 
 ## peerDependency Strategy
 

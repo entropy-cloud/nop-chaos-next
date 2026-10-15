@@ -32,15 +32,16 @@ const handleSave = () => {
     toast.error(t('validation.fixErrors'));
     return;
   }
-  saveMutation.mutate(draft);  // 不用 mutateAsync
+  saveMutation.mutate(draft); // 不用 mutateAsync
 };
 
 <Button onClick={handleSave} disabled={saveMutation.isPending}>
   {saveMutation.isPending ? t('common.saving') : t('masterDetail.detail.saveAll')}
-</Button>
+</Button>;
 ```
 
 要点：
+
 - 使用 `mutate()` 而非 `mutateAsync()`，避免外层需要 `void` 或 `await`。
 - `disabled={saveMutation.isPending}` 防止双击。
 - 可选：pending 时更换按钮文字。
@@ -72,10 +73,11 @@ const handleDuplicate = (item: Item) => {
 
 <Button onClick={() => handleDelete(row.id)} disabled={actionMutation.isPending}>
   <Trash2 className="size-4" />
-</Button>
+</Button>;
 ```
 
 要点：
+
 - 用 `() => Promise<void>` 作为 `mutationFn`，让不同操作共享同一个 pending 状态。
 - 所有触发按钮共享 `disabled={actionMutation.isPending}`，确保同一时间只有一个操作在执行。
 - `onSuccess` 中统一 invalidate queries。
@@ -100,10 +102,11 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 
 <Button disabled={submitting} type="submit">
   {submitting ? t('common.loading') : t('auth.login')}
-</Button>
+</Button>;
 ```
 
 适用场景：
+
 - 登录页（提交后直接调用 `authStore.login()`，不经过 mutation）。
 - 其他不通过 React Query 管理的异步操作。
 
@@ -116,7 +119,7 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 const handleSave = async () => {
   await saveData(draft);
 };
-<Button onClick={() => void handleSave()}>Save</Button>
+<Button onClick={() => void handleSave()}>Save</Button>;
 ```
 
 ### 禁止：`void handleXxx()` 无 loading 态
@@ -133,24 +136,26 @@ const handleSave = async () => {
 const handleSave = async () => {
   await saveMutation.mutateAsync(draft);
 };
-<Button onClick={() => void handleSave()}>Save</Button>
+<Button onClick={() => void handleSave()}>Save</Button>;
 
 // 正确：直接用 mutate，不需要 async/void
 const handleSave = () => {
   saveMutation.mutate(draft);
 };
-<Button onClick={handleSave} disabled={saveMutation.isPending}>Save</Button>
+<Button onClick={handleSave} disabled={saveMutation.isPending}>
+  Save
+</Button>;
 ```
 
 ## HTTP 层并发保护
 
 `packages/shared/src/http/client.ts` 已内置以下保护：
 
-| 保护类型 | 实现位置 | 机制 |
-|---|---|---|
-| Token 刷新去重 | `createHttpClient` 中的 `refreshPromise` | 并发 401 共享同一个 refresh 调用 |
-| 401 重试 | `request()` 方法 | 刷新成功后重试原请求一次，失败则 logout |
-| 主动刷新 | `tokenManager.getValidToken()` | 请求前检查 token 即将过期则提前刷新 |
+| 保护类型       | 实现位置                                 | 机制                                    |
+| -------------- | ---------------------------------------- | --------------------------------------- |
+| Token 刷新去重 | `createHttpClient` 中的 `refreshPromise` | 并发 401 共享同一个 refresh 调用        |
+| 401 重试       | `request()` 方法                         | 刷新成功后重试原请求一次，失败则 logout |
+| 主动刷新       | `tokenManager.getValidToken()`           | 请求前检查 token 即将过期则提前刷新     |
 
 HTTP 层不需要额外防重复逻辑，并发防护在 UI 层（mutation isPending）完成。
 

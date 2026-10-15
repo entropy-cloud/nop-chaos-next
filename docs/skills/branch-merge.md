@@ -294,13 +294,13 @@ Run through before starting any merge or rebase:
 
 ### Choosing Merge Direction
 
-| Scenario                     | Best approach                                      |
-| ---------------------------- | -------------------------------------------------- |
+| Scenario                      | Best approach                                      |
+| ----------------------------- | -------------------------------------------------- |
 | Small feature -> large master | Rebase feature onto master, then ff merge          |
 | Large feature -> small master | Rebase master onto feature, or merge --no-ff       |
-| Both branches large          | Rebase the one with fewer commits since merge-base |
-| Branch in worktree           | Rebase in worktree, don't remove/re-add            |
-| Hotfix needs to go in fast   | merge --no-ff (skip rebase)                        |
+| Both branches large           | Rebase the one with fewer commits since merge-base |
+| Branch in worktree            | Rebase in worktree, don't remove/re-add            |
+| Hotfix needs to go in fast    | merge --no-ff (skip rebase)                        |
 
 ---
 

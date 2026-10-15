@@ -8,10 +8,10 @@
 
 `examples/extension-demo` 一个仓库，两种构建形态：
 
-| 形态 | 命令 | 入口 | 用途 |
-| --- | --- | --- | --- |
-| **Production（library mode）** | `pnpm build`（= `nop-extension-dev build`） | `src/index.ts`（唯一入口，非 HTML） | 产出部署物 `dist/`，被宿主或 Java `IndexHtmlProvider` 加载 |
-| **Dev / standalone preview** | `pnpm dev` | `index.html` + `src/standalone/main.tsx` | 无宿主时的本地预览（自带 UI 壳，4180 端口） |
+| 形态                           | 命令                                        | 入口                                     | 用途                                                       |
+| ------------------------------ | ------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| **Production（library mode）** | `pnpm build`（= `nop-extension-dev build`） | `src/index.ts`（唯一入口，非 HTML）      | 产出部署物 `dist/`，被宿主或 Java `IndexHtmlProvider` 加载 |
+| **Dev / standalone preview**   | `pnpm dev`                                  | `index.html` + `src/standalone/main.tsx` | 无宿主时的本地预览（自带 UI 壳，4180 端口）                |
 
 production 构建不产出 HTML、不包含 standalone UI 树；dev 预览不产出部署物。
 

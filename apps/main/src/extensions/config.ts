@@ -58,9 +58,7 @@ function isExtensionSource(value: unknown): value is ExtensionSource {
     load?: unknown;
   };
 
-  return (
-    typeof candidate.entry === 'string' || typeof candidate.load === 'function'
-  );
+  return typeof candidate.entry === 'string' || typeof candidate.load === 'function';
 }
 
 function getWindowExtensionSources(): ExtensionSource[] {
@@ -89,10 +87,7 @@ function normalizeExtensionHref(href: string, base: string): string {
   }
 }
 
-function collectStyleAssetsFor(
-  extensionId: string,
-  documentBase: string
-): string[] {
+function collectStyleAssetsFor(extensionId: string, documentBase: string): string[] {
   if (typeof document === 'undefined') {
     return [];
   }
@@ -137,7 +132,9 @@ function getDomExtensionSources(): ExtensionSource[] {
   const documentBase =
     typeof document.baseURI === 'string' && document.baseURI.length > 0
       ? document.baseURI
-      : (typeof location !== 'undefined' ? location.href : '');
+      : typeof location !== 'undefined'
+        ? location.href
+        : '';
 
   const sourcesById = new Map<string, ExtensionSource>();
 

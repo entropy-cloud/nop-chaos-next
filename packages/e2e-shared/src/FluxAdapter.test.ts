@@ -59,8 +59,8 @@ describe('FluxAdapter', () => {
 
   it('selectOption iterates multiple field labels when _fieldLabels.length > 1', async () => {
     const adapter = new FluxAdapter();
-    await expect(adapter.selectOption(
-      {} as any, ['父分类', '子分类'], ['父选项', '子选项'],
-    )).rejects.toThrow(); // no real Locator/Page — confirms the method is async and accepts multi-field
+    await expect(
+      adapter.selectOption({} as any, ['父分类', '子分类'], ['父选项', '子选项']),
+    ).rejects.toThrow(); // no real Locator/Page — confirms the method is async and accepts multi-field
   });
 });

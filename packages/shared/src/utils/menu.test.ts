@@ -239,8 +239,22 @@ describe('sortMenus', () => {
         pageType: 'builtin',
         componentId: 'parent',
         children: [
-          { id: 'c2', title: 'C2', path: '/parent/c2', pageType: 'builtin', componentId: 'c2', sort: 2 },
-          { id: 'c1', title: 'C1', path: '/parent/c1', pageType: 'builtin', componentId: 'c1', sort: 1 },
+          {
+            id: 'c2',
+            title: 'C2',
+            path: '/parent/c2',
+            pageType: 'builtin',
+            componentId: 'c2',
+            sort: 2,
+          },
+          {
+            id: 'c1',
+            title: 'C1',
+            path: '/parent/c1',
+            pageType: 'builtin',
+            componentId: 'c1',
+            sort: 1,
+          },
         ],
       },
     ];
@@ -323,7 +337,13 @@ describe('filterMenusByRoles', () => {
 
   it('keeps items with no roles unrestricted', () => {
     const items: MenuItem[] = [
-      { id: 'public', title: 'Public', path: '/public', pageType: 'builtin', componentId: 'public' },
+      {
+        id: 'public',
+        title: 'Public',
+        path: '/public',
+        pageType: 'builtin',
+        componentId: 'public',
+      },
     ];
     expect(filterMenusByRoles(items, ['any-role'])).toHaveLength(1);
   });

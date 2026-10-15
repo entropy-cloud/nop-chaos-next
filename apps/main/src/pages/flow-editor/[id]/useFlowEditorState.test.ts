@@ -26,9 +26,7 @@ describe('dirty detection semantics', () => {
   });
 
   it('returns true when node position changes (modified state)', () => {
-    const movedNodes = [
-      { ...sampleNodes[0], position: { x: 100, y: 100 } },
-    ];
+    const movedNodes = [{ ...sampleNodes[0], position: { x: 100, y: 100 } }];
     expect(isDirty(true, movedNodes, sampleEdges, sampleSnapshot)).toBe(true);
   });
 
@@ -41,17 +39,12 @@ describe('dirty detection semantics', () => {
   });
 
   it('returns true when edge is added (modified state)', () => {
-    const extraEdges = [
-      ...sampleEdges,
-      { id: 'e2', source: 'n2', target: 'n3' },
-    ];
+    const extraEdges = [...sampleEdges, { id: 'e2', source: 'n2', target: 'n3' }];
     expect(isDirty(true, sampleNodes, extraEdges, sampleSnapshot)).toBe(true);
   });
 
   it('returns false after save (saved state)', () => {
-    const modifiedNodes = [
-      { ...sampleNodes[0], position: { x: 100, y: 100 } },
-    ];
+    const modifiedNodes = [{ ...sampleNodes[0], position: { x: 100, y: 100 } }];
     const newSnapshot = JSON.stringify({ nodes: modifiedNodes, edges: sampleEdges });
     expect(isDirty(true, modifiedNodes, sampleEdges, newSnapshot)).toBe(false);
   });

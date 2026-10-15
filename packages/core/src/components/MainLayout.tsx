@@ -72,7 +72,11 @@ export function MainLayout({
       >
         {topBar ? <header className="sticky top-0 z-20">{topBar}</header> : null}
         <div className="sticky top-0 z-10">{tabsBar}</div>
-        <main className="flex-1 overflow-auto px-4 pb-6 pt-4 sm:px-6" id="main-content" tabIndex={-1}>
+        <main
+          className="flex-1 overflow-auto px-4 pb-6 pt-4 sm:px-6"
+          id="main-content"
+          tabIndex={-1}
+        >
           {children}
         </main>
       </div>

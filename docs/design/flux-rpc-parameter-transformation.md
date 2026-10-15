@@ -54,12 +54,13 @@ POST /r/NopAuthUser__findPage   ← body 已符合后端格式
 
 输入 URL 有两种格式：
 
-| 格式 | 示例 | 来源 |
-|------|------|------|
+| 格式                          | 示例                                  | 来源                  |
+| ----------------------------- | ------------------------------------- | --------------------- |
 | `@query:OperationName?params` | `@query:NopAuthUser__findPage?page=1` | flux schema `api.url` |
-| `/r/OperationName?params` | `/r/NopAuthUser__findPage?page=1` | Flux CRUD |
+| `/r/OperationName?params`     | `/r/NopAuthUser__findPage?page=1`     | Flux CRUD             |
 
 两种格式都需要提取：
+
 - **operationName**: 完整操作名（如 `NopAuthUser__findPage`）
 - **查询参数**: URL 中 `?` 后的键值对
 - **@selection**: 特殊参数，用于指定返回字段选择
@@ -87,7 +88,7 @@ function getStdOperationName(fullName: string): string {
 type ArgBuilder = (data: Record<string, unknown>, arg: ArgDef) => unknown;
 
 interface ArgDef {
-  name: string;     // 参数名，如 "query"、"id"、"data"
+  name: string; // 参数名，如 "query"、"id"、"data"
   builder: ArgBuilder;
 }
 
@@ -96,19 +97,19 @@ type OperationDef = {
 };
 ```
 
-| 操作 | 参数列表 | 输出示例 |
-|------|---------|---------|
-| `findPage` | `query: QueryBeanInput` | `{ query: { offset, limit, filter, orderBy } }` |
-| `findList` | `query: QueryBeanInput` | `{ query: { filter, orderBy } }` |
-| `findFirst` | `query: QueryBeanInput` | `{ query: { filter, orderBy } }` |
-| `get` | `id: String`, `ignoreUnknown: Boolean` | `{ id: "xxx", ignoreUnknown: true }` |
-| `save` | `data: Map` | `{ data: { field1: "val1", ... } }` |
-| `update` | `data: Map` | `{ data: { field1: "val1", ... } }` |
-| `saveOrUpdate` | `data: Map` | 同上 |
-| `delete` | `id: String` | `{ id: "xxx" }` |
-| `batchGet` | `ids: [String]` | `{ ids: ["a", "b"] }` |
-| `batchDelete` | `ids: [String]` | 同上 |
-| `batchModify` | `data: [Map]`, `delIds: [String]` | `{ data: [...], delIds: [...] }` |
+| 操作           | 参数列表                               | 输出示例                                        |
+| -------------- | -------------------------------------- | ----------------------------------------------- |
+| `findPage`     | `query: QueryBeanInput`                | `{ query: { offset, limit, filter, orderBy } }` |
+| `findList`     | `query: QueryBeanInput`                | `{ query: { filter, orderBy } }`                |
+| `findFirst`    | `query: QueryBeanInput`                | `{ query: { filter, orderBy } }`                |
+| `get`          | `id: String`, `ignoreUnknown: Boolean` | `{ id: "xxx", ignoreUnknown: true }`            |
+| `save`         | `data: Map`                            | `{ data: { field1: "val1", ... } }`             |
+| `update`       | `data: Map`                            | `{ data: { field1: "val1", ... } }`             |
+| `saveOrUpdate` | `data: Map`                            | 同上                                            |
+| `delete`       | `id: String`                           | `{ id: "xxx" }`                                 |
+| `batchGet`     | `ids: [String]`                        | `{ ids: ["a", "b"] }`                           |
+| `batchDelete`  | `ids: [String]`                        | 同上                                            |
+| `batchModify`  | `data: [Map]`, `delIds: [String]`      | `{ data: [...], delIds: [...] }`                |
 
 未在注册表中的操作：用 `guessDefinition` 自动推断参数类型。
 
@@ -116,18 +117,18 @@ type OperationDef = {
 
 每个类型有对应的 builder，从原始 data 中提取并转换对应参数的值：
 
-| Builder | 类型 | 行为 |
-|---------|------|------|
-| `argString` | String | `String(data[name])`，null 保留 |
-| `argInt` | Int | `parseInt(data[name], 10)` |
-| `argFloat` | Float | `parseFloat(data[name])` |
-| `argBoolean` | Boolean | 字符串 "false"/"n"/"0"/"N" 转 false，其余 `Boolean(value)` |
-| `argMap` | Map | 直接透传 `data[name]` |
-| `argStringList` | [String] | 字符串按逗号分割，数组直接透传 |
-| `argMapList` | [Map] | 直接透传 `data[name]` |
-| `argValue` | (fallback) | `data[name]` |
-| **`argQuery`** | QueryBeanInput | → 见 §2.5 |
-| **`argDataMap`** | (用于 data 参数) | → 见 §2.6 |
+| Builder          | 类型             | 行为                                                       |
+| ---------------- | ---------------- | ---------------------------------------------------------- |
+| `argString`      | String           | `String(data[name])`，null 保留                            |
+| `argInt`         | Int              | `parseInt(data[name], 10)`                                 |
+| `argFloat`       | Float            | `parseFloat(data[name])`                                   |
+| `argBoolean`     | Boolean          | 字符串 "false"/"n"/"0"/"N" 转 false，其余 `Boolean(value)` |
+| `argMap`         | Map              | 直接透传 `data[name]`                                      |
+| `argStringList`  | [String]         | 字符串按逗号分割，数组直接透传                             |
+| `argMapList`     | [Map]            | 直接透传 `data[name]`                                      |
+| `argValue`       | (fallback)       | `data[name]`                                               |
+| **`argQuery`**   | QueryBeanInput   | → 见 §2.5                                                  |
+| **`argDataMap`** | (用于 data 参数) | → 见 §2.6                                                  |
 
 ### 2.5 `argQuery` 构建器（用于 findPage/findList/findFirst）
 
@@ -233,6 +234,7 @@ function buildRpcParams(
 `operationRegistry`、`guessDefinition`、builder 函数都是 `apps/main/src/services/` 下的本地实现。
 
 对于 `@query: findPage`：
+
 - `data` = `{ query: { filter: { ... } }, page: "1", perPage: "10" }`
 - `stdOp` = `"findPage"`
 - 参数：`[{ name: "query", type: "QueryBeanInput", builder: argQuery }]`
@@ -240,6 +242,7 @@ function buildRpcParams(
 - 输出：`{ query: { offset: 0, limit: 10, filter: { ... } } }`
 
 对于 `@mutation: save`：
+
 - `data` = `{ userName: "test", nickName: "Test", status: 1, __autoPagination: {...} }`
 - `stdOp` = `"save"`
 - 参数：`[{ name: "data", type: "Map", builder: argDataMap }]`
@@ -280,7 +283,7 @@ function resolveNopRpcUrl(rawUrl, rawData, selection) → NopRpcResolution | nul
 {
   arguments: Object.entries(data)
     .filter(([key]) => !key.startsWith('__') && !key.startsWith('@') && !key.startsWith('v_'))
-    .map(([key, value]) => ({ name: key, type: guessType(value) }))
+    .map(([key, value]) => ({ name: key, type: guessType(value) }));
 }
 ```
 

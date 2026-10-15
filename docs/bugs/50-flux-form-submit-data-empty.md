@@ -7,7 +7,7 @@ After clicking submit button, dialog does not close. Backend log shows `NopAuthU
 ## Diagnostic Method
 
 - Backend log: `field-null-arg: argName=data`.
-- Inspected `submitAction` in form schema: `{url:..., data: null}`. 
+- Inspected `submitAction` in form schema: `{url:..., data: null}`.
 - `_n.data` from `NormalizeApi` is null because `@mutation:NopAuthUser__save/id` has no explicit data definition.
 - Two issues: data was null, and data format was wrong (needs `{data: ...}` wrapper for mutation).
 

@@ -133,7 +133,9 @@ export function LogisticsDrawer({
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button type="button" onClick={saveLogistics}>{t('masterDetail.detail.saveLogistics')}</Button>
+          <Button type="button" onClick={saveLogistics}>
+            {t('masterDetail.detail.saveLogistics')}
+          </Button>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>

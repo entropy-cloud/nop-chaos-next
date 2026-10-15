@@ -7,7 +7,9 @@ vi.mock('../config/i18n', () => ({
 }));
 
 vi.mock('../config/i18n/languages', async () => {
-  const actual = await vi.importActual<typeof import('../config/i18n/languages')>('../config/i18n/languages');
+  const actual = await vi.importActual<typeof import('../config/i18n/languages')>(
+    '../config/i18n/languages',
+  );
   return actual;
 });
 
@@ -47,7 +49,7 @@ vi.mock('../services/http', () => ({
 }));
 
 describe('createMainFluxEnv', () => {
-  let createMainFluxEnv: typeof import('./adapter')['createMainFluxEnv'];
+  let createMainFluxEnv: (typeof import('./adapter'))['createMainFluxEnv'];
 
   beforeAll(async () => {
     const mod = await import('./adapter');
@@ -74,7 +76,9 @@ describe('createMainFluxEnv', () => {
 
   it('loadPage delegates to withPageCache and fetchFluxPage', async () => {
     const expectedSchema = { type: 'page', body: [{ type: 'tpl', tpl: 'hello' }] };
-    mockWithPageCache.mockImplementation((_locale: string, _path: string, loader: () => unknown) => loader());
+    mockWithPageCache.mockImplementation((_locale: string, _path: string, loader: () => unknown) =>
+      loader(),
+    );
     mockFetchFluxPage.mockResolvedValue(expectedSchema);
 
     const env = createMainFluxEnv({ navigate: vi.fn() });
@@ -91,18 +95,16 @@ describe('createMainFluxEnv', () => {
 
   it('loadDict delegates to withDictCache and fetchFluxDict', async () => {
     const expectedDict = { name: 'role', options: [{ label: 'Admin', value: 'admin' }] };
-    mockWithDictCache.mockImplementation((_locale: string, _name: string, loader: () => unknown) => loader());
+    mockWithDictCache.mockImplementation((_locale: string, _name: string, loader: () => unknown) =>
+      loader(),
+    );
     mockFetchFluxDict.mockResolvedValue(expectedDict);
 
     const env = createMainFluxEnv({ navigate: vi.fn() });
     const result = await env.loadDict!('role');
 
     expect(result).toBe(expectedDict);
-    expect(mockWithDictCache).toHaveBeenCalledWith(
-      'zh-CN',
-      'role',
-      expect.any(Function),
-    );
+    expect(mockWithDictCache).toHaveBeenCalledWith('zh-CN', 'role', expect.any(Function));
     expect(mockFetchFluxDict).toHaveBeenCalledWith('role', undefined);
   });
 });
@@ -219,7 +221,9 @@ describe('GenPage compat page transformers', () => {
     const { applyPageTransformers } = await import('@nop-chaos/extension-host');
     mockNopRpcRequest.mockResolvedValue({
       status: 0,
-      data: [{ id: '1', deptName: '总公司', children: [{ id: '10', deptName: '研发部', children: [] }] }],
+      data: [
+        { id: '1', deptName: '总公司', children: [{ id: '10', deptName: '研发部', children: [] }] },
+      ],
     });
     const source =
       '@query:NopAuthDept__findList/value:id,label:deptName,children @TreeChildren(max:5)?filter_parentId=__null';
@@ -240,7 +244,10 @@ describe('GenPage compat page transformers', () => {
     });
 
     expect(mockNopRpcRequest).toHaveBeenCalledWith(expect.objectContaining({ url: source }));
-    const node = result.aside.body[0] as { options: Array<Record<string, unknown>>; source?: unknown };
+    const node = result.aside.body[0] as {
+      options: Array<Record<string, unknown>>;
+      source?: unknown;
+    };
     expect(node.source).toBeUndefined();
     expect(node.options[0]).toMatchObject({ label: '总公司', value: '1' });
     expect((node.options[0].children as Array<Record<string, unknown>>)[0]).toMatchObject({

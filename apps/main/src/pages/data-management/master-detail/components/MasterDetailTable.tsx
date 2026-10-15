@@ -106,7 +106,9 @@ export function MasterDetailTable({
               <TableRow className="bg-[hsl(var(--gray-50))]/90">
                 <TableHead className="w-10">
                   <Checkbox
-                    checked={pagedRows.length > 0 && pagedRows.every((row) => selectedIds.includes(row.id))}
+                    checked={
+                      pagedRows.length > 0 && pagedRows.every((row) => selectedIds.includes(row.id))
+                    }
                     onCheckedChange={(checked: boolean) => onSelectAll(checked)}
                   />
                 </TableHead>
@@ -123,7 +125,9 @@ export function MasterDetailTable({
                   </TableHead>
                 ))}
                 <TableHead className="h-9">{t('masterDetail.columns.owner')}</TableHead>
-                <TableHead className="h-9 text-right">{t('masterDetail.columns.actions')}</TableHead>
+                <TableHead className="h-9 text-right">
+                  {t('masterDetail.columns.actions')}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -179,12 +183,17 @@ export function MasterDetailTable({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           align="end"
-                          onClick={(event: ReactMouseEvent<HTMLDivElement>) => event.stopPropagation()}
+                          onClick={(event: ReactMouseEvent<HTMLDivElement>) =>
+                            event.stopPropagation()
+                          }
                         >
                           <DropdownMenuItem onSelect={() => onOpenDetail(row)}>
                             {t('common.edit')}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => onDeleteRow(row)} disabled={deletePending}>
+                          <DropdownMenuItem
+                            onSelect={() => onDeleteRow(row)}
+                            disabled={deletePending}
+                          >
                             {t('common.delete')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>

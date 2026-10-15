@@ -2,7 +2,9 @@
 // 用法：node scripts/dev-mock-walkthrough.mjs（需 dev:mock 已在 4173 运行）
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { chromium } = require('/Users/abc/app/nop-chaos-next-wt/nop-chaos-next-master/node_modules/.pnpm/playwright@1.63.0/node_modules/playwright');
+const {
+  chromium,
+} = require('/Users/abc/app/nop-chaos-next-wt/nop-chaos-next-master/node_modules/.pnpm/playwright@1.63.0/node_modules/playwright');
 import { mkdirSync } from 'node:fs';
 
 const BASE = process.env.DEV_BASE_URL ?? 'http://localhost:4173';
@@ -25,7 +27,9 @@ await page.click('button[type="submit"]');
 await page.waitForTimeout(1500);
 
 // 打开页面
-await page.evaluate(() => { window.__FLUX_DEBUG__ = true; });
+await page.evaluate(() => {
+  window.__FLUX_DEBUG__ = true;
+});
 await page.goto(BASE + '/#/flux-nop-auth-user');
 try {
   await page.waitForSelector(ROW, { timeout: 12000 });
@@ -66,19 +70,35 @@ await page.keyboard.press('Escape');
 {
   const probe = await page.evaluate(() => {
     const aside = document.querySelector("[data-slot='page-aside']");
-    const nodes = Array.from(aside?.querySelectorAll('*') ?? []).filter((el) => el.textContent === '研发部' && el.children.length === 0);
+    const nodes = Array.from(aside?.querySelectorAll('*') ?? []).filter(
+      (el) => el.textContent === '研发部' && el.children.length === 0,
+    );
     const target = nodes[nodes.length - 1];
     const rect = target.getBoundingClientRect();
-    const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
+    const cx = rect.x + rect.width / 2,
+      cy = rect.y + rect.height / 2;
     const top = document.elementFromPoint(cx, cy);
     const chain = [];
     let el = target;
     while (el && el !== document.body && chain.length < 8) {
       const cs = getComputedStyle(el);
-      chain.push({ tag: el.tagName, slot: el.getAttribute('data-slot'), cls: String(el.className).slice(0, 60), pe: cs.pointerEvents, pos: cs.position, z: cs.zIndex });
+      chain.push({
+        tag: el.tagName,
+        slot: el.getAttribute('data-slot'),
+        cls: String(el.className).slice(0, 60),
+        pe: cs.pointerEvents,
+        pos: cs.position,
+        z: cs.zIndex,
+      });
       el = el.parentElement;
     }
-    return { targetCls: String(target.className), topIsTarget: top === target, topCls: top ? String(top.className).slice(0, 80) : null, topSlot: top?.getAttribute?.('data-slot'), chain };
+    return {
+      targetCls: String(target.className),
+      topIsTarget: top === target,
+      topCls: top ? String(top.className).slice(0, 80) : null,
+      topSlot: top?.getAttribute?.('data-slot'),
+      chain,
+    };
   });
   console.log('ASIDE_PROBE=' + JSON.stringify(probe, null, 1));
 }
@@ -143,7 +163,10 @@ await page.getByRole('button', { name: '新增' }).click();
 await page.waitForTimeout(700);
 await shot('14-add-tab1');
 // tree-select 打开
-await page.getByRole('button', { name: '所属部门' }).click().catch(() => {});
+await page
+  .getByRole('button', { name: '所属部门' })
+  .click()
+  .catch(() => {});
 await page.waitForTimeout(400);
 await shot('15-add-treeselect');
 await page.keyboard.press('Escape');
@@ -151,7 +174,10 @@ await page.keyboard.press('Escape');
 await page.locator('[data-slot="dialog-surface"]').getByText('扩展信息').click();
 await page.waitForTimeout(400);
 await shot('16-add-tab2');
-await page.getByRole('button', { name: '职务' }).click().catch(() => {});
+await page
+  .getByRole('button', { name: '职务' })
+  .click()
+  .catch(() => {});
 await page.waitForTimeout(500);
 await shot('17-add-position-picker');
 await page.keyboard.press('Escape');
@@ -159,7 +185,11 @@ await page.waitForTimeout(300);
 // 分页：每页行数
 await page.keyboard.press('Escape');
 await page.waitForTimeout(400);
-await page.locator('[data-slot="table-pagination"]').getByRole('combobox').click().catch(() => {});
+await page
+  .locator('[data-slot="table-pagination"]')
+  .getByRole('combobox')
+  .click()
+  .catch(() => {});
 await page.waitForTimeout(400);
 await shot('18-page-size');
 await page.keyboard.press('Escape');

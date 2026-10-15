@@ -58,7 +58,11 @@ describe('flux mock data layer (dev:mock 标准测试页供数)', () => {
     }))!;
     const items = (list.data as { items: Array<Record<string, unknown>> }).items;
     expect(items).toHaveLength(1);
-    expect(items[0]).toMatchObject({ status_label: '启用', gender_label: '男', dept: { deptName: '研发部' } });
+    expect(items[0]).toMatchObject({
+      status_label: '启用',
+      gender_label: '男',
+      dept: { deptName: '研发部' },
+    });
   });
 
   it('delete removes and batchDelete accepts csv ids', async () => {
@@ -66,13 +70,17 @@ describe('flux mock data layer (dev:mock 标准测试页供数)', () => {
 
     await tryMockNopRpc('/r/NopAuthUser__batchDelete?ids=1,2', {});
     const list = (await tryMockNopRpc('@query:NopAuthUser__findPage', {}))!;
-    const names = (list.data as { items: Array<{ userName: string }> }).items.map((r) => r.userName);
+    const names = (list.data as { items: Array<{ userName: string }> }).items.map(
+      (r) => r.userName,
+    );
     expect(names).not.toContain('alice');
     expect(names).not.toContain('bob');
 
     await tryMockNopRpc('@query:NopAuthUser__delete?id=3', {});
     const after = (await tryMockNopRpc('@query:NopAuthUser__findPage', {}))!;
-    expect((after.data as { items: Array<{ userName: string }> }).items.map((r) => r.userName)).not.toContain('carol');
+    expect(
+      (after.data as { items: Array<{ userName: string }> }).items.map((r) => r.userName),
+    ).not.toContain('carol');
   });
 
   it('returns null for endpoints outside the mock registry so callers hit the real link', async () => {

@@ -112,7 +112,11 @@ vi.mock('./AppShell', () => ({
 
 vi.mock('./RouteRenderer', () => ({
   RouteRenderer: ({ item }: { item: { title?: string; path: string; roles?: string[] } }) =>
-    item.roles?.length ? <div>Forbidden route: {item.path}</div> : <div>Allowed route: {item.path}</div>,
+    item.roles?.length ? (
+      <div>Forbidden route: {item.path}</div>
+    ) : (
+      <div>Allowed route: {item.path}</div>
+    ),
 }));
 
 vi.mock('./pageRegistry', () => ({
@@ -211,7 +215,7 @@ describe('AppRoutes permission layering', () => {
     await act(async () => {
       root.render(
         <QueryClientProvider client={queryClient}>
-          <MemoryRouter initialEntries={['/missing']}> 
+          <MemoryRouter initialEntries={['/missing']}>
             <AppRoutes />
           </MemoryRouter>
         </QueryClientProvider>,

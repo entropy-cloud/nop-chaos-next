@@ -16,6 +16,7 @@
 ## Output Format
 
 For each dimension, produce:
+
 - **Status**: PASS / MINOR / MAJOR / CRITICAL
 - **Evidence**: Specific file paths and line numbers
 - **Recommendation**: Concrete fix or follow-up plan

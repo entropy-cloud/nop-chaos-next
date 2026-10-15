@@ -59,9 +59,7 @@
     "methods": [
       {
         "name": "appendHeaders",
-        "parameterTypes": [
-          "java.lang.StringBuilder"
-        ]
+        "parameterTypes": ["java.lang.StringBuilder"]
       }
     ],
     "name": "io.nop.api.core.beans.ApiMessage"
@@ -395,9 +393,7 @@
     "methods": [
       {
         "name": "appendInfo",
-        "parameterTypes": [
-          "java.lang.StringBuilder"
-        ]
+        "parameterTypes": ["java.lang.StringBuilder"]
       }
     ],
     "name": "io.nop.api.core.exceptions.NopException"
@@ -670,28 +666,19 @@
       },
       {
         "name": "buildLoginUrlWithState",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext",
-          "java.lang.String"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext", "java.lang.String"]
       },
       {
         "name": "getAuthToken",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext"]
       },
       {
         "name": "getAuthTokenFromCookie",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext"]
       },
       {
         "name": "getAuthTokenFromHeader",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext"]
       },
       {
         "name": "getUserContextAsync",
@@ -709,9 +696,7 @@
       },
       {
         "name": "hasOAuthCode",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext"]
       },
       {
         "name": "initUserContext",
@@ -722,39 +707,27 @@
       },
       {
         "name": "isAjaxRequest",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext"]
       },
       {
         "name": "isAllowedRedirectUri",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "isNeedRefresh",
-        "parameterTypes": [
-          "io.nop.auth.core.login.AuthToken"
-        ]
+        "parameterTypes": ["io.nop.auth.core.login.AuthToken"]
       },
       {
         "name": "loginWithOAuthCode",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext"]
       },
       {
         "name": "newSysUserContext",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext"]
       },
       {
         "name": "parseAuthToken",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext"]
       },
       {
         "name": "processOAuthCode",
@@ -766,10 +739,7 @@
       },
       {
         "name": "responseNotLogin",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext",
-          "boolean"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext", "boolean"]
       },
       {
         "name": "responseNotLogin",
@@ -829,28 +799,19 @@
     "methods": [
       {
         "name": "doGetUserContext",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "doLogout",
-        "parameterTypes": [
-          "int",
-          "io.nop.auth.core.login.SessionInfo"
-        ]
+        "parameterTypes": ["int", "io.nop.auth.core.login.SessionInfo"]
       },
       {
         "name": "getRoleInfos",
-        "parameterTypes": [
-          "io.nop.api.core.auth.IUserContext"
-        ]
+        "parameterTypes": ["io.nop.api.core.auth.IUserContext"]
       },
       {
         "name": "getSessionInfoForUser",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       }
     ],
     "name": "io.nop.auth.core.login.AbstractLoginService"
@@ -946,9 +907,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.auth.core.model.ActionAuthModel"
-        ]
+        "parameterTypes": ["io.nop.auth.core.model.ActionAuthModel"]
       },
       {
         "name": "newInstance",
@@ -956,9 +915,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.auth.core.model._gen._ActionAuthModel"
@@ -1453,9 +1410,7 @@
     "methods": [
       {
         "name": "doProcess",
-        "parameterTypes": [
-          "java.util.List"
-        ]
+        "parameterTypes": ["java.util.List"]
       }
     ],
     "name": "io.nop.auth.service.audit.AuditServiceImpl"
@@ -1490,9 +1445,7 @@
     "methods": [
       {
         "name": "buildWhen",
-        "parameterTypes": [
-          "io.nop.auth.dao.entity.NopAuthRoleDataAuth"
-        ]
+        "parameterTypes": ["io.nop.auth.dao.entity.NopAuthRoleDataAuth"]
       },
       {
         "name": "isUseTenant",
@@ -1500,9 +1453,7 @@
       },
       {
         "name": "loadDataAuthModel",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "newEvalScope",
@@ -1531,9 +1482,7 @@
     "methods": [
       {
         "name": "buildLoginResult",
-        "parameterTypes": [
-          "io.nop.api.core.auth.IUserContext"
-        ]
+        "parameterTypes": ["io.nop.api.core.auth.IUserContext"]
       }
     ],
     "name": "io.nop.auth.service.biz.LoginApiBizModel"
@@ -1553,10 +1502,7 @@
     "methods": [
       {
         "name": "filterForUser",
-        "parameterTypes": [
-          "io.nop.auth.api.messages.SiteMapBean",
-          "boolean"
-        ]
+        "parameterTypes": ["io.nop.auth.api.messages.SiteMapBean", "boolean"]
       }
     ],
     "name": "io.nop.auth.service.biz.SiteMapApiBizModel"
@@ -1687,17 +1633,11 @@
       },
       {
         "name": "defaultPrepareSave",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "defaultPrepareUpdate",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       }
     ],
     "name": "io.nop.auth.service.entity.NopAuthRoleBizModel"
@@ -1775,10 +1715,7 @@
     "methods": [
       {
         "name": "defaultPrepareSave",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       }
     ],
     "name": "io.nop.auth.service.entity.NopAuthUserBizModel"
@@ -1822,9 +1759,7 @@
     "methods": [
       {
         "name": "loadSession",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       }
     ],
     "name": "io.nop.auth.service.login.DaoLoginSessionStore"
@@ -1871,9 +1806,7 @@
       },
       {
         "name": "autoLogout",
-        "parameterTypes": [
-          "io.nop.api.core.auth.IUserContext"
-        ]
+        "parameterTypes": ["io.nop.api.core.auth.IUserContext"]
       },
       {
         "name": "buildUserContext",
@@ -1884,46 +1817,31 @@
       },
       {
         "name": "getDept",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "getRoleInfos",
-        "parameterTypes": [
-          "io.nop.api.core.auth.IUserContext"
-        ]
+        "parameterTypes": ["io.nop.api.core.auth.IUserContext"]
       },
       {
         "name": "getUserByEmail",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "getUserByOpenId",
-        "parameterTypes": [
-          "java.lang.String",
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String", "java.lang.String"]
       },
       {
         "name": "getUserByPhone",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "getUserByUserId",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "getUserByUserName",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "saveSession",
@@ -1985,10 +1903,7 @@
     "methods": [
       {
         "name": "afterEntityChange",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "afterEntityChange",
@@ -2000,9 +1915,7 @@
       },
       {
         "name": "appendOrderByPk",
-        "parameterTypes": [
-          "io.nop.api.core.beans.query.QueryBean"
-        ]
+        "parameterTypes": ["io.nop.api.core.beans.query.QueryBean"]
       },
       {
         "name": "buildEntityDataForSave",
@@ -2022,17 +1935,11 @@
       },
       {
         "name": "checkAllowQuery",
-        "parameterTypes": [
-          "io.nop.api.core.beans.query.QueryBean",
-          "io.nop.xlang.xmeta.IObjMeta"
-        ]
+        "parameterTypes": ["io.nop.api.core.beans.query.QueryBean", "io.nop.xlang.xmeta.IObjMeta"]
       },
       {
         "name": "checkChildrenNotExistsWhenDelete",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "checkDataAuth",
@@ -2044,10 +1951,7 @@
       },
       {
         "name": "checkDataAuthAfterUpdate",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "checkEntityRefsNotExists",
@@ -2059,11 +1963,7 @@
       },
       {
         "name": "checkMandatoryParam",
-        "parameterTypes": [
-          "java.lang.String",
-          "java.lang.String",
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["java.lang.String", "java.lang.String", "java.lang.Object"]
       },
       {
         "name": "checkMetaFilter",
@@ -2075,23 +1975,15 @@
       },
       {
         "name": "checkUniqueForSave",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData"]
       },
       {
         "name": "checkUniqueForSaveEntity",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.xlang.xmeta.IObjMeta"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.xlang.xmeta.IObjMeta"]
       },
       {
         "name": "checkUniqueForUpdate",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "copyToEntity",
@@ -2104,44 +1996,27 @@
       },
       {
         "name": "countTreeEntity",
-        "parameterTypes": [
-          "io.nop.api.core.beans.query.QueryBean"
-        ]
+        "parameterTypes": ["io.nop.api.core.beans.query.QueryBean"]
       },
       {
         "name": "daoDeleteEntity",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "daoSaveEntity",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "daoUpdateEntity",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "defaultPrepareCopyForNew",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "defaultPrepareDelete",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "defaultPrepareQuery",
@@ -2152,17 +2027,11 @@
       },
       {
         "name": "defaultPrepareSave",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "defaultPrepareUpdate",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "deleteReferences",
@@ -2183,10 +2052,7 @@
       },
       {
         "name": "doDeleteEntity",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "doDeleteEntity",
@@ -2199,32 +2065,19 @@
       },
       {
         "name": "doGetEntity",
-        "parameterTypes": [
-          "java.lang.String",
-          "boolean",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["java.lang.String", "boolean", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "doSaveEntity",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "doUpdateEntity",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "executeDelayedRelationActions",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "findLogicalDeleted",
@@ -2259,22 +2112,15 @@
       },
       {
         "name": "getEntityListByTreeEntity",
-        "parameterTypes": [
-          "java.util.List",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["java.util.List", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "getRefNamesToCheckExists",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "getTreeEntityList",
-        "parameterTypes": [
-          "io.nop.api.core.beans.query.QueryBean"
-        ]
+        "parameterTypes": ["io.nop.api.core.beans.query.QueryBean"]
       },
       {
         "name": "invokeAction",
@@ -2287,17 +2133,11 @@
       },
       {
         "name": "invokeDefaultPrepareCopyForNew",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "invokeDefaultPrepareDelete",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "invokeDefaultPrepareQuery",
@@ -2308,17 +2148,11 @@
       },
       {
         "name": "invokeDefaultPrepareSave",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "invokeDefaultPrepareUpdate",
-        "parameterTypes": [
-          "io.nop.biz.crud.EntityData",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["io.nop.biz.crud.EntityData", "io.nop.core.context.IServiceContext"]
       },
       {
         "name": "isAllowGetDeleted",
@@ -2326,10 +2160,7 @@
       },
       {
         "name": "isAnyPropDirty",
-        "parameterTypes": [
-          "io.nop.orm.IOrmEntity",
-          "java.util.Set"
-        ]
+        "parameterTypes": ["io.nop.orm.IOrmEntity", "java.util.Set"]
       },
       {
         "name": "prepareFindFirstQuery",
@@ -2362,28 +2193,19 @@
       },
       {
         "name": "recoverLogicalDeleted",
-        "parameterTypes": [
-          "java.util.Map",
-          "io.nop.xlang.xmeta.IObjMeta"
-        ]
+        "parameterTypes": ["java.util.Map", "io.nop.xlang.xmeta.IObjMeta"]
       },
       {
         "name": "requireManyToManyPropMeta",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "requirePropMeta",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "resolveQuery",
-        "parameterTypes": [
-          "io.nop.api.core.beans.query.QueryBean"
-        ]
+        "parameterTypes": ["io.nop.api.core.beans.query.QueryBean"]
       },
       {
         "name": "triggerStateChange",
@@ -2545,9 +2367,7 @@
     "methods": [
       {
         "name": "buildBizObject",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       }
     ],
     "name": "io.nop.biz.impl.BizObjectManager"
@@ -2622,9 +2442,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.biz.model.BizActionArgModel"
-        ]
+        "parameterTypes": ["io.nop.biz.model.BizActionArgModel"]
       },
       {
         "name": "newInstance",
@@ -2632,9 +2450,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.biz.model._gen._BizActionArgModel"
@@ -2649,9 +2465,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.biz.model.BizActionModel"
-        ]
+        "parameterTypes": ["io.nop.biz.model.BizActionModel"]
       },
       {
         "name": "newInstance",
@@ -2659,9 +2473,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.biz.model._gen._BizActionModel"
@@ -2676,9 +2488,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.biz.model.BizModel"
-        ]
+        "parameterTypes": ["io.nop.biz.model.BizModel"]
       },
       {
         "name": "newInstance",
@@ -2686,9 +2496,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.biz.model._gen._BizModel"
@@ -2703,9 +2511,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.biz.model.BizReturnModel"
-        ]
+        "parameterTypes": ["io.nop.biz.model.BizReturnModel"]
       },
       {
         "name": "newInstance",
@@ -2713,9 +2519,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.biz.model._gen._BizReturnModel"
@@ -2820,9 +2624,7 @@
     "methods": [
       {
         "name": "doProcess",
-        "parameterTypes": [
-          "java.util.List"
-        ]
+        "parameterTypes": ["java.util.List"]
       },
       {
         "name": "getThreadPoolName",
@@ -3005,10 +2807,7 @@
       },
       {
         "name": "newAttrError",
-        "parameterTypes": [
-          "io.nop.api.core.exceptions.ErrorCode",
-          "java.lang.String"
-        ]
+        "parameterTypes": ["io.nop.api.core.exceptions.ErrorCode", "java.lang.String"]
       }
     ],
     "name": "io.nop.core.lang.xml.XNode"
@@ -3033,42 +2832,23 @@
     "methods": [
       {
         "name": "getAttr",
-        "parameterTypes": [
-          "java.util.Map",
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.util.Map", "java.lang.String"]
       },
       {
         "name": "getAttrBoolean",
-        "parameterTypes": [
-          "java.util.Map",
-          "java.lang.String",
-          "boolean"
-        ]
+        "parameterTypes": ["java.util.Map", "java.lang.String", "boolean"]
       },
       {
         "name": "getAttrDouble",
-        "parameterTypes": [
-          "java.util.Map",
-          "java.lang.String",
-          "java.lang.Double"
-        ]
+        "parameterTypes": ["java.util.Map", "java.lang.String", "java.lang.Double"]
       },
       {
         "name": "getAttrFloat",
-        "parameterTypes": [
-          "java.util.Map",
-          "java.lang.String",
-          "java.lang.Float"
-        ]
+        "parameterTypes": ["java.util.Map", "java.lang.String", "java.lang.Float"]
       },
       {
         "name": "getAttrInt",
-        "parameterTypes": [
-          "java.util.Map",
-          "java.lang.String",
-          "int"
-        ]
+        "parameterTypes": ["java.util.Map", "java.lang.String", "int"]
       }
     ],
     "name": "io.nop.core.lang.xml.handler.XNodeHandlerAdapter"
@@ -3153,21 +2933,15 @@
     "methods": [
       {
         "name": "appendInfo",
-        "parameterTypes": [
-          "java.lang.StringBuilder"
-        ]
+        "parameterTypes": ["java.lang.StringBuilder"]
       },
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.core.model.table.impl.AbstractCell"
-        ]
+        "parameterTypes": ["io.nop.core.model.table.impl.AbstractCell"]
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.core.model.table.impl.AbstractCell"
@@ -3182,9 +2956,7 @@
     "methods": [
       {
         "name": "appendInfo",
-        "parameterTypes": [
-          "java.lang.StringBuilder"
-        ]
+        "parameterTypes": ["java.lang.StringBuilder"]
       }
     ],
     "name": "io.nop.core.model.table.impl.AbstractRow"
@@ -3203,9 +2975,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.core.model.table.impl.AbstractTable"
@@ -3220,15 +2990,11 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.core.model.table.impl.BaseCell"
-        ]
+        "parameterTypes": ["io.nop.core.model.table.impl.BaseCell"]
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.core.model.table.impl.BaseCell"
@@ -3362,15 +3128,11 @@
       },
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.core.resource.component.AbstractComponentModel"
-        ]
+        "parameterTypes": ["io.nop.core.resource.component.AbstractComponentModel"]
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.core.resource.component.AbstractComponentModel"
@@ -3400,9 +3162,7 @@
     "methods": [
       {
         "name": "findModelTypeFromPath",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "registerComponentModelLoader",
@@ -3787,9 +3547,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.dao.dialect.model.DialectDiscoverySqls"
-        ]
+        "parameterTypes": ["io.nop.dao.dialect.model.DialectDiscoverySqls"]
       },
       {
         "name": "newInstance",
@@ -3797,9 +3555,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.dao.dialect.model._gen._DialectDiscoverySqls"
@@ -3814,9 +3570,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.dao.dialect.model.DialectErrorCodeModel"
-        ]
+        "parameterTypes": ["io.nop.dao.dialect.model.DialectErrorCodeModel"]
       },
       {
         "name": "newInstance",
@@ -3824,9 +3578,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.dao.dialect.model._gen._DialectErrorCodeModel"
@@ -3841,9 +3593,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.dao.dialect.model.DialectFeatures"
-        ]
+        "parameterTypes": ["io.nop.dao.dialect.model.DialectFeatures"]
       },
       {
         "name": "newInstance",
@@ -3851,9 +3601,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.dao.dialect.model._gen._DialectFeatures"
@@ -3868,9 +3616,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.dao.dialect.model.DialectModel"
-        ]
+        "parameterTypes": ["io.nop.dao.dialect.model.DialectModel"]
       },
       {
         "name": "newInstance",
@@ -3878,9 +3624,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.dao.dialect.model._gen._DialectModel"
@@ -3895,9 +3639,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.dao.dialect.model.DialectSqls"
-        ]
+        "parameterTypes": ["io.nop.dao.dialect.model.DialectSqls"]
       },
       {
         "name": "newInstance",
@@ -3905,9 +3647,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.dao.dialect.model._gen._DialectSqls"
@@ -3922,9 +3662,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.dao.dialect.model.SqlDataTypeModel"
-        ]
+        "parameterTypes": ["io.nop.dao.dialect.model.SqlDataTypeModel"]
       },
       {
         "name": "newInstance",
@@ -3932,9 +3670,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.dao.dialect.model._gen._SqlDataTypeModel"
@@ -3949,9 +3685,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.dao.dialect.model.SqlNativeFunctionModel"
-        ]
+        "parameterTypes": ["io.nop.dao.dialect.model.SqlNativeFunctionModel"]
       },
       {
         "name": "newInstance",
@@ -3959,9 +3693,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.dao.dialect.model._gen._SqlNativeFunctionModel"
@@ -3976,9 +3708,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.dao.dialect.model.SqlTemplateModel"
-        ]
+        "parameterTypes": ["io.nop.dao.dialect.model.SqlTemplateModel"]
       },
       {
         "name": "newInstance",
@@ -3986,9 +3716,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.dao.dialect.model._gen._SqlTemplateModel"
@@ -4103,9 +3831,7 @@
     "methods": [
       {
         "name": "getDialectNameForQuerySpace",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "getQuerySpaceToDialectMap",
@@ -4163,21 +3889,15 @@
     "methods": [
       {
         "name": "checkBizObjName",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "checkFileExt",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "checkMaxSize",
-        "parameterTypes": [
-          "long"
-        ]
+        "parameterTypes": ["long"]
       },
       {
         "name": "checkUploadAuth",
@@ -4188,10 +3908,7 @@
       },
       {
         "name": "loadFileRecord",
-        "parameterTypes": [
-          "java.lang.String",
-          "io.nop.core.context.IServiceContext"
-        ]
+        "parameterTypes": ["java.lang.String", "io.nop.core.context.IServiceContext"]
       }
     ],
     "name": "io.nop.file.core.NopFileStoreBizModel"
@@ -4251,42 +3968,27 @@
     "methods": [
       {
         "name": "checkMaxSize",
-        "parameterTypes": [
-          "long",
-          "long"
-        ]
+        "parameterTypes": ["long", "long"]
       },
       {
         "name": "getBucketName",
-        "parameterTypes": [
-          "java.lang.String",
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String", "java.lang.String"]
       },
       {
         "name": "getExternalPath",
-        "parameterTypes": [
-          "io.nop.file.dao.entity.NopFileRecord"
-        ]
+        "parameterTypes": ["io.nop.file.dao.entity.NopFileRecord"]
       },
       {
         "name": "getPreviewPath",
-        "parameterTypes": [
-          "io.nop.file.dao.entity.NopFileRecord"
-        ]
+        "parameterTypes": ["io.nop.file.dao.entity.NopFileRecord"]
       },
       {
         "name": "isDefaultPublic",
-        "parameterTypes": [
-          "io.nop.file.core.UploadRequestBean"
-        ]
+        "parameterTypes": ["io.nop.file.core.UploadRequestBean"]
       },
       {
         "name": "isUniqueRef",
-        "parameterTypes": [
-          "io.nop.dao.api.IEntityDao",
-          "io.nop.file.dao.entity.NopFileRecord"
-        ]
+        "parameterTypes": ["io.nop.dao.api.IEntityDao", "io.nop.file.dao.entity.NopFileRecord"]
       },
       {
         "name": "newFileId",
@@ -4294,11 +3996,7 @@
       },
       {
         "name": "newPath",
-        "parameterTypes": [
-          "java.lang.String",
-          "java.lang.String",
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String", "java.lang.String", "java.lang.String"]
       }
     ],
     "name": "io.nop.file.dao.store.DaoResourceFileStore"
@@ -4373,9 +4071,7 @@
     "methods": [
       {
         "name": "getExecutionInvoker",
-        "parameterTypes": [
-          "io.nop.graphql.core.IGraphQLExecutionContext"
-        ]
+        "parameterTypes": ["io.nop.graphql.core.IGraphQLExecutionContext"]
       },
       {
         "name": "newGraphQLExecutor",
@@ -4484,9 +4180,7 @@
     "methods": [
       {
         "name": "getPropagateHeaders",
-        "parameterTypes": [
-          "io.nop.http.api.server.IHttpServerContext"
-        ]
+        "parameterTypes": ["io.nop.http.api.server.IHttpServerContext"]
       },
       {
         "name": "initContext",
@@ -4528,9 +4222,7 @@
     "methods": [
       {
         "name": "isSecretHeader",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "newSSLContext",
@@ -4538,16 +4230,11 @@
       },
       {
         "name": "normalizeBody",
-        "parameterTypes": [
-          "java.lang.String",
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["java.lang.String", "java.lang.Object"]
       },
       {
         "name": "toJdkHttpRequest",
-        "parameterTypes": [
-          "io.nop.http.api.client.HttpRequest"
-        ]
+        "parameterTypes": ["io.nop.http.api.client.HttpRequest"]
       }
     ],
     "name": "io.nop.http.client.jdk.JdkHttpClient"
@@ -4782,9 +4469,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanAliasModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanAliasModel"]
       },
       {
         "name": "newInstance",
@@ -4792,9 +4477,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanAliasModel"
@@ -4809,9 +4492,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanCollectBeansValue"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanCollectBeansValue"]
       },
       {
         "name": "newInstance",
@@ -4819,9 +4500,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanCollectBeansValue"
@@ -4836,9 +4515,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanCollectionValue"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanCollectionValue"]
       },
       {
         "name": "newInstance",
@@ -4846,9 +4523,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanCollectionValue"
@@ -4863,9 +4538,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanConditionModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanConditionModel"]
       },
       {
         "name": "newInstance",
@@ -4873,9 +4546,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanConditionModel"
@@ -4890,9 +4561,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanConfigModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanConfigModel"]
       },
       {
         "name": "newInstance",
@@ -4900,9 +4569,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanConfigModel"
@@ -4917,9 +4584,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanConstantModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanConstantModel"]
       },
       {
         "name": "newInstance",
@@ -4927,9 +4592,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanConstantModel"
@@ -4944,9 +4607,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanConstructorArgModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanConstructorArgModel"]
       },
       {
         "name": "newInstance",
@@ -4954,9 +4615,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanConstructorArgModel"
@@ -4971,9 +4630,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanIfPropertyCondition"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanIfPropertyCondition"]
       },
       {
         "name": "newInstance",
@@ -4981,9 +4638,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanIfPropertyCondition"
@@ -4998,9 +4653,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanImportModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanImportModel"]
       },
       {
         "name": "newInstance",
@@ -5008,9 +4661,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanImportModel"
@@ -5025,9 +4676,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanInterceptorModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanInterceptorModel"]
       },
       {
         "name": "newInstance",
@@ -5035,9 +4684,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanInterceptorModel"
@@ -5052,9 +4699,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanListValue"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanListValue"]
       },
       {
         "name": "newInstance",
@@ -5062,9 +4707,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanListValue"
@@ -5079,9 +4722,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanModel"]
       },
       {
         "name": "newInstance",
@@ -5089,9 +4730,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanModel"
@@ -5106,9 +4745,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanPointcutModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanPointcutModel"]
       },
       {
         "name": "newInstance",
@@ -5116,9 +4753,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanPointcutModel"
@@ -5133,9 +4768,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanPropValue"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanPropValue"]
       },
       {
         "name": "newInstance",
@@ -5143,9 +4776,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanPropValue"
@@ -5160,9 +4791,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanPropertyModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanPropertyModel"]
       },
       {
         "name": "newInstance",
@@ -5170,9 +4799,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanPropertyModel"
@@ -5187,9 +4814,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanRefValue"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanRefValue"]
       },
       {
         "name": "newInstance",
@@ -5197,9 +4822,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanRefValue"
@@ -5214,9 +4837,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanSimpleValue"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanSimpleValue"]
       },
       {
         "name": "newInstance",
@@ -5224,9 +4845,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanSimpleValue"
@@ -5241,9 +4860,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeanValue"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeanValue"]
       },
       {
         "name": "newInstance",
@@ -5251,9 +4868,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeanValue"
@@ -5268,9 +4883,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.ioc.model.BeansModel"
-        ]
+        "parameterTypes": ["io.nop.ioc.model.BeansModel"]
       },
       {
         "name": "newInstance",
@@ -5278,9 +4891,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.ioc.model._gen._BeansModel"
@@ -5415,9 +5026,7 @@
     "methods": [
       {
         "name": "getBean",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "getBeanProvider",
@@ -5425,22 +5034,15 @@
       },
       {
         "name": "getColPropId",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "internalGetPropValue",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "internalSetPropValue",
-        "parameterTypes": [
-          "java.lang.String",
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["java.lang.String", "java.lang.Object"]
       },
       {
         "name": "markDirty",
@@ -5448,15 +5050,11 @@
       },
       {
         "name": "orm_propDirty",
-        "parameterTypes": [
-          "int"
-        ]
+        "parameterTypes": ["int"]
       },
       {
         "name": "tryGetBean",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       }
     ],
     "name": "io.nop.orm.component.AbstractOrmComponent"
@@ -5481,15 +5079,11 @@
     "methods": [
       {
         "name": "dao",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "daoFor",
-        "parameterTypes": [
-          "java.lang.Class"
-        ]
+        "parameterTypes": ["java.lang.Class"]
       },
       {
         "name": "executeSql",
@@ -5501,10 +5095,7 @@
       },
       {
         "name": "executeSql",
-        "parameterTypes": [
-          "java.lang.String",
-          "io.nop.core.context.IEvalContext"
-        ]
+        "parameterTypes": ["java.lang.String", "io.nop.core.context.IEvalContext"]
       },
       {
         "name": "jdbc",
@@ -5516,21 +5107,15 @@
       },
       {
         "name": "runInNewSession",
-        "parameterTypes": [
-          "java.util.function.Function"
-        ]
+        "parameterTypes": ["java.util.function.Function"]
       },
       {
         "name": "runInTransaction",
-        "parameterTypes": [
-          "java.util.function.Supplier"
-        ]
+        "parameterTypes": ["java.util.function.Supplier"]
       },
       {
         "name": "runLocal",
-        "parameterTypes": [
-          "java.util.function.Function"
-        ]
+        "parameterTypes": ["java.util.function.Function"]
       },
       {
         "name": "txn",
@@ -5579,9 +5164,7 @@
     "methods": [
       {
         "name": "buildFullName",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       }
     ],
     "name": "io.nop.orm.factory.SessionFactoryConfig"
@@ -5816,9 +5399,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmColumnModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmColumnModel"]
       },
       {
         "name": "newInstance",
@@ -5826,9 +5407,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmColumnModel"
@@ -5843,9 +5422,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmComponentModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmComponentModel"]
       },
       {
         "name": "newInstance",
@@ -5853,9 +5430,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmComponentModel"
@@ -5870,9 +5445,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmComponentPropModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmComponentPropModel"]
       },
       {
         "name": "newInstance",
@@ -5880,9 +5453,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmComponentPropModel"
@@ -5897,9 +5468,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmDomainModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmDomainModel"]
       },
       {
         "name": "newInstance",
@@ -5907,9 +5476,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmDomainModel"
@@ -5924,9 +5491,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmEntityModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmEntityModel"]
       },
       {
         "name": "newInstance",
@@ -5934,9 +5499,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmEntityModel"
@@ -5951,9 +5514,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmJoinOnModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmJoinOnModel"]
       },
       {
         "name": "newInstance",
@@ -5961,9 +5522,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmJoinOnModel"
@@ -5978,9 +5537,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmModel"]
       },
       {
         "name": "newInstance",
@@ -5988,9 +5545,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmModel"
@@ -6005,9 +5560,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmReferenceModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmReferenceModel"]
       },
       {
         "name": "newInstance",
@@ -6015,9 +5568,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmReferenceModel"
@@ -6032,9 +5583,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmToManyReferenceModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmToManyReferenceModel"]
       },
       {
         "name": "newInstance",
@@ -6042,9 +5591,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmToManyReferenceModel"
@@ -6059,9 +5606,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmToOneReferenceModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmToOneReferenceModel"]
       },
       {
         "name": "newInstance",
@@ -6069,9 +5614,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmToOneReferenceModel"
@@ -6086,9 +5629,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.orm.model.OrmUniqueKeyModel"
-        ]
+        "parameterTypes": ["io.nop.orm.model.OrmUniqueKeyModel"]
       },
       {
         "name": "newInstance",
@@ -6096,9 +5637,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.orm.model._gen._OrmUniqueKeyModel"
@@ -6217,81 +5756,55 @@
       },
       {
         "name": "getUnknownTypedValue",
-        "parameterTypes": [
-          "io.nop.commons.type.StdDataType"
-        ]
+        "parameterTypes": ["io.nop.commons.type.StdDataType"]
       },
       {
         "name": "setBigIntValue",
-        "parameterTypes": [
-          "java.math.BigInteger"
-        ]
+        "parameterTypes": ["java.math.BigInteger"]
       },
       {
         "name": "setBooleanValue",
-        "parameterTypes": [
-          "java.lang.Boolean"
-        ]
+        "parameterTypes": ["java.lang.Boolean"]
       },
       {
         "name": "setByteValue",
-        "parameterTypes": [
-          "java.lang.Byte"
-        ]
+        "parameterTypes": ["java.lang.Byte"]
       },
       {
         "name": "setCharValue",
-        "parameterTypes": [
-          "java.lang.Character"
-        ]
+        "parameterTypes": ["java.lang.Character"]
       },
       {
         "name": "setDateTimeValue",
-        "parameterTypes": [
-          "java.time.LocalDateTime"
-        ]
+        "parameterTypes": ["java.time.LocalDateTime"]
       },
       {
         "name": "setDateValue",
-        "parameterTypes": [
-          "java.time.LocalDate"
-        ]
+        "parameterTypes": ["java.time.LocalDate"]
       },
       {
         "name": "setDecimalScale",
-        "parameterTypes": [
-          "java.lang.Byte"
-        ]
+        "parameterTypes": ["java.lang.Byte"]
       },
       {
         "name": "setDecimalValue",
-        "parameterTypes": [
-          "java.math.BigDecimal"
-        ]
+        "parameterTypes": ["java.math.BigDecimal"]
       },
       {
         "name": "setDoubleValue",
-        "parameterTypes": [
-          "java.lang.Double"
-        ]
+        "parameterTypes": ["java.lang.Double"]
       },
       {
         "name": "setFloatValue",
-        "parameterTypes": [
-          "java.lang.Float"
-        ]
+        "parameterTypes": ["java.lang.Float"]
       },
       {
         "name": "setIntValue",
-        "parameterTypes": [
-          "java.lang.Integer"
-        ]
+        "parameterTypes": ["java.lang.Integer"]
       },
       {
         "name": "setLongValue",
-        "parameterTypes": [
-          "java.lang.Long"
-        ]
+        "parameterTypes": ["java.lang.Long"]
       },
       {
         "name": "setNullValue",
@@ -6299,28 +5812,19 @@
       },
       {
         "name": "setShortValue",
-        "parameterTypes": [
-          "java.lang.Short"
-        ]
+        "parameterTypes": ["java.lang.Short"]
       },
       {
         "name": "setStringValue",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "setTimestampValue",
-        "parameterTypes": [
-          "java.sql.Timestamp"
-        ]
+        "parameterTypes": ["java.sql.Timestamp"]
       },
       {
         "name": "setUnknownTypedValue",
-        "parameterTypes": [
-          "io.nop.commons.type.StdDataType",
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["io.nop.commons.type.StdDataType", "java.lang.Object"]
       }
     ],
     "name": "io.nop.orm.support.AbstractOrmKeyValueTable"
@@ -6335,57 +5839,35 @@
     "methods": [
       {
         "name": "internalClearRefs",
-        "parameterTypes": [
-          "int"
-        ]
+        "parameterTypes": ["int"]
       },
       {
         "name": "internalGetAliasValue",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "internalGetRefEntity",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "internalGetValue",
-        "parameterTypes": [
-          "int"
-        ]
+        "parameterTypes": ["int"]
       },
       {
         "name": "internalSetAliasValue",
-        "parameterTypes": [
-          "java.lang.String",
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["java.lang.String", "java.lang.Object"]
       },
       {
         "name": "internalSetRefEntity",
-        "parameterTypes": [
-          "java.lang.String",
-          "io.nop.orm.IOrmEntity",
-          "java.lang.Runnable"
-        ]
+        "parameterTypes": ["java.lang.String", "io.nop.orm.IOrmEntity", "java.lang.Runnable"]
       },
       {
         "name": "internalSetReverseRefEntity",
-        "parameterTypes": [
-          "java.lang.String",
-          "io.nop.orm.IOrmEntity",
-          "java.lang.Runnable"
-        ]
+        "parameterTypes": ["java.lang.String", "io.nop.orm.IOrmEntity", "java.lang.Runnable"]
       },
       {
         "name": "internalSetValue",
-        "parameterTypes": [
-          "int",
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["int", "java.lang.Object"]
       },
       {
         "name": "nopRevChildChangePropId",
@@ -6408,22 +5890,15 @@
     "methods": [
       {
         "name": "buildCompositeId",
-        "parameterTypes": [
-          "java.util.List",
-          "[I"
-        ]
+        "parameterTypes": ["java.util.List", "[I"]
       },
       {
         "name": "buildSimpleId",
-        "parameterTypes": [
-          "int"
-        ]
+        "parameterTypes": ["int"]
       },
       {
         "name": "checkPropIdRange",
-        "parameterTypes": [
-          "int"
-        ]
+        "parameterTypes": ["int"]
       },
       {
         "name": "checkReadonly",
@@ -6435,28 +5910,19 @@
       },
       {
         "name": "defaultGetProp",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "defaultSetProp",
-        "parameterTypes": [
-          "java.lang.String",
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["java.lang.String", "java.lang.Object"]
       },
       {
         "name": "forcePropLoaded",
-        "parameterTypes": [
-          "int"
-        ]
+        "parameterTypes": ["int"]
       },
       {
         "name": "internalClearRefs",
-        "parameterTypes": [
-          "int"
-        ]
+        "parameterTypes": ["int"]
       },
       {
         "name": "internalNotifyPkWatcher",
@@ -6464,16 +5930,11 @@
       },
       {
         "name": "markPropAccessed",
-        "parameterTypes": [
-          "int"
-        ]
+        "parameterTypes": ["int"]
       },
       {
         "name": "markPropDirty",
-        "parameterTypes": [
-          "int",
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["int", "java.lang.Object"]
       },
       {
         "name": "newBitSet",
@@ -6481,15 +5942,11 @@
       },
       {
         "name": "newError",
-        "parameterTypes": [
-          "io.nop.api.core.exceptions.ErrorCode"
-        ]
+        "parameterTypes": ["io.nop.api.core.exceptions.ErrorCode"]
       },
       {
         "name": "newTypeConversionError",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "newValuesMap",
@@ -6501,28 +5958,19 @@
       },
       {
         "name": "onInitProp",
-        "parameterTypes": [
-          "int"
-        ]
+        "parameterTypes": ["int"]
       },
       {
         "name": "onPropGet",
-        "parameterTypes": [
-          "int"
-        ]
+        "parameterTypes": ["int"]
       },
       {
         "name": "onPropSet",
-        "parameterTypes": [
-          "int",
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["int", "java.lang.Object"]
       },
       {
         "name": "requireBiz",
-        "parameterTypes": [
-          "java.lang.Class"
-        ]
+        "parameterTypes": ["java.lang.Class"]
       },
       {
         "name": "requireEnhancer",
@@ -6605,24 +6053,15 @@
     "methods": [
       {
         "name": "generateFromProp",
-        "parameterTypes": [
-          "java.lang.String",
-          "io.nop.dao.coderule.CodeRuleParams"
-        ]
+        "parameterTypes": ["java.lang.String", "io.nop.dao.coderule.CodeRuleParams"]
       },
       {
         "name": "generateRand",
-        "parameterTypes": [
-          "java.lang.String",
-          "io.nop.dao.coderule.CodeRuleParams"
-        ]
+        "parameterTypes": ["java.lang.String", "io.nop.dao.coderule.CodeRuleParams"]
       },
       {
         "name": "generateSeq",
-        "parameterTypes": [
-          "java.lang.String",
-          "io.nop.dao.coderule.CodeRuleParams"
-        ]
+        "parameterTypes": ["java.lang.String", "io.nop.dao.coderule.CodeRuleParams"]
       }
     ],
     "name": "io.nop.sys.dao.coderule.DefaultCodeRule"
@@ -7198,15 +6637,11 @@
     "methods": [
       {
         "name": "loadCacheItemFromDb",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
+        "parameterTypes": ["java.lang.String"]
       },
       {
         "name": "runLocal",
-        "parameterTypes": [
-          "java.util.function.Function"
-        ]
+        "parameterTypes": ["java.util.function.Function"]
       }
     ],
     "name": "io.nop.sys.dao.seq.SysSequenceGenerator"
@@ -7567,10 +7002,7 @@
       },
       {
         "name": "renderPage",
-        "parameterTypes": [
-          "io.nop.core.resource.IResource",
-          "io.nop.web.page.PageRenderOptions"
-        ]
+        "parameterTypes": ["io.nop.core.resource.IResource", "io.nop.web.page.PageRenderOptions"]
       },
       {
         "name": "renderPageTo",
@@ -7582,9 +7014,7 @@
       },
       {
         "name": "transformPermissions",
-        "parameterTypes": [
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["java.lang.Object"]
       }
     ],
     "name": "io.nop.web.page.PageProvider"
@@ -7599,10 +7029,7 @@
     "methods": [
       {
         "name": "withHistorySupport",
-        "parameterTypes": [
-          "io.nop.core.resource.IResource",
-          "java.util.function.Function"
-        ]
+        "parameterTypes": ["io.nop.core.resource.IResource", "java.util.function.Function"]
       }
     ],
     "name": "io.nop.web.page.ResourceWithHistoryProvider"
@@ -7738,9 +7165,7 @@
       },
       {
         "name": "transformBeanToNode",
-        "parameterTypes": [
-          "java.lang.Object"
-        ]
+        "parameterTypes": ["java.lang.Object"]
       }
     ],
     "name": "io.nop.xlang.xdsl.AbstractDslResourceLoader"
@@ -7970,9 +7395,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xmeta.impl.ObjConditionExpr"
-        ]
+        "parameterTypes": ["io.nop.xlang.xmeta.impl.ObjConditionExpr"]
       },
       {
         "name": "newInstance",
@@ -7980,9 +7403,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xmeta.impl._gen._ObjConditionExpr"
@@ -7997,9 +7418,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xmeta.impl.ObjKeyModel"
-        ]
+        "parameterTypes": ["io.nop.xlang.xmeta.impl.ObjKeyModel"]
       },
       {
         "name": "newInstance",
@@ -8007,9 +7426,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xmeta.impl._gen._ObjKeyModel"
@@ -8024,9 +7441,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xmeta.impl.ObjMetaImpl"
-        ]
+        "parameterTypes": ["io.nop.xlang.xmeta.impl.ObjMetaImpl"]
       },
       {
         "name": "newInstance",
@@ -8034,9 +7449,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xmeta.impl._gen._ObjMetaImpl"
@@ -8051,9 +7464,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xmeta.impl.ObjPropMetaImpl"
-        ]
+        "parameterTypes": ["io.nop.xlang.xmeta.impl.ObjPropMetaImpl"]
       },
       {
         "name": "newInstance",
@@ -8061,9 +7472,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xmeta.impl._gen._ObjPropMetaImpl"
@@ -8078,9 +7487,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xmeta.impl.ObjSchemaImpl"
-        ]
+        "parameterTypes": ["io.nop.xlang.xmeta.impl.ObjSchemaImpl"]
       },
       {
         "name": "newInstance",
@@ -8088,9 +7495,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xmeta.impl._gen._ObjSchemaImpl"
@@ -8105,9 +7510,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xmeta.impl.ObjTreeModel"
-        ]
+        "parameterTypes": ["io.nop.xlang.xmeta.impl.ObjTreeModel"]
       },
       {
         "name": "newInstance",
@@ -8115,9 +7518,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xmeta.impl._gen._ObjTreeModel"
@@ -8132,9 +7533,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xmeta.impl.SchemaNodeImpl"
-        ]
+        "parameterTypes": ["io.nop.xlang.xmeta.impl.SchemaNodeImpl"]
       },
       {
         "name": "newInstance",
@@ -8142,9 +7541,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xmeta.impl._gen._SchemaNodeImpl"
@@ -8159,9 +7556,7 @@
     "methods": [
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xmeta.layout.LayoutCellModel"
@@ -8186,9 +7581,7 @@
     "methods": [
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xmeta.layout.LayoutRowModel"
@@ -8207,9 +7600,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xmeta.layout.LayoutTableModel"
@@ -8354,9 +7745,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xpl.xlib.XplTag"
-        ]
+        "parameterTypes": ["io.nop.xlang.xpl.xlib.XplTag"]
       },
       {
         "name": "newInstance",
@@ -8364,9 +7753,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xpl.xlib._gen._XplTag"
@@ -8381,9 +7768,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xpl.xlib.XplTagAttribute"
-        ]
+        "parameterTypes": ["io.nop.xlang.xpl.xlib.XplTagAttribute"]
       },
       {
         "name": "newInstance",
@@ -8391,9 +7776,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xpl.xlib._gen._XplTagAttribute"
@@ -8408,9 +7791,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xpl.xlib.XplTagLib"
-        ]
+        "parameterTypes": ["io.nop.xlang.xpl.xlib.XplTagLib"]
       },
       {
         "name": "newInstance",
@@ -8418,9 +7799,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xpl.xlib._gen._XplTagLib"
@@ -8435,9 +7814,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xpl.xlib.XplTagSlot"
-        ]
+        "parameterTypes": ["io.nop.xlang.xpl.xlib.XplTagSlot"]
       },
       {
         "name": "newInstance",
@@ -8445,9 +7822,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xpl.xlib._gen._XplTagSlot"
@@ -8462,9 +7837,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xlang.xpl.xlib.XplTagSlotArg"
-        ]
+        "parameterTypes": ["io.nop.xlang.xpl.xlib.XplTagSlotArg"]
       },
       {
         "name": "newInstance",
@@ -8472,9 +7845,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xlang.xpl.xlib._gen._XplTagSlotArg"
@@ -8579,9 +7950,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xui.model.UiActionModel"
-        ]
+        "parameterTypes": ["io.nop.xui.model.UiActionModel"]
       },
       {
         "name": "newInstance",
@@ -8589,9 +7958,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xui.model._gen._UiActionModel"
@@ -8606,9 +7973,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xui.model.UiApiModel"
-        ]
+        "parameterTypes": ["io.nop.xui.model.UiApiModel"]
       },
       {
         "name": "newInstance",
@@ -8616,9 +7981,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xui.model._gen._UiApiModel"
@@ -8633,9 +7996,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xui.model.UiDialogModel"
-        ]
+        "parameterTypes": ["io.nop.xui.model.UiDialogModel"]
       },
       {
         "name": "newInstance",
@@ -8643,9 +8004,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xui.model._gen._UiDialogModel"
@@ -8660,9 +8019,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xui.model.UiDisplayMeta"
-        ]
+        "parameterTypes": ["io.nop.xui.model.UiDisplayMeta"]
       },
       {
         "name": "newInstance",
@@ -8670,9 +8027,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xui.model._gen._UiDisplayMeta"
@@ -8687,9 +8042,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xui.model.UiFormCellModel"
-        ]
+        "parameterTypes": ["io.nop.xui.model.UiFormCellModel"]
       },
       {
         "name": "newInstance",
@@ -8697,9 +8050,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xui.model._gen._UiFormCellModel"
@@ -8714,9 +8065,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xui.model.UiFormModel"
-        ]
+        "parameterTypes": ["io.nop.xui.model.UiFormModel"]
       },
       {
         "name": "newInstance",
@@ -8724,9 +8073,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xui.model._gen._UiFormModel"
@@ -8741,9 +8088,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xui.model.UiGridColModel"
-        ]
+        "parameterTypes": ["io.nop.xui.model.UiGridColModel"]
       },
       {
         "name": "newInstance",
@@ -8751,9 +8096,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xui.model._gen._UiGridColModel"
@@ -8768,9 +8111,7 @@
     "methods": [
       {
         "name": "copyTo",
-        "parameterTypes": [
-          "io.nop.xui.model.UiGridModel"
-        ]
+        "parameterTypes": ["io.nop.xui.model.UiGridModel"]
       },
       {
         "name": "newInstance",
@@ -8778,9 +8119,7 @@
       },
       {
         "name": "outputJson",
-        "parameterTypes": [
-          "io.nop.core.lang.json.IJsonHandler"
-        ]
+        "parameterTypes": ["io.nop.core.lang.json.IJsonHandler"]
       }
     ],
     "name": "io.nop.xui.model._gen._UiGridModel"

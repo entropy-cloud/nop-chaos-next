@@ -35,7 +35,9 @@ export default function SettingsThemePage() {
                 >
                   <div className="min-w-0 font-medium">{t(theme.labelKey)}</div>
                   {theme.descriptionKey ? (
-                    <div className="meta-text mt-2 min-w-0 text-balance">{t(theme.descriptionKey)}</div>
+                    <div className="meta-text mt-2 min-w-0 text-balance">
+                      {t(theme.descriptionKey)}
+                    </div>
                   ) : null}
                 </Toggle>
               );

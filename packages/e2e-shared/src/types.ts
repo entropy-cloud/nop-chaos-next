@@ -57,7 +57,11 @@ export interface EngineAdapter {
   dialog(page: Page): Locator;
   drawer(page: Page): Locator;
   formField(dialog: Locator, fieldName: string): Locator;
-  setFieldValue(dialog: Locator, fieldName: string, value: string | boolean | number): Promise<void>;
+  setFieldValue(
+    dialog: Locator,
+    fieldName: string,
+    value: string | boolean | number,
+  ): Promise<void>;
   submitButton(dialog: Locator): Locator;
   selectOption(dialog: Locator, fieldLabels: string[], optionText: string[]): Promise<void>;
   dateInputByLabel(page: Page, labelText: string): Locator;

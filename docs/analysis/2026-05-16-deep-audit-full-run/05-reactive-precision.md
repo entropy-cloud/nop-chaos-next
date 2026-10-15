@@ -9,7 +9,7 @@
   ```ts
   const pluginBridge = useMemo(
     () => ({
-      getCurrentPath: () => location.pathname,  // ← 捕获了 location.pathname
+      getCurrentPath: () => location.pathname, // ← 捕获了 location.pathname
       subscribe: (listener: () => void) => {
         const unsubscribeTheme = useThemeStore.subscribe(listener);
         const unsubscribeAuth = useAuthStore.subscribe(listener);
@@ -36,11 +36,13 @@
 - **证据片段**:
   ```ts
   export function usePluginNotifications(): PluginBridgeNotifications {
-    return getPluginBridge()?.notifications ?? {
-      success: () => undefined,
-      error: () => undefined,
-      info: () => undefined,
-    };
+    return (
+      getPluginBridge()?.notifications ?? {
+        success: () => undefined,
+        error: () => undefined,
+        info: () => undefined,
+      }
+    );
   }
   ```
 - **严重程度**: P2

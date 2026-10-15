@@ -136,6 +136,7 @@ it('works', () => {
 ### 2. Happy Path 唯一论
 
 只测试"角色匹配且菜单有权限"的场景，没有测试：
+
 - 角色为空数组。
 - 菜单无 roles 字段（应视为全部可见还是全部不可见）。
 - 父菜单无权限但子菜单有权限的保留规则。
@@ -176,6 +177,7 @@ it('matches snapshot', () => {
 ### 6. 无边界测试
 
 只有一组正常输入，没有测试：
+
 - 空输入（空数组、空字符串、undefined）。
 - 极端输入（超长字符串、循环引用、null）。
 - 类型边界（数字溢出、编码字符）。
@@ -193,6 +195,7 @@ it('matches snapshot', () => {
 ### 9. Zustand Store 的浅断言
 
 只测试了 store 的初始状态，没有测试：
+
 - action 调用后 state 的变化。
 - selector 在 state 变化时的返回值变化。
 - 多个 action 的组合效果。
@@ -300,17 +303,18 @@ it('has correct types', () => {
 
 以表格形式展示每个包的公共 API 被测试覆盖的情况：
 
-| 包 | 契约 | 有测试 | 覆盖质量 | 风险等级 |
-|---|---|---|---|---|
-| @nop-chaos/shared | filterMenusByRoles | ✓ | 高 | - |
-| @nop-chaos/shared | validateMenuResponse | ✓ | 中 | P2 |
-| @nop-chaos/shared | createHttpClient | ✓ | 高 | - |
-| @nop-chaos/core | registerSharedModules | ✓ | 高 | - |
-| @nop-chaos/main | SHARED_MODULE_NAMES 漂移守卫 | ✗ | - | P1 |
-| @nop-chaos/core | usePermissionGuard | ✗ | - | P0 |
-| ... | ... | ... | ... | ... |
+| 包                | 契约                         | 有测试 | 覆盖质量 | 风险等级 |
+| ----------------- | ---------------------------- | ------ | -------- | -------- |
+| @nop-chaos/shared | filterMenusByRoles           | ✓      | 高       | -        |
+| @nop-chaos/shared | validateMenuResponse         | ✓      | 中       | P2       |
+| @nop-chaos/shared | createHttpClient             | ✓      | 高       | -        |
+| @nop-chaos/core   | registerSharedModules        | ✓      | 高       | -        |
+| @nop-chaos/main   | SHARED_MODULE_NAMES 漂移守卫 | ✗      | -        | P1       |
+| @nop-chaos/core   | usePermissionGuard           | ✗      | -        | P0       |
+| ...               | ...                          | ...    | ...      | ...      |
 
 覆盖质量分级：
+
 - **高**：覆盖了核心行为、边界条件、错误路径。
 - **中**：覆盖了核心行为，但缺少边界条件或错误路径。
 - **低**：有测试但存在虚假覆盖模式。
@@ -329,6 +333,7 @@ it('has correct types', () => {
 7. **建议测试命令**：可直接运行的 `pnpm --filter ...` 命令
 
 严重度标准：
+
 - `P0`：核心安全或功能契约完全没有测试保护（权限绕过、认证绕过、注入边界）。
 - `P1`：核心契约有测试但覆盖不完整，存在已知边界未被测试。
 - `P2`：非核心契约缺少测试，或测试质量可提升。

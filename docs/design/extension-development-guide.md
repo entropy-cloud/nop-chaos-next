@@ -59,12 +59,12 @@
 
 `examples/` 目录下的样本项目**与外部独立项目角色不同**，请勿混淆（详见 §3.3）：
 
-| 路径 | 依赖来源 | 角色 |
-|------|---------|------|
-| `examples/extension-demo/` | `workspace:*`（monorepo 内部） | E2E 测试、CI 冒烟、参考 ShellExtension 写法 |
-| `examples/extension-demo-external/` | `file:./sdks/*.tgz`（**完全独立**） | **外部开发者的真实入口**——模拟拿到 SDK 后的开发环境，含 `dev`（真实后端）与 `dev:mock`（前端 mock）双模式 |
-| `examples/flux-prototype-demo/` | `workspace:*` | Flux schema 原型 |
-| `setup-extension.mjs init` 生成的项目 | `file:.../sdks/*.tgz` | 与 `extension-demo-external` 等价，用于快速初始化新项目 |
+| 路径                                  | 依赖来源                            | 角色                                                                                                      |
+| ------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `examples/extension-demo/`            | `workspace:*`（monorepo 内部）      | E2E 测试、CI 冒烟、参考 ShellExtension 写法                                                               |
+| `examples/extension-demo-external/`   | `file:./sdks/*.tgz`（**完全独立**） | **外部开发者的真实入口**——模拟拿到 SDK 后的开发环境，含 `dev`（真实后端）与 `dev:mock`（前端 mock）双模式 |
+| `examples/flux-prototype-demo/`       | `workspace:*`                       | Flux schema 原型                                                                                          |
+| `setup-extension.mjs init` 生成的项目 | `file:.../sdks/*.tgz`               | 与 `extension-demo-external` 等价，用于快速初始化新项目                                                   |
 
 ---
 
@@ -72,12 +72,12 @@
 
 ### 2.1 契约常量（单一来源）
 
-| 常量 | 位置 | 含义 |
-| --- | --- | --- |
-| `HOST_API_VERSION` | `packages/shared/src/version.ts` | 宿主/扩展 API 契约版本（`0.1.0`），宿主启动后暴露为 `window.__NOP_HOST_API_VERSION__` |
-| `SHARED_MODULE_NAMES` | `packages/shared/src/plugins/sharedModuleNames.ts` | 宿主运行期提供的共享模块全名（import map 键），extension 构建时必须 external |
-| `__NOP_EXTENSIONS__` | `apps/main/src/extensions/config.ts` | 宿主 bootstrap 前可写入的 `ExtensionSource[]` 全局变量（注入通道，优先级最高） |
-| `__NOP_HOST_API_VERSION__` | `apps/main/src/extensions/bootstrap.ts` | 宿主暴露的 API 版本全局变量 |
+| 常量                       | 位置                                               | 含义                                                                                  |
+| -------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `HOST_API_VERSION`         | `packages/shared/src/version.ts`                   | 宿主/扩展 API 契约版本（`0.1.0`），宿主启动后暴露为 `window.__NOP_HOST_API_VERSION__` |
+| `SHARED_MODULE_NAMES`      | `packages/shared/src/plugins/sharedModuleNames.ts` | 宿主运行期提供的共享模块全名（import map 键），extension 构建时必须 external          |
+| `__NOP_EXTENSIONS__`       | `apps/main/src/extensions/config.ts`               | 宿主 bootstrap 前可写入的 `ExtensionSource[]` 全局变量（注入通道，优先级最高）        |
+| `__NOP_HOST_API_VERSION__` | `apps/main/src/extensions/bootstrap.ts`            | 宿主暴露的 API 版本全局变量                                                           |
 
 `packages/extension-dev/src/contract.mjs` 维护镜像副本（Node 工具无法直接 import TS），一致性由 `contract.test.mjs` 强制校验。
 
@@ -85,8 +85,8 @@
 
 ```ts
 type ExtensionSource =
-  | { id: string; entry: string; styleAssets?: string[] }   // 同源路径；裸名依赖由宿主 import map 解析
-  | { id: string; load: () => Promise<ExtensionModule> }    // 任意加载方式（可跨域）
+  | { id: string; entry: string; styleAssets?: string[] } // 同源路径；裸名依赖由宿主 import map 解析
+  | { id: string; load: () => Promise<ExtensionModule> }; // 任意加载方式（可跨域）
 ```
 
 宿主按 `window.__NOP_EXTENSIONS__` > DOM 注入（`script[data-nop-extension]`）> demo 配置的顺序发现扩展（`getExtensionSources()`）。
@@ -117,27 +117,28 @@ type ExtensionSource =
 
 `pnpm build`（`apps/main`）产出的 `dist/`（或部署到 `nop-web-site` 的 `META-INF/resources/`）结构：
 
-| 路径 | 是什么 | 对扩展开发者的意义 |
-| --- | --- | --- |
-| `index.html` | 宿主页面入口，内含 `<!--nop-shared-import-map-->` 注入的原生 `<script type="importmap">`（在一切 module script 之前） | 扩展的裸名 import（react、@nop-chaos/ui…）就在这里解析 |
-| `nop-shared/<name>.mjs`（14 个，含渲染引擎 flux） | `scripts/build-nop-shared.mjs` 生成的 **facade**：转发 `window.__NOP_SHARED__` 上的宿主实例，导出清单自动枚举 | 扩展通过 import map 最终拿到宿主同一份 react/ui 实例 |
-| `nop-shared/_registry.js` + `*.js` | 旧的 SystemJS shim（插件通道兼容，`.system.js` 插件使用） | 一般无需关心 |
-| `assets/*` | 宿主自身的 ESM 分块/CSS（react 等共享包**内嵌**其中，不单独暴露） | **不要**直接引用这些 chunk；共享依赖一律走 import map |
-| `extensions/<id>/` | 由 `prebuild` + `scripts/sync-extension-demo.sh` 同步进来的**已部署形态扩展产物**（extension.json + assets） | 上线产物的参照物；外部扩展最终也以同样布局部署 |
-| `vendor/`、`mock/`、`api/`、`data/`、`locales/` | 字体图标、mock/预览数据、静态数据、语言包 | 一般无需关心 |
+| 路径                                              | 是什么                                                                                                                | 对扩展开发者的意义                                     |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `index.html`                                      | 宿主页面入口，内含 `<!--nop-shared-import-map-->` 注入的原生 `<script type="importmap">`（在一切 module script 之前） | 扩展的裸名 import（react、@nop-chaos/ui…）就在这里解析 |
+| `nop-shared/<name>.mjs`（14 个，含渲染引擎 flux） | `scripts/build-nop-shared.mjs` 生成的 **facade**：转发 `window.__NOP_SHARED__` 上的宿主实例，导出清单自动枚举         | 扩展通过 import map 最终拿到宿主同一份 react/ui 实例   |
+| `nop-shared/_registry.js` + `*.js`                | 旧的 SystemJS shim（插件通道兼容，`.system.js` 插件使用）                                                             | 一般无需关心                                           |
+| `assets/*`                                        | 宿主自身的 ESM 分块/CSS（react 等共享包**内嵌**其中，不单独暴露）                                                     | **不要**直接引用这些 chunk；共享依赖一律走 import map  |
+| `extensions/<id>/`                                | 由 `prebuild` + `scripts/sync-extension-demo.sh` 同步进来的**已部署形态扩展产物**（extension.json + assets）          | 上线产物的参照物；外部扩展最终也以同样布局部署         |
+| `vendor/`、`mock/`、`api/`、`data/`、`locales/`   | 字体图标、mock/预览数据、静态数据、语言包                                                                             | 一般无需关心                                           |
 
 构建模式差异：
+
 - **完整构建**（`pnpm build`，含 `sync-site.sh` 前序）：`prebuild` 会先构建 `example-extension-demo` 并同步进 `dist/extensions/`；
 - **mock 构建**（`vite build --mode devtools-e2e`，仓库 E2E 用）：不跑 prebuild，所以 `dist/extensions/` 为空 —— 用于「没有后端也能跑宿主」的本地联调（见 §4.2 末）。
 
 ### 2.6 四种「宿主从哪里来」的调试环境
 
-| 环境 | 宿主来源 | 后端 | 适合 |
-| --- | --- | --- | --- |
-| ① standalone | 无（只有 SDK） | 无 | UI 快速迭代 |
-| ② 真实宿主 | nop-entropy 本地启动（加载 nop-web-site 产物） | 真实 | 上线前完整联调 |
-| ③ mock 宿主 | 本地 mock 构建产物 + `vite preview`（仓库 `devtools-e2e` 模式，无需宿主源码） | 内存 mock API | 没有后端/不想搭后端时的集成调试 |
-| ④ 远程宿主 | 测试环境 URL | 真实 | 团队共享联调 |
+| 环境         | 宿主来源                                                                      | 后端          | 适合                            |
+| ------------ | ----------------------------------------------------------------------------- | ------------- | ------------------------------- |
+| ① standalone | 无（只有 SDK）                                                                | 无            | UI 快速迭代                     |
+| ② 真实宿主   | nop-entropy 本地启动（加载 nop-web-site 产物）                                | 真实          | 上线前完整联调                  |
+| ③ mock 宿主  | 本地 mock 构建产物 + `vite preview`（仓库 `devtools-e2e` 模式，无需宿主源码） | 内存 mock API | 没有后端/不想搭后端时的集成调试 |
+| ④ 远程宿主   | 测试环境 URL                                                                  | 真实          | 团队共享联调                    |
 
 ---
 
@@ -195,6 +196,7 @@ cd /path/to/project && pnpm install
 ```
 
 脚本自动完成：
+
 - 安装 6 个 SDK 包 + vendored flux 渲染引擎（用于编译期类型）
 - 设置 React/ReactDOM 版本与宿主一致（从 `apps/main/package.json` 读取）
 - 添加 `@types/react`、`@types/react-dom`、vite、typescript 等 devDependencies
@@ -230,25 +232,27 @@ extension-project/
 
 仓库内有**两个**示例扩展项目，加 `setup-extension.mjs` 生成的模板，三者**结构等价**但**依赖声明不同**——这是有意设计，请勿混淆：
 
-| 项目 | 依赖来源 | 用途 | 谁用 |
-|------|---------|------|------|
-| `examples/extension-demo` | `workspace:*`（monorepo 内部包） | E2E 验证 build 管线、CI 冒烟测试、参考 ShellExtension 写法 | 主项目开发者、CI |
-| `examples/extension-demo-external` | `file:./sdks/*.tgz`（**完全独立**） | 模拟外部业务团队拿到 SDK 后的真实开发环境，含 `dev`（真实后端）与 `dev:mock`（前端 mock）两种模式 | 外部开发者、CI 端到端模拟 |
-| `setup-extension.mjs init` 生成的项目 | `file:.../sdks/*.tgz` | 快速初始化新项目；产物等价于 `extension-demo-external` | 外部开发者（首次创建） |
+| 项目                                  | 依赖来源                            | 用途                                                                                              | 谁用                      |
+| ------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------- |
+| `examples/extension-demo`             | `workspace:*`（monorepo 内部包）    | E2E 验证 build 管线、CI 冒烟测试、参考 ShellExtension 写法                                        | 主项目开发者、CI          |
+| `examples/extension-demo-external`    | `file:./sdks/*.tgz`（**完全独立**） | 模拟外部业务团队拿到 SDK 后的真实开发环境，含 `dev`（真实后端）与 `dev:mock`（前端 mock）两种模式 | 外部开发者、CI 端到端模拟 |
+| `setup-extension.mjs init` 生成的项目 | `file:.../sdks/*.tgz`               | 快速初始化新项目；产物等价于 `extension-demo-external`                                            | 外部开发者（首次创建）    |
 
 **为什么需要两个 `extension-demo`？**
+
 - `extension-demo`（workspace）—— 内部开发快，但 CI 不能假设 monorepo 上下文
 - `extension-demo-external`（file:）—— 验证"无 workspace、只有 sdks/"的真实场景，CI 必须先 `pnpm pack:sdk` 再跑
 
 **`extension-demo-external` 的双模式 dev：**
 
-| 命令 | 后端要求 | 数据来源 |
-|------|---------|---------|
-| `pnpm dev` | **Java 后端运行中**（如 nop-entropy 的 quarkusDev） | 后端 `/r/*`、`/graphql`、`/q/*` 等真实 API |
-| `pnpm dev:mock` | **无后端** | 前端 mock 数据（需先构建 mock 版本的宿主 dist） |
-| `pnpm dev:standalone` | 无 | 只显示扩展 UI，不连宿主 |
+| 命令                  | 后端要求                                            | 数据来源                                        |
+| --------------------- | --------------------------------------------------- | ----------------------------------------------- |
+| `pnpm dev`            | **Java 后端运行中**（如 nop-entropy 的 quarkusDev） | 后端 `/r/*`、`/graphql`、`/q/*` 等真实 API      |
+| `pnpm dev:mock`       | **无后端**                                          | 前端 mock 数据（需先构建 mock 版本的宿主 dist） |
+| `pnpm dev:standalone` | 无                                                  | 只显示扩展 UI，不连宿主                         |
 
 **`dev:mock` 前置步骤**（一次性）：
+
 ```bash
 # 构建带 mock API 的宿主
 VITE_ENABLE_MOCK=true pnpm --filter @nop-chaos/main exec vite build --mode devtools-e2e
@@ -256,12 +260,14 @@ node scripts/build-nop-shared.mjs
 ```
 
 **`dev` 模式的后端要求**：
+
 - 默认代理到 `http://localhost:8080`
 - 可通过 `BACKEND_ORIGIN=http://host:port` 覆盖
 - 代理路径：`/r/*`、`/graphql`、`/p/*`、`/f/*`、`/q/*`
 - 这是宿主原 `vite dev` 模式下的 proxy 在我们的 plugin 里复刻（生产 dist 不含 proxy）
 
 **`extension-demo-external` 的初始化流程**（模拟外部开发者）：
+
 ```bash
 cd examples/extension-demo-external
 pnpm setup          # 把 ../../dist/sdks/*.tgz 拷到 ./sdks/
@@ -272,10 +278,12 @@ pnpm dev            # 或 dev:mock
 
 **如何验证「外部项目能用」？**
 仓库已有专门的 E2E 测试覆盖：
+
 - `pnpm test:e2e:extension-dev` — 模拟"外部开发者拿到 sdks/ 后从零搭建项目"的完整流程（setup-extension → install → build → host 加载）
 - `extension-demo-external` 的 `pnpm verify:imports` — 在 CI 端到端验证每个 SDK 包的导出可用
 
 **如何手动验证？**
+
 ```bash
 # 1. 打包 SDK
 pnpm pack:sdk
@@ -298,6 +306,7 @@ HOST_DIST=../../apps/main/dist pnpm dev
 ### 4.1 层次一：单命令调试（推荐，单进程）
 
 **前提**：获取宿主打包产物 `dist/`（含 `index.html` + `assets/` + `nop-shared/`）。从本仓库构建：
+
 ```bash
 pnpm --filter @nop-chaos/main build   # 产出 apps/main/dist/
 ```
@@ -311,6 +320,7 @@ HOST_DIST=/path/to/apps/main/dist pnpm dev
 工作机制：`vite.config.ts` 内置的 `hostShellPlugin` 把宿主 dist 静态文件服务出来，注入 `window.__NOP_EXTENSIONS__` 让宿主加载 `/src/index.ts`（Vite 提供，HMR 即时生效）。无需 `serve`、`dev-in-host`、`build` 三套进程。
 
 `HOST_DIST` 解析顺序：
+
 1. `HOST_DIST` 环境变量
 2. `../../apps/main/dist`（同级放置 nop-chaos-next 仓库）
 3. 找不到则降级为 standalone（见 §4.2）
@@ -342,6 +352,7 @@ node node_modules/@nop-chaos/extension-dev/src/cli.mjs dev-in-host \
   --extension my-ext=http://127.0.0.1:4180/assets/index.js \
   --port 5174
 ```
+
 > 4180 serve / 4176 dev-in-host），可直接参照或复用。
 
 `dev-in-host` 做了两件事：
@@ -438,14 +449,14 @@ dist/
 
 ## 6. 调试技巧与常见问题
 
-| 症状 | 原因 | 解决 |
-| --- | --- | --- |
+| 症状                                                                                              | 原因                                                                            | 解决                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `Cannot read properties of null (reading 'useSyncExternalStore')` / `Invalid hook call`，页面空白 | 双 React：扩展把 React 打进了产物（或联调指向 dev server 源码），宿主另有 React | 一律用 `nop-extension-dev build` 的标准 ESM 产物联调；检查产物首部应为 `import { ... } from "react"` 等裸名（不得含 react 实现大包体） |
-| 扩展加载失败但宿主正常 | 入口 URL 跨域无 CORS / 宿主未生成 import map | `serve` 默认开 CORS；确认宿主构建后执行过 `scripts/build-nop-shared.mjs`（index.html 含 `importmap`，`nop-shared/` 有 `.mjs` facade） |
-| 样式不生效 | 资产文件名与运行期 URL 不一致 | 检查 `assets/` 是否同时存在原文件名与 hash 名；确认 `styleAssets` 路径无 `..` |
-| dev server 源码模式无法 HMR | 宿主不是 Vite 客户端；且源码模式会引入第二份 React | 接受「改 → 构建（1–3s）→ 刷新」；standalone 层才用 Vite dev |
-| 控制台有 `[extensions] Failed to load extension` | i18n baseUrl 404、超时（默认 10s）或契约校验失败 | 看错误附带的 source id；`loadExtensionI18nFromBaseUrl` 失败只告警不影响加载 |
-| `window.__NOP_HOST_API_VERSION__` 显示旧版本 | 宿主产物过期 | 重新同步 nop-web-site（宿主版本与 SDK 版本必须匹配，见 §8） |
+| 扩展加载失败但宿主正常                                                                            | 入口 URL 跨域无 CORS / 宿主未生成 import map                                    | `serve` 默认开 CORS；确认宿主构建后执行过 `scripts/build-nop-shared.mjs`（index.html 含 `importmap`，`nop-shared/` 有 `.mjs` facade）  |
+| 样式不生效                                                                                        | 资产文件名与运行期 URL 不一致                                                   | 检查 `assets/` 是否同时存在原文件名与 hash 名；确认 `styleAssets` 路径无 `..`                                                          |
+| dev server 源码模式无法 HMR                                                                       | 宿主不是 Vite 客户端；且源码模式会引入第二份 React                              | 接受「改 → 构建（1–3s）→ 刷新」；standalone 层才用 Vite dev                                                                            |
+| 控制台有 `[extensions] Failed to load extension`                                                  | i18n baseUrl 404、超时（默认 10s）或契约校验失败                                | 看错误附带的 source id；`loadExtensionI18nFromBaseUrl` 失败只告警不影响加载                                                            |
+| `window.__NOP_HOST_API_VERSION__` 显示旧版本                                                      | 宿主产物过期                                                                    | 重新同步 nop-web-site（宿主版本与 SDK 版本必须匹配，见 §8）                                                                            |
 
 其他工具：
 
@@ -487,20 +498,20 @@ cp -r dist/* <nop-entropy>/nop-frontend-support/nop-web-site/src/main/resources/
 
 `packages/extension-dev`（`nop-extension-dev` CLI，纯 Node 零构建）：
 
-| 命令 | 用途 |
-| --- | --- |
-| `dev-in-host --backend <origin> --extension <id>=<url>... [--port 5174]` | 代理宿主 + 注入扩展（推荐的内联调入口） |
-| `serve --dir <dist> [--port 4180] [--no-cors]` | CORS 静态服务（暴露构建产物） |
+| 命令                                                                              | 用途                                                                                                     |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `dev-in-host --backend <origin> --extension <id>=<url>... [--port 5174]`          | 代理宿主 + 注入扩展（推荐的内联调入口）                                                                  |
+| `serve --dir <dist> [--port 4180] [--no-cors]`                                    | CORS 静态服务（暴露构建产物）                                                                            |
 | `build --id <id> --name <name> [--version v] [--entry src/index.ts] [--out dist]` | 标准 ESM 产物 + extension.json + 资产双命名 + public 拷贝（共享名保留裸 import，由宿主 import map 解析） |
-| `inject --html <file> --extension <id>=<url>` | 打印注入后的 HTML（手动/CI 场景） |
-| 模板 `templates/inject-extensions.user.js` | Tampermonkey 版本注入脚本 |
+| `inject --html <file> --extension <id>=<url>`                                     | 打印注入后的 HTML（手动/CI 场景）                                                                        |
+| 模板 `templates/inject-extensions.user.js`                                        | Tampermonkey 版本注入脚本                                                                                |
 
 `dist/sdks/setup-extension.mjs`（随 SDK 分发的项目初始化脚本）：
 
-| 命令 | 用途 |
-| --- | --- |
+| 命令                                            | 用途                                                                                                           |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `init --id <id> --name <name> [--target <dir>]` | 新建扩展项目（目标目录必须无 package.json），生成 package.json / tsconfig.json / vite.config.ts / src/index.ts |
-| `add [--target <dir>]` | 向已有项目添加 SDK 依赖（目标目录必须有 package.json），自动设置正确版本 |
+| `add [--target <dir>]`                          | 向已有项目添加 SDK 依赖（目标目录必须有 package.json），自动设置正确版本                                       |
 
 编程接口（`@nop-chaos/extension-dev`，带 `.d.ts`）：`buildExtension` / `startDevInHostProxy` / `startStaticServer` / `injectExtensionSources` / `extensionManifestPlugin` / `SHARED_MODULE_NAMES`。
 

@@ -7,7 +7,13 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const rootDir = path.join(__dirname, '..');
 const workspaceRoots = ['apps', 'packages', 'examples', 'flux-lib'];
 const sourceExtensions = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs']);
-const ignoredDirectoryNames = new Set(['dist', 'node_modules', 'coverage', '.turbo', 'test-results']);
+const ignoredDirectoryNames = new Set([
+  'dist',
+  'node_modules',
+  'coverage',
+  '.turbo',
+  'test-results',
+]);
 const reactI18nextImportPattern = /from\s+['"]react-i18next['"]/;
 
 function toPosixPath(filePath) {
@@ -103,8 +109,8 @@ async function packageUsesReactI18next(packageDir) {
 function hasDeclaredI18next(manifest) {
   return Boolean(
     manifest.dependencies?.i18next ||
-      manifest.peerDependencies?.i18next ||
-      manifest.devDependencies?.i18next,
+    manifest.peerDependencies?.i18next ||
+    manifest.devDependencies?.i18next,
   );
 }
 

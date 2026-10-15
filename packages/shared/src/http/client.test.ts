@@ -375,14 +375,26 @@ describe('createHttpClient', () => {
 
   it('throws network error on fetch failure', async () => {
     const client = createHttpClient(createMockRuntime());
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      }),
+    );
     await expect(client.request({ url: '/test' })).rejects.toThrow('Network request failed');
   });
 
   it('throws unknown error string on non-Error fetch failure', async () => {
     const client = createHttpClient(createMockRuntime());
-    vi.stubGlobal('fetch', vi.fn(async () => { throw 'string-error'; }));
-    await expect(client.request({ url: '/test' })).rejects.toThrow('Network request failed: Unknown error');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw 'string-error';
+      }),
+    );
+    await expect(client.request({ url: '/test' })).rejects.toThrow(
+      'Network request failed: Unknown error',
+    );
   });
 
   it('uses runtime getTimeoutMs when provided', async () => {
@@ -392,7 +404,10 @@ describe('createHttpClient', () => {
     });
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } })),
+      vi.fn(
+        async () =>
+          new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }),
+      ),
     );
     const resp = await client.request({ url: '/test' });
     expect(resp.status).toBe(200);
@@ -420,7 +435,9 @@ describe('createHttpClient', () => {
       getLocale: () => 'en-US',
       getAuthToken: () => 'expired',
       getRefreshToken: () => 'refresh-1',
-      refreshAccessToken: async () => { throw new Error('refresh failed'); },
+      refreshAccessToken: async () => {
+        throw new Error('refresh failed');
+      },
       onUnauthorized,
       clearTokens,
     });

@@ -17,7 +17,12 @@ describe('GraphQLClient', () => {
         data: { User__findPage: { data: [{ id: '1', name: 'Alice' }] } },
       });
 
-      const result = await client.findPage<{ id: string; name: string }>('User', ['id', 'name'], { status: 'active' }, 10);
+      const result = await client.findPage<{ id: string; name: string }>(
+        'User',
+        ['id', 'name'],
+        { status: 'active' },
+        10,
+      );
 
       expect(page.evaluate).toHaveBeenCalledOnce();
       const [, args] = vi.mocked(page.evaluate).mock.calls[0];
@@ -177,7 +182,9 @@ describe('GraphQLClient', () => {
         errors: [{ message: 'Mutation failed' }],
       });
 
-      await expect(client.callMutationOk('User', 'activate', { id: '1' })).rejects.toThrow('GraphQL mutation failed');
+      await expect(client.callMutationOk('User', 'activate', { id: '1' })).rejects.toThrow(
+        'GraphQL mutation failed',
+      );
     });
   });
 });

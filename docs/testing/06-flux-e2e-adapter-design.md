@@ -5,11 +5,11 @@
 
 ## 1. 分层职责
 
-| 层 | 职责 | 位置 |
-|----|------|------|
-| EngineAdapter | **唯一**接触 DOM 的抽象。所有 selector、控件交互、读取逻辑在此实现 | `e2e-shared/src/FluxAdapter.ts` |
-| PageObject | 业务语义（fillForm/clickEdit/readViewField），只调用 adapter 方法，**不出现具体 selector** | 各测试项目 `page-objects/` |
-| spec | 测试场景与断言，只使用 PageObject + adapter 公开方法 | `tests/*.spec.ts` |
+| 层            | 职责                                                                                       | 位置                            |
+| ------------- | ------------------------------------------------------------------------------------------ | ------------------------------- |
+| EngineAdapter | **唯一**接触 DOM 的抽象。所有 selector、控件交互、读取逻辑在此实现                         | `e2e-shared/src/FluxAdapter.ts` |
+| PageObject    | 业务语义（fillForm/clickEdit/readViewField），只调用 adapter 方法，**不出现具体 selector** | 各测试项目 `page-objects/`      |
+| spec          | 测试场景与断言，只使用 PageObject + adapter 公开方法                                       | `tests/*.spec.ts`               |
 
 **规则**：具体 selector（`[data-slot=...]`、`input[name=...]`、`.nop-*`）只允许出现在 EngineAdapter 内。
 PageObject 与 spec 中出现 selector 即为分层违规。
@@ -27,18 +27,18 @@ PageObject 与 spec 中出现 selector 即为分层违规。
 
 ### 2.2 控件逐项契约（已由 flux 单测验证）
 
-| 控件 | 定位 selector | interactive 元素 | 读取值 | 填写方式 |
-|------|--------------|------------------|--------|----------|
-| input-text（plain） | `#X-control` → `input[data-slot="input"]` | `<input>` | `.value` | 原生事件 setter（见 §2.3） |
-| input-text（prefix/suffix） | `#X-control` → `input[data-slot="input-group-control"]` in `[data-slot="input-group"]` | `<input>` | `.value` | 原生事件 setter |
-| textarea | `#X-control` → `textarea[data-slot="textarea"]` | `<textarea>` | `.value` | `fill()` |
-| **select 非搜索** | `#X-control` → `button[data-slot="combobox-trigger"][role="combobox"]` | `<button>` | trigger 内 `<span>` 文本（**无 `combobox-value` slot**） | click trigger → click `[role="option"]` |
-| **select 搜索** | `#X-control` → `input[data-slot="input-group-control"][role="combobox"]` in `[data-slot="input-group"]` | `<input>` | input 值 | click input → click `[role="option"]` |
-| **checkbox** | `[data-slot="checkbox-wrapper"]` → `span[data-slot="checkbox"][role="checkbox"]` | **`<span>`** | `data-checked` / `aria-checked` | click span 切换 |
-| **switch** | `[data-slot="switch-wrapper"]` → `span[data-slot="switch"][role="switch"]` | **`<span>`** | `data-checked` / `aria-checked` | click span 切换 |
-| radio-group | `[data-slot="radio-group-wrapper"]` → `[data-slot="radio-group-item-label"]` | radio item | aria | click label 文本 |
-| checkbox-group | `[data-slot="checkbox-group-wrapper"][role="group"]` → `[data-slot="checkbox-group-item-label"]` | checkbox item | aria | click label |
-| input-number | `#X-control` → `input[type="number"]` in `.nop-input-number` | `<input>` | `.value` | 原生事件 setter |
+| 控件                        | 定位 selector                                                                                           | interactive 元素 | 读取值                                                   | 填写方式                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------- | --------------------------------------- |
+| input-text（plain）         | `#X-control` → `input[data-slot="input"]`                                                               | `<input>`        | `.value`                                                 | 原生事件 setter（见 §2.3）              |
+| input-text（prefix/suffix） | `#X-control` → `input[data-slot="input-group-control"]` in `[data-slot="input-group"]`                  | `<input>`        | `.value`                                                 | 原生事件 setter                         |
+| textarea                    | `#X-control` → `textarea[data-slot="textarea"]`                                                         | `<textarea>`     | `.value`                                                 | `fill()`                                |
+| **select 非搜索**           | `#X-control` → `button[data-slot="combobox-trigger"][role="combobox"]`                                  | `<button>`       | trigger 内 `<span>` 文本（**无 `combobox-value` slot**） | click trigger → click `[role="option"]` |
+| **select 搜索**             | `#X-control` → `input[data-slot="input-group-control"][role="combobox"]` in `[data-slot="input-group"]` | `<input>`        | input 值                                                 | click input → click `[role="option"]`   |
+| **checkbox**                | `[data-slot="checkbox-wrapper"]` → `span[data-slot="checkbox"][role="checkbox"]`                        | **`<span>`**     | `data-checked` / `aria-checked`                          | click span 切换                         |
+| **switch**                  | `[data-slot="switch-wrapper"]` → `span[data-slot="switch"][role="switch"]`                              | **`<span>`**     | `data-checked` / `aria-checked`                          | click span 切换                         |
+| radio-group                 | `[data-slot="radio-group-wrapper"]` → `[data-slot="radio-group-item-label"]`                            | radio item       | aria                                                     | click label 文本                        |
+| checkbox-group              | `[data-slot="checkbox-group-wrapper"][role="group"]` → `[data-slot="checkbox-group-item-label"]`        | checkbox item    | aria                                                     | click label                             |
+| input-number                | `#X-control` → `input[type="number"]` in `.nop-input-number`                                            | `<input>`        | `.value`                                                 | 原生事件 setter                         |
 
 ### 2.3 普通 input/textarea 填写——原生事件 setter（**不用 `fill()`**）
 
@@ -54,6 +54,7 @@ inputEl.dispatchEvent(new Event('change', { bubbles: true }));
 ### 2.4 combobox 选项匹配——按 label，**不按 value**
 
 **关键真相（契约冻结）**：combobox 选项 `[data-slot="combobox-item"]`：
+
 - 可见文本 = `option.label`（**不是 value**）；
 - **无 `data-value` 属性**（不能用 `[data-value="1"]` 定位）；
 - 选项本身是 `<div>`，ARIA 语义层提供 `role="option"`，用 `getByRole('option', {name})` 或 `[data-slot="combobox-item"]` 文本匹配定位。
@@ -77,6 +78,7 @@ boolean → checkbox/switch（按 [data-slot=*-wrapper] 定位）
 ```
 
 **关键约束**：
+
 - 编辑表单必须在 **loadAction 完成（字段填充）后**才能填写，否则 loadAction 的 setValues 覆盖填写值（见 §4）。
 - `#X-control` 可能是 input 也可能是 combobox 触发器，先检测 `role=combobox`。
 - checkbox/switch **不要**用 `#${name}-control`，该 id 不存在于 interactive 元素上。
@@ -85,10 +87,10 @@ boolean → checkbox/switch（按 [data-slot=*-wrapper] 定位）
 
 flux 表单提交由 `submitAction`（ajax）驱动，data 语义：
 
-| api 配置 | data | includeScope | 行为 |
-|----------|------|--------------|------|
-| `withFormData="true"` | `genScope.formData`（显式字段映射 `${field}` 模板） | null | 表单字段显式提交 |
-| 无 data / 无 withFormData | `api.data`（通常 null） | `'*'` | 运行时从 scope 收集数据 |
+| api 配置                  | data                                                | includeScope | 行为                    |
+| ------------------------- | --------------------------------------------------- | ------------ | ----------------------- |
+| `withFormData="true"`     | `genScope.formData`（显式字段映射 `${field}` 模板） | null         | 表单字段显式提交        |
+| 无 data / 无 withFormData | `api.data`（通常 null）                             | `'*'`        | 运行时从 scope 收集数据 |
 
 **`$` 前缀运行时状态**（`$form`、`$_crud` 等）由 host 侧 `nopRpcResolver.removeSpecialKeys` 在**顶层**过滤（`$` 前缀键删除，嵌套 TreeBean `$body`/`$type` 保留）。后端模板**不**负责过滤。
 
@@ -117,14 +119,14 @@ clickView:
 盲等（W1–W6），根因都是"渲染器没把生命周期状态暴露为 DOM 契约"。`nop-chaos-flux` plan 593
 补齐五个契约后，`FluxAdapter` 用确定性等待替换全部 workaround：
 
-| 旧 workaround | 新契约等待 | 契约来源 |
-|---------------|-----------|---------|
-| W1 reload 兜底 | `waitForCrudSettled`（`.nop-crud[data-load-state]` 非 loading）；`waitForListWithReload` 仅在 CRUD 容器始终未挂载时 reload | C2 |
-| W2 input 轮询 + 300ms | `waitForFormSettled`（`.nop-form[data-load-state]` 非 loading） | C1 |
-| W3 `click({ force: true })` | `waitForOverlaysClosed`（无打开 popup / 无 `[data-base-ui-inert]`）后再点击 | C4 |
-| W4 确认点击验证 + 重试 ×3 | `tryConfirmDialogAction`（等 `[data-open]` 后点击、detach 为完成信号） | C4 |
-| W5 行操作整体重试 ×2 | `rowAction` 内 `waitForMenuOpen` + `waitForOverlayDetached`（消除菜单关闭窗口） | C4 |
-| W6 `networkidle` | `waitForCrudReload`（分页/排序/搜索/刷新后的 settle） | C2 |
+| 旧 workaround               | 新契约等待                                                                                                                 | 契约来源 |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------- |
+| W1 reload 兜底              | `waitForCrudSettled`（`.nop-crud[data-load-state]` 非 loading）；`waitForListWithReload` 仅在 CRUD 容器始终未挂载时 reload | C2       |
+| W2 input 轮询 + 300ms       | `waitForFormSettled`（`.nop-form[data-load-state]` 非 loading）                                                            | C1       |
+| W3 `click({ force: true })` | `waitForOverlaysClosed`（无打开 popup / 无 `[data-base-ui-inert]`）后再点击                                                | C4       |
+| W4 确认点击验证 + 重试 ×3   | `tryConfirmDialogAction`（等 `[data-open]` 后点击、detach 为完成信号）                                                     | C4       |
+| W5 行操作整体重试 ×2        | `rowAction` 内 `waitForMenuOpen` + `waitForOverlayDetached`（消除菜单关闭窗口）                                            | C4       |
+| W6 `networkidle`            | `waitForCrudReload`（分页/排序/搜索/刷新后的 settle）                                                                      | C2       |
 
 **关键契约语义**：
 
@@ -148,6 +150,7 @@ flux CRUD 行操作可能直接显示（`[data-slot=table-actions]` 内）或在
 ## 6. FluxDebug 调试机制
 
 见 `docs/testing/05-flux-debug-diagnostics.md`。要点：
+
 - e2e-shared `test` fixture 默认开启（`window.__FLUX_DEBUG__`）。
 - 所有 flux ajax 请求/响应、monitor 错误、notify 消息记录到 `window.__fluxDebug`。
 - `dumpFluxDebug / dumpFluxDebugFor / formatFluxDebug` 读取。

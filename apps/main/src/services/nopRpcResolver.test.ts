@@ -15,7 +15,10 @@ import { describe, expect, it } from 'vitest';
 
 describe('route: @query', () => {
   it('routes to /r/ with POST', () => {
-    expect(r('@query:LoginApi__getInfo')).toMatchObject({ url: '/r/LoginApi__getInfo', method: 'POST' });
+    expect(r('@query:LoginApi__getInfo')).toMatchObject({
+      url: '/r/LoginApi__getInfo',
+      method: 'POST',
+    });
   });
   it('passes through unknown operations', () => {
     const res = result('@query:LoginApi__getInfo', { path: '/x' });
@@ -67,7 +70,14 @@ describe('@query findPage', () => {
       filter_status: '1',
     });
     expect(res.data).toMatchObject({
-      query: { filter: { $body: [{ $type: 'contains', name: 'userName', value: 'john' }, { $type: 'eq', name: 'status', value: '1' }] } },
+      query: {
+        filter: {
+          $body: [
+            { $type: 'contains', name: 'userName', value: 'john' },
+            { $type: 'eq', name: 'status', value: '1' },
+          ],
+        },
+      },
     });
   });
   it('converts filter_XX nested inside query (flux shape) to TreeBean and removes residual keys', () => {
@@ -127,14 +137,21 @@ describe('@query findPage', () => {
       filter_userName__contains: 'test',
     });
     expect(res.data).toMatchObject({
-      query: { filter: { $body: [
-        { $type: 'and', $body: [{ $type: 'eq', name: 'status', value: 1 }] },
-        { $type: 'and', $body: [{ $type: 'contains', name: 'userName', value: 'test' }] },
-      ] } },
+      query: {
+        filter: {
+          $body: [
+            { $type: 'and', $body: [{ $type: 'eq', name: 'status', value: 1 }] },
+            { $type: 'and', $body: [{ $type: 'contains', name: 'userName', value: 'test' }] },
+          ],
+        },
+      },
     });
   });
   it('converts orderField/orderDir to orderBy', () => {
-    const res = result('@query:NopAuthUser__findPage', { orderField: 'userName', orderDir: 'desc' });
+    const res = result('@query:NopAuthUser__findPage', {
+      orderField: 'userName',
+      orderDir: 'desc',
+    });
     expect(res.data).toMatchObject({ query: { orderBy: [{ name: 'userName', desc: true }] } });
   });
   it('handles page from URL params and data merging', () => {
@@ -149,13 +166,17 @@ describe('@query findPage', () => {
     };
     const res = result('@query:NopAuthUser__findPage?page=1&perPage=10', data);
     // filter 对象保持原样，不会被转换为 TreeBean 格式
-    expect(res.data).toMatchObject({ query: { offset: 0, limit: 10, filter: { userName: 'test' } } });
+    expect(res.data).toMatchObject({
+      query: { offset: 0, limit: 10, filter: { userName: 'test' } },
+    });
   });
 });
 
 describe('@query findList (same argQuery builder)', () => {
   it('applies same transformation as findPage', () => {
-    const res = result('@query:NopAuthResource__findList', { filter_displayName__contains: 'test' });
+    const res = result('@query:NopAuthResource__findList', {
+      filter_displayName__contains: 'test',
+    });
     expect(res.data).toMatchObject({
       query: { filter: { $body: [{ $type: 'contains', name: 'displayName', value: 'test' }] } },
     });
@@ -180,7 +201,10 @@ describe('@mutation save', () => {
   });
   it('filters __/@/v_ fields', () => {
     const res = result('@mutation:NopAuthUser__save', {
-      userName: 'test', __autoPagination: { page: 1 }, '@v': 2, v_t: 'x',
+      userName: 'test',
+      __autoPagination: { page: 1 },
+      '@v': 2,
+      v_t: 'x',
     });
     expect(res.data).toEqual({ data: { userName: 'test' } });
   });
@@ -192,7 +216,10 @@ describe('@mutation save', () => {
     // crud checkbox selection 写在 crud scope 的 ids 上，表单弹窗 submitAction
     // 默认 includeScope:'*' 会把它带进 save 提交体，后端按 unknown-prop 拒绝
     const res = result('@mutation:NopAuthRole__save', {
-      ids: [], roleId: 'r1', roleName: '角色', isPrimary: 0,
+      ids: [],
+      roleId: 'r1',
+      roleName: '角色',
+      isPrimary: 0,
     });
     expect(res.data).toEqual({ data: { roleId: 'r1', roleName: '角色', isPrimary: 0 } });
   });

@@ -1,9 +1,5 @@
 import { useMemo } from 'react';
-import {
-  ReactFlowProvider,
-  type EdgeTypes,
-  type NodeTypes,
-} from '@xyflow/react';
+import { ReactFlowProvider, type EdgeTypes, type NodeTypes } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@nop-chaos/ui';
@@ -73,9 +69,7 @@ function FlowEditorPageInner() {
     : state.selectedEdge
       ? {
           title: t(state.selectedEdge.data?.condition ?? 'flowEditor.editor.edge'),
-          description: t(
-            state.selectedEdge.label?.toString() ?? 'flowEditor.editor.pathConfig',
-          ),
+          description: t(state.selectedEdge.label?.toString() ?? 'flowEditor.editor.pathConfig'),
           type: t('flowEditor.editor.edge'),
         }
       : null;
@@ -101,114 +95,114 @@ function FlowEditorPageInner() {
 
   return (
     <FlowEditorHoverContext.Provider value={hoverContextValue}>
-    <FlowEditorActionsContext.Provider value={actions.editorActions}>
-      <div className="flex h-[calc(100vh-10rem)] min-h-[40rem] flex-col gap-3">
-        <FlowEditorToolbar
-          flowName={state.flowDocument?.name ?? t('flowEditor.editTitle')}
-          dirty={state.dirty}
-          nodeCount={state.nodes.length}
-          edgeCount={state.edges.length}
-          gridEnabled={state.gridEnabled}
-          setGridEnabled={state.setGridEnabled}
-          canUndo={state.canUndo}
-          canRedo={state.canRedo}
-          onUndo={actions.handleUndo}
-          onRedo={actions.handleRedo}
-          onRestore={persistence.restoreSaved}
-          onExportJson={persistence.exportJson}
-          onOpenProperties={() => {
-            if (state.selectedEdge) {
-              state.setEdgePanelOpen(true);
-              return;
-            }
-            state.setPropertyOpen(true);
-          }}
-          onSave={() => void persistence.saveSnapshot()}
-          onBack={navigateBackWithGuard}
-        />
+      <FlowEditorActionsContext.Provider value={actions.editorActions}>
+        <div className="flex h-[calc(100vh-10rem)] min-h-[40rem] flex-col gap-3">
+          <FlowEditorToolbar
+            flowName={state.flowDocument?.name ?? t('flowEditor.editTitle')}
+            dirty={state.dirty}
+            nodeCount={state.nodes.length}
+            edgeCount={state.edges.length}
+            gridEnabled={state.gridEnabled}
+            setGridEnabled={state.setGridEnabled}
+            canUndo={state.canUndo}
+            canRedo={state.canRedo}
+            onUndo={actions.handleUndo}
+            onRedo={actions.handleRedo}
+            onRestore={persistence.restoreSaved}
+            onExportJson={persistence.exportJson}
+            onOpenProperties={() => {
+              if (state.selectedEdge) {
+                state.setEdgePanelOpen(true);
+                return;
+              }
+              state.setPropertyOpen(true);
+            }}
+            onSave={() => void persistence.saveSnapshot()}
+            onBack={navigateBackWithGuard}
+          />
 
-        <div className="relative min-h-0 flex-1">
-          <div
-            className={cn(
-              'grid min-h-0 h-full gap-3',
-              state.inspectorCollapsed
-                ? 'xl:grid-cols-[15rem_minmax(0,1fr)]'
-                : 'xl:grid-cols-[15rem_minmax(0,1fr)_22rem]',
-            )}
-          >
-            <FlowNodePalette
-              onPaletteDragStart={dragDrop.onPaletteDragStart}
-              onAddNode={actions.addNode}
-            />
+          <div className="relative min-h-0 flex-1">
+            <div
+              className={cn(
+                'grid min-h-0 h-full gap-3',
+                state.inspectorCollapsed
+                  ? 'xl:grid-cols-[15rem_minmax(0,1fr)]'
+                  : 'xl:grid-cols-[15rem_minmax(0,1fr)_22rem]',
+              )}
+            >
+              <FlowNodePalette
+                onPaletteDragStart={dragDrop.onPaletteDragStart}
+                onAddNode={actions.addNode}
+              />
 
-            <FlowCanvas
-              nodes={state.nodes}
-              edges={state.edges}
-              nodeTypes={nodeTypes}
-              edgeTypes={edgeTypes}
-              gridEnabled={state.gridEnabled}
-              onConnect={actions.onConnect}
-              onNodesChange={actions.onNodesChange}
-              onEdgesChange={actions.onEdgesChange}
-              onPaneClick={() => {
-                state.setSelectedNodeId(null);
-                state.setSelectedEdgeId(null);
-              }}
-              onNodeClick={(nodeId) => {
-                state.setSelectedNodeId(nodeId);
-                state.setSelectedEdgeId(null);
-              }}
-              onNodeDoubleClick={actions.openNodeEditor}
-              onEdgeClick={(edgeId) => {
-                state.setSelectedEdgeId(edgeId);
-                state.setSelectedNodeId(null);
-              }}
-              onEdgeDoubleClick={actions.openEdgeEditor}
-              onCanvasDragOver={dragDrop.onCanvasDragOver}
-              onCanvasDrop={dragDrop.onCanvasDrop}
-            />
+              <FlowCanvas
+                nodes={state.nodes}
+                edges={state.edges}
+                nodeTypes={nodeTypes}
+                edgeTypes={edgeTypes}
+                gridEnabled={state.gridEnabled}
+                onConnect={actions.onConnect}
+                onNodesChange={actions.onNodesChange}
+                onEdgesChange={actions.onEdgesChange}
+                onPaneClick={() => {
+                  state.setSelectedNodeId(null);
+                  state.setSelectedEdgeId(null);
+                }}
+                onNodeClick={(nodeId) => {
+                  state.setSelectedNodeId(nodeId);
+                  state.setSelectedEdgeId(null);
+                }}
+                onNodeDoubleClick={actions.openNodeEditor}
+                onEdgeClick={(edgeId) => {
+                  state.setSelectedEdgeId(edgeId);
+                  state.setSelectedNodeId(null);
+                }}
+                onEdgeDoubleClick={actions.openEdgeEditor}
+                onCanvasDragOver={dragDrop.onCanvasDragOver}
+                onCanvasDrop={dragDrop.onCanvasDrop}
+              />
 
-            <FlowInspectorPanel
-              inspectorCollapsed={state.inspectorCollapsed}
-              inspectorHandleLabel={inspectorHandleLabel}
-              flowDocument={state.flowDocument}
-              nodeCount={state.nodes.length}
-              edgeCount={state.edges.length}
-              activeSummary={activeSummary}
-              selectedNode={state.selectedNode}
-              selectedEdge={state.selectedEdge}
-              nodes={state.nodes}
-              updateNodeData={actions.updateNodeData}
-              updateEdgeData={actions.updateEdgeData}
-              onToggleCollapsed={() => state.setInspectorCollapsed((value) => !value)}
-            />
+              <FlowInspectorPanel
+                inspectorCollapsed={state.inspectorCollapsed}
+                inspectorHandleLabel={inspectorHandleLabel}
+                flowDocument={state.flowDocument}
+                nodeCount={state.nodes.length}
+                edgeCount={state.edges.length}
+                activeSummary={activeSummary}
+                selectedNode={state.selectedNode}
+                selectedEdge={state.selectedEdge}
+                nodes={state.nodes}
+                updateNodeData={actions.updateNodeData}
+                updateEdgeData={actions.updateEdgeData}
+                onToggleCollapsed={() => state.setInspectorCollapsed((value) => !value)}
+              />
+            </div>
           </div>
+
+          <FlowMobilePanels
+            propertyOpen={state.propertyOpen}
+            setPropertyOpen={state.setPropertyOpen}
+            edgePanelOpen={state.edgePanelOpen}
+            setEdgePanelOpen={state.setEdgePanelOpen}
+            selectedNode={state.selectedNode}
+            selectedEdge={state.selectedEdge}
+            nodes={state.nodes}
+            updateNodeData={actions.updateNodeData}
+            updateEdgeData={actions.updateEdgeData}
+          />
+
+          <FlowDeleteDialog
+            open={state.deleteDialogOpen}
+            onOpenChange={(open) => {
+              state.setDeleteDialogOpen(open);
+              if (!open) {
+                state.setDeleteTarget(null);
+              }
+            }}
+            onConfirm={actions.confirmDelete}
+          />
         </div>
-
-        <FlowMobilePanels
-          propertyOpen={state.propertyOpen}
-          setPropertyOpen={state.setPropertyOpen}
-          edgePanelOpen={state.edgePanelOpen}
-          setEdgePanelOpen={state.setEdgePanelOpen}
-          selectedNode={state.selectedNode}
-          selectedEdge={state.selectedEdge}
-          nodes={state.nodes}
-          updateNodeData={actions.updateNodeData}
-          updateEdgeData={actions.updateEdgeData}
-        />
-
-        <FlowDeleteDialog
-          open={state.deleteDialogOpen}
-          onOpenChange={(open) => {
-            state.setDeleteDialogOpen(open);
-            if (!open) {
-              state.setDeleteTarget(null);
-            }
-          }}
-          onConfirm={actions.confirmDelete}
-        />
-      </div>
-    </FlowEditorActionsContext.Provider>
+      </FlowEditorActionsContext.Provider>
     </FlowEditorHoverContext.Provider>
   );
 }

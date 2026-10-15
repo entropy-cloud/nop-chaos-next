@@ -1,6 +1,6 @@
-import type { ShellExtension } from '@nop-chaos/shared'
+import type { ShellExtension } from '@nop-chaos/shared';
 
-const sunriseThemeHref = new URL('./sunrise.css', import.meta.url).href
+const sunriseThemeHref = new URL('./sunrise.css', import.meta.url).href;
 
 const demoExtension: ShellExtension = {
   id: 'demo-shell-extension',
@@ -8,16 +8,16 @@ const demoExtension: ShellExtension = {
   languages: [
     {
       code: 'ja-JP',
-      labelKey: 'settings.languageOptions.jaJP'
-    }
+      labelKey: 'settings.languageOptions.jaJP',
+    },
   ],
   themes: [
     {
       id: 'sunrise',
       labelKey: 'settings.themeOptions.sunrise.label',
       descriptionKey: 'settings.themeOptions.sunrise.description',
-      cssHref: sunriseThemeHref
-    }
+      cssHref: sunriseThemeHref,
+    },
   ],
   i18nResources: [
     {
@@ -25,50 +25,53 @@ const demoExtension: ShellExtension = {
       resource: {
         settings: {
           languageOptions: {
-            jaJP: 'Japanese'
+            jaJP: 'Japanese',
           },
           themeOptions: {
             sunrise: {
               label: 'Sunrise',
-              description: 'Warm amber surfaces with a brighter accent palette for business dashboards.'
-            }
-          }
-        }
-      }
+              description:
+                'Warm amber surfaces with a brighter accent palette for business dashboards.',
+            },
+          },
+        },
+      },
     },
     {
       lng: 'en-US',
       resource: {
         settings: {
           languageOptions: {
-            jaJP: 'Japanese'
+            jaJP: 'Japanese',
           },
           themeOptions: {
             sunrise: {
               label: 'Sunrise',
-              description: 'Warm amber surfaces with a brighter accent palette for business dashboards.'
-            }
-          }
-        }
-      }
+              description:
+                'Warm amber surfaces with a brighter accent palette for business dashboards.',
+            },
+          },
+        },
+      },
     },
     {
       lng: 'ja-JP',
       resource: {
         settings: {
           languageOptions: {
-            jaJP: 'Japanese'
+            jaJP: 'Japanese',
           },
           themeOptions: {
             sunrise: {
               label: 'Sunrise',
-              description: 'Warm amber surfaces with a brighter accent palette for business dashboards.'
-            }
-          }
-        }
-      }
-    }
-  ]
-}
+              description:
+                'Warm amber surfaces with a brighter accent palette for business dashboards.',
+            },
+          },
+        },
+      },
+    },
+  ],
+};
 
-export default demoExtension
+export default demoExtension;

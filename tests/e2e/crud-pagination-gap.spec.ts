@@ -5,10 +5,7 @@ const MODE = process.env.PLAYWRIGHT_APP_MODE ?? '';
 const isFlux = MODE === 'flux-prototype';
 
 test.describe('table ↔ pagination gap measurement', () => {
-  test.skip(
-    () => !isFlux,
-    'Requires PLAYWRIGHT_APP_MODE=flux-prototype',
-  );
+  test.skip(() => !isFlux, 'Requires PLAYWRIGHT_APP_MODE=flux-prototype');
 
   test('measure gap between last table row and pagination', async ({ page }) => {
     await login(page, { username: 'proto', mockMenuRoutes: false });
@@ -85,8 +82,7 @@ test.describe('table ↔ pagination gap measurement', () => {
       }
       if (out.table && out.paginationWrapper) {
         out.GAP_TABLE_TO_PAGINATION_WRAPPER = Math.round(
-          (out.paginationWrapper as { top: number }).top -
-            (out.table as { bottom: number }).bottom,
+          (out.paginationWrapper as { top: number }).top - (out.table as { bottom: number }).bottom,
         );
       }
       return out;

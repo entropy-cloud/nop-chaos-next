@@ -46,9 +46,9 @@ test.describe('Flux complex form — page-level tabs', () => {
 
     await dialog.setField('featured', true);
     await page.waitForTimeout(300);
-    const switchEl = page.locator(
-      '[data-slot="switch-wrapper"]:has(#featured-control) [role="switch"]',
-    ).first();
+    const switchEl = page
+      .locator('[data-slot="switch-wrapper"]:has(#featured-control) [role="switch"]')
+      .first();
     expect(await switchEl.getAttribute('aria-checked')).toBe('true');
   });
 });

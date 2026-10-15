@@ -132,7 +132,9 @@ test.describe('Flux lazy loading optimization', () => {
   const HEAVY_LAZY_CHUNK_PATTERN = new RegExp(HEAVY_LAZY_CHUNK_SOURCE, 'g');
   const HEAVY_LAZY_CHUNK_TESTER = new RegExp(HEAVY_LAZY_CHUNK_SOURCE);
 
-  test('index.html eager graph loads the flux engine but no heavy renderer libs', async ({ page }) => {
+  test('index.html eager graph loads the flux engine but no heavy renderer libs', async ({
+    page,
+  }) => {
     const response = await page.request.get('/index.html');
     const html = await response.text();
 
@@ -143,7 +145,9 @@ test.describe('Flux lazy loading optimization', () => {
     expect(forbiddenEagerRefs).toHaveLength(0);
   });
 
-  test('Flux route renders seeded schema path with the eagerly loaded engine chunk', async ({ page }) => {
+  test('Flux route renders seeded schema path with the eagerly loaded engine chunk', async ({
+    page,
+  }) => {
     // 引擎为急加载契约：pkg-nop-chaos-flux 在登录完成后（未进任何 flux 页）
     // 已在资源时间线里；打开 flux 页本身不得新增任何重实现 chunk 加载
     // （dashboard 等图表页经 pkg-ui-chart 懒加载 recharts 属各自页面的合法行为）。

@@ -5,6 +5,7 @@
 > **上下文**：ShellExtension 当前仅支持启动时配置注入（品牌、主题、语言、内置页面等）。页面 JSON 在加载后直接进入 Flux 渲染流水线，不支持 extension 级运行时后处理。
 
 > **重要**：本设计经过代码库审计后更新。关键发现：
+>
 > - Flux 侧 page 加载有两条路径（`FluxRouteRenderer` 直接调用 + 内部 `loadPage`），两者都需要 transformer 覆盖
 > - 详见下文 §5.3 应用位置
 
@@ -133,11 +134,11 @@ Transformer 一旦注册即全局生效，直到页面卸载。注册顺序按 e
 
 **声明式（`pageTransformers`）vs 编程式（`setup()`）：**
 
-| 维度 | `pageTransformers`（声明式） | `setup()` 内 `registerPageTransformer`（编程式） |
-|------|---------------------------|----------------------------------------------|
-| 触发时机 | `applyExtensionDefinitions` | `loadExtensions` 内的 `setup` 阶段 |
-| 适用场景 | transformer 是固定、静态的一组函数 | transformer 需要运行时条件判断、动态 id 或异步注册 |
-| 一致性与现有模式 | 一致（所有 `ShellExtension` 字段均为声明式配置） | 新增，但已存在的 `setup()` 钩子可承载该场景 |
+| 维度             | `pageTransformers`（声明式）                     | `setup()` 内 `registerPageTransformer`（编程式）   |
+| ---------------- | ------------------------------------------------ | -------------------------------------------------- |
+| 触发时机         | `applyExtensionDefinitions`                      | `loadExtensions` 内的 `setup` 阶段                 |
+| 适用场景         | transformer 是固定、静态的一组函数               | transformer 需要运行时条件判断、动态 id 或异步注册 |
+| 一致性与现有模式 | 一致（所有 `ShellExtension` 字段均为声明式配置） | 新增，但已存在的 `setup()` 钩子可承载该场景        |
 
 两种方式可以混合使用。声明式适用于大部分场景；编程式用于需要动态注册的复杂需求。
 
@@ -148,6 +149,7 @@ Transformer 一旦注册即全局生效，直到页面卸载。注册顺序按 e
 Transformer 在页面 JSON 加载完成后立即执行：
 
 **Flux 流水线（初始加载）**：
+
 ```
 fetchFluxPage(schemaPath, signal)
   → 返回原始 schema  ← applyPageTransformers 在此应用
@@ -156,6 +158,7 @@ fetchFluxPage(schemaPath, signal)
 ```
 
 **Flux 流水线（内部导航，通过 adapter.loadPage）**：
+
 ```
 loadPage(path, signal)
   → withPageCache(...) → fetchFluxPage(...) → clone ← applyPageTransformers 在此应用
@@ -180,16 +183,18 @@ useEffect(() => {
   const controller = new AbortController();
 
   void fetchFluxPage(schemaPath, controller.signal)
-    .then((value) => applyPageTransformers(value, {
-      schemaPath,
-      pageType: 'flux',
-    }))
+    .then((value) =>
+      applyPageTransformers(value, {
+        schemaPath,
+        pageType: 'flux',
+      }),
+    )
     .then((transformed) => {
       setResolvedSchemaPath(schemaPath);
       setSchema(transformed);
       setError(null);
     });
-    // ...catch 处理不变
+  // ...catch 处理不变
 }, [schemaPath, t]);
 ```
 
@@ -250,12 +255,12 @@ loadPage: (path: string, signal?: AbortSignal) =>
 
 ## 9. 相关文件
 
-| 文件 | 用途 |
-|------|------|
-| `packages/shared/src/types/pageTransformer.ts` | 类型定义（新增） |
-| `packages/shared/src/types/extension.ts` | `ShellExtension.pageTransformers` 字段（修改） |
-| `packages/extension-host/src/pageTransformers.ts` | Registry + 执行引擎（新增） |
-| `packages/extension-host/src/index.ts` | 导出公共 API（修改） |
-| `apps/main/src/extensions/bootstrap.ts` | Bootstrap 注册 transformer（修改） |
-| `apps/main/src/flux/FluxRouteRenderer.tsx` | Flux 初始加载流水线应用点（修改） |
-| `apps/main/src/flux/adapter.ts` | Flux 内部导航 `loadPage` 流水线应用点（修改） |
+| 文件                                              | 用途                                           |
+| ------------------------------------------------- | ---------------------------------------------- |
+| `packages/shared/src/types/pageTransformer.ts`    | 类型定义（新增）                               |
+| `packages/shared/src/types/extension.ts`          | `ShellExtension.pageTransformers` 字段（修改） |
+| `packages/extension-host/src/pageTransformers.ts` | Registry + 执行引擎（新增）                    |
+| `packages/extension-host/src/index.ts`            | 导出公共 API（修改）                           |
+| `apps/main/src/extensions/bootstrap.ts`           | Bootstrap 注册 transformer（修改）             |
+| `apps/main/src/flux/FluxRouteRenderer.tsx`        | Flux 初始加载流水线应用点（修改）              |
+| `apps/main/src/flux/adapter.ts`                   | Flux 内部导航 `loadPage` 流水线应用点（修改）  |

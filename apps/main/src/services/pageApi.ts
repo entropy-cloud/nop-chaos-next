@@ -60,10 +60,7 @@ export function clearPageCache() {
 // 通用页面 schema 获取：三段式后端逻辑（mock/JSON → /p/ 直连 → PageProvider__getPage RPC）。
 // 结果按 locale+schemaPath 缓存；后端在 -Dnop.web.render-mode=flux 时通过同一条路径返回 flux 格式 schema。
 // flux 模式（fetchFluxPage 调用方）走 nopRpcRequest（/r/ REST），不走 GraphQL。
-export async function fetchPageSchema(
-  schemaPath: string,
-  signal?: AbortSignal,
-): Promise<unknown> {
+export async function fetchPageSchema(schemaPath: string, signal?: AbortSignal): Promise<unknown> {
   return withPageCache(schemaPath, async () => {
     if (isMockEnabled() || schemaPath.startsWith('/mock') || schemaPath.endsWith('.json')) {
       return loadSchemaAsset(schemaPath, { signal });

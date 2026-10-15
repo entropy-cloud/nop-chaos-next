@@ -120,7 +120,7 @@
       name: 'tabs:v1',
       storage: createJSONStorage(() => localStorage),
     },
-  )
+  );
   ```
 - **严重程度**: P3
 - **现状**: tabStore 使用 localStorage 持久化，key `'tabs:v1'` 不包含用户标识。用户 A 登录后的标签页在用户 B 登录后依然存在。
@@ -136,10 +136,13 @@
 - **文件**: `apps/main/src/router/AppShell.tsx:99-131`
 - **证据片段**:
   ```ts
-  setWorkspaceFullscreen(true);  // ← 立即更新 store
+  setWorkspaceFullscreen(true); // ← 立即更新 store
   if (document.fullscreenEnabled && typeof shellElement.requestFullscreen === 'function') {
-    try { await shellElement.requestFullscreen(); }
-    catch { return; }            // ← 失败时 store 状态不同步回来
+    try {
+      await shellElement.requestFullscreen();
+    } catch {
+      return;
+    } // ← 失败时 store 状态不同步回来
   }
   ```
 - **严重程度**: P3

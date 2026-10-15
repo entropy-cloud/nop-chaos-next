@@ -133,7 +133,11 @@ function FullShell() {
       sidebarWidthRem: shellConfig.shell.sidebarWidthRem,
       sidebarCollapsedWidthRem: shellConfig.shell.sidebarCollapsedWidthRem,
     });
-  }, [shellConfig.shell.sidebarCollapsedWidthRem, shellConfig.shell.sidebarWidthRem, syncSidebarDefaults]);
+  }, [
+    shellConfig.shell.sidebarCollapsedWidthRem,
+    shellConfig.shell.sidebarWidthRem,
+    syncSidebarDefaults,
+  ]);
 
   useEffect(() => {
     const syncFullscreenState = () => {
@@ -354,7 +358,13 @@ function FullShell() {
           <div className="theme-blob blob-b" />
           <div className="theme-blob blob-c" />
         </div>
-        {menuQuery.isLoading ? <LoadingView /> : <div className="animate-fade-in-up" key={location.pathname}><Outlet /></div>}
+        {menuQuery.isLoading ? (
+          <LoadingView />
+        ) : (
+          <div className="animate-fade-in-up" key={location.pathname}>
+            <Outlet />
+          </div>
+        )}
       </MainLayout>
     </div>
   );

@@ -12,13 +12,13 @@
 **是什么**: `setWorkspaceFullscreen(true)` 在 `requestFullscreen()` Promise resolve 之前就被调用：
 
 ```typescript
-setWorkspaceFullscreen(true);  // line 128: 乐观设置
+setWorkspaceFullscreen(true); // line 128: 乐观设置
 
 if (document.fullscreenEnabled && typeof shellElement.requestFullscreen === 'function') {
   try {
     await shellElement.requestFullscreen();
   } catch {
-    return;   // ← state 仍然是 true，没有任何纠正
+    return; // ← state 仍然是 true，没有任何纠正
   }
 }
 ```
@@ -47,6 +47,7 @@ if (document.fullscreenEnabled && typeof shellElement.requestFullscreen === 'fun
 4. 默认 fallback（line 41）直接显示原始 `error.message`（如 `"Cannot read properties of undefined (reading 'map')"`）
 
 **调用位置**:
+
 - `RouteRenderer.tsx:149` — 包裹所有路由内容。任何页面的渲染错误会锁定该路由直到用户导航到不同路由触发组件重新挂载。
 - `PluginSlot.tsx:72` — 包裹插件组件。如果插件渲染时抛出异常，该 slot 永久锁定。
 
@@ -93,6 +94,7 @@ Store 状态本身不受影响（tabs 不变），但导航行为出乎意料。
 **在哪里**: `apps/main/src/store/tabStore.ts`
 
 **是什么**: 该文件没有对应的 `*.test.ts` 文件，也没有任何测试文件导入它。考虑到：
+
 - persist middleware（localStorage 序列化）
 - 基于索引的导航逻辑（`nextTabs[currentIndex]` 在过滤后数组上使用原始索引）
 - 与路由系统的命令式同步

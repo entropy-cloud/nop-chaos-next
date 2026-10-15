@@ -45,7 +45,8 @@ vi.mock('./graphql/graphql', () => ({
       const colonIdx = req.url.indexOf(':');
       const slashIdx = req.url.indexOf('/');
       const _operationType = req.url.slice(1, colonIdx);
-      const action = slashIdx >= 0 ? req.url.slice(colonIdx + 1, slashIdx) : req.url.slice(colonIdx + 1);
+      const action =
+        slashIdx >= 0 ? req.url.slice(colonIdx + 1, slashIdx) : req.url.slice(colonIdx + 1);
       return {
         operationName: action,
         request: {

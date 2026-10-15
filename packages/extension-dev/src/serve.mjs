@@ -52,7 +52,14 @@ const MIME_TYPES = {
  * @param {StaticServerOptions} options
  * @returns {Promise<{ server: import('node:http').Server; url: string; close: () => Promise<void> }>}
  */
-export function startStaticServer({ dir, port = 4180, host = '127.0.0.1', cors = true, logger = console, verbose = false }) {
+export function startStaticServer({
+  dir,
+  port = 4180,
+  host = '127.0.0.1',
+  cors = true,
+  logger = console,
+  verbose = false,
+}) {
   return new Promise((resolvePromise, reject) => {
     const root = resolve(dir);
 
@@ -102,7 +109,11 @@ export function startStaticServer({ dir, port = 4180, host = '127.0.0.1', cors =
       const candidate = normalize(resolve(root, basePath));
 
       // Path traversal guard: resolved path must stay inside the root.
-      if (candidate !== root && !candidate.startsWith(`${root}${sep}`) && !candidate.startsWith(`${root}/`)) {
+      if (
+        candidate !== root &&
+        !candidate.startsWith(`${root}${sep}`) &&
+        !candidate.startsWith(`${root}/`)
+      ) {
         sendError(403, 'Forbidden');
         return;
       }
@@ -124,11 +135,13 @@ export function startStaticServer({ dir, port = 4180, host = '127.0.0.1', cors =
         return;
       }
 
-      createReadStream(candidate).on('error', (error) => {
-        const message = error instanceof Error ? error.message : String(error);
-        logger.error(`[serve] failed to stream ${candidate}: ${message}`);
-        res.destroy();
-      }).pipe(res);
+      createReadStream(candidate)
+        .on('error', (error) => {
+          const message = error instanceof Error ? error.message : String(error);
+          logger.error(`[serve] failed to stream ${candidate}: ${message}`);
+          res.destroy();
+        })
+        .pipe(res);
 
       if (verbose) {
         logger.log(`[serve] GET ${pathname} -> ${candidate}`);

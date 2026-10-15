@@ -163,9 +163,7 @@ function mapLegacyResource(resource: LegacySiteMapResource): MenuItem {
   const path = toMenuPath(resource.routePath, resource.id);
   const pageType = toPageType(resource);
   const roles = extractRoles(resource);
-  const componentId = pageType === 'builtin'
-    ? toBuiltinComponentId(resource, path)
-    : undefined;
+  const componentId = pageType === 'builtin' ? toBuiltinComponentId(resource, path) : undefined;
 
   return {
     id: resource.id,

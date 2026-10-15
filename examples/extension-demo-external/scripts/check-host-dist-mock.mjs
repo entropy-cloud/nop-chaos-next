@@ -41,7 +41,9 @@ function resolveHostDistMock() {
         return candidate;
       }
       console.warn(`[dev:mock] ${candidate} has no mock/ — built without VITE_ENABLE_MOCK`);
-      console.warn(`Build a mock-enabled host: pnpm --filter @nop-chaos/main exec vite build --mode devtools-e2e`);
+      console.warn(
+        `Build a mock-enabled host: pnpm --filter @nop-chaos/main exec vite build --mode devtools-e2e`,
+      );
     }
   }
 

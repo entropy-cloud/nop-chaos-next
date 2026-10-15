@@ -140,7 +140,9 @@ function buildSdk(sdk) {
       args.push('--external', sdk.buildLibExternal.join(','));
     }
     // tools/ is at repo root; flux-lib and packages are one level deep.
-    const helperRel = sdk.dir.startsWith('packages/') ? '../../tools/build-lib.mjs' : '../../tools/build-lib.mjs';
+    const helperRel = sdk.dir.startsWith('packages/')
+      ? '../../tools/build-lib.mjs'
+      : '../../tools/build-lib.mjs';
     args[0] = helperRel;
     execFileSync('node', args, { cwd: pkgDir, stdio: 'inherit' });
     return;
@@ -186,18 +188,19 @@ function stageSdk(sdk) {
       throw new Error(`pack-sdks: ${sdk.name} has no dist/index.js — build first`);
     }
 
-    manifest = sdk.name === '@nop-chaos/ui'
-      ? (() => {
-          // ui keeps its rich exports map (chart / lib/utils / css) from the
-          // workspace manifest, minus dev-only fields.
-          const original = JSON.parse(readFileSync(resolve(pkgDir, 'package.json'), 'utf8'));
-          const next = { ...original, version: SDK_VERSION };
-          for (const key of ['private', 'devDependencies', 'scripts']) {
-            delete next[key];
-          }
-          return next;
-        })()
-      : baseManifest(sdk.name);
+    manifest =
+      sdk.name === '@nop-chaos/ui'
+        ? (() => {
+            // ui keeps its rich exports map (chart / lib/utils / css) from the
+            // workspace manifest, minus dev-only fields.
+            const original = JSON.parse(readFileSync(resolve(pkgDir, 'package.json'), 'utf8'));
+            const next = { ...original, version: SDK_VERSION };
+            for (const key of ['private', 'devDependencies', 'scripts']) {
+              delete next[key];
+            }
+            return next;
+          })()
+        : baseManifest(sdk.name);
 
     cpSync(distDir, resolve(stageDir, 'dist'), { recursive: true });
 
@@ -235,9 +238,7 @@ function packStage(stageDir) {
  * Vendored upstream tarballs (rendering engines) shipped alongside the SDK.
  * They already carry dist + .d.ts — copy verbatim; versions follow upstream.
  */
-const VENDORED_TARBALLS = [
-  'libs/nop-chaos-flux-0.1.0.tgz',
-];
+const VENDORED_TARBALLS = ['libs/nop-chaos-flux-0.1.0.tgz'];
 
 /**
  * Read the host app's package.json to extract the actual dependency versions
@@ -291,9 +292,7 @@ function writeVersionManifest(tarballs) {
 
   /** @type {Record<string, string>} vendoredPackageName → tarball filename */
   const vendoredPackages = {};
-  const vendoredNames = [
-    ['@nop-chaos/flux', 'nop-chaos-flux'],
-  ];
+  const vendoredNames = [['@nop-chaos/flux', 'nop-chaos-flux']];
   for (const [pkgName, prefix] of vendoredNames) {
     const tgz = tarballs.find((t) => t.startsWith(prefix));
     if (tgz) {

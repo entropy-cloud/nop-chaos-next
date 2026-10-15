@@ -110,7 +110,7 @@
   - `flux-lib/ui/package.json`
   - `packages/theme-tokens/package.json`
   - `packages/tailwind-preset/package.json`
-  的 `test` script 改成了 `vitest run --passWithNoTests`。
+    的 `test` script 改成了 `vitest run --passWithNoTests`。
 - 判断：这不是业务定制，也不是库能力差异，而是同步策略造成的“派生差异”。
 - 结论：
   - 从长期看，这类差异不应该存在。
@@ -171,7 +171,7 @@
   - 更稳定的共享状态桥接
   - 避免脆弱的模块级可变单例
   - 更清晰的组件契约边界
-  就应该直接沉淀到上游。
+    就应该直接沉淀到上游。
 - 当前对比结果说明：这条原则实际上已经部分发生了，但流程还没完全收敛。典型例子就是 `ui/src/lib/i18n.ts`：上游已经走向更合理实现，下游反而还停在旧版本。
 
 ## 建议的处理顺序

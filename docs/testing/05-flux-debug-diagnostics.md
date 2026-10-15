@@ -54,24 +54,24 @@ console.log(formatFluxDebug(updateDump));
 
 ```ts
 interface FluxDebugDump {
-  enabled: boolean;        // 开关是否开启
-  entryCount: number;      // 记录条数
+  enabled: boolean; // 开关是否开启
+  entryCount: number; // 记录条数
   entries: FluxDebugEntryDump[];
-  errors: FluxDebugEntryDump[];   // phase=error 或 notify level=error
+  errors: FluxDebugEntryDump[]; // phase=error 或 notify level=error
   requests: FluxDebugEntryDump[]; // phase=request|response
 }
 
 interface FluxDebugEntryDump {
   phase: 'request' | 'response' | 'error' | 'notify';
-  ts: number;              // 时间戳
-  url?: string;            // 请求 URL（error 时为 monitor phase）
+  ts: number; // 时间戳
+  url?: string; // 请求 URL（error 时为 monitor phase）
   method?: string;
-  ok?: boolean;            // response 的 RPC ok
-  status?: number;         // response 的 RPC status
+  ok?: boolean; // response 的 RPC ok
+  status?: number; // response 的 RPC status
   error?: string;
-  level?: string;          // notify 级别
+  level?: string; // notify 级别
   message?: string;
-  dataPreview?: string;    // 请求体/响应数据摘要（截断 300 字符）
+  dataPreview?: string; // 请求体/响应数据摘要（截断 300 字符）
 }
 ```
 
@@ -114,12 +114,12 @@ test('编辑资源', async ({ page }) => {
 
 ## 关键实现文件
 
-| 文件 | 职责 |
-|------|------|
-| `apps/main/src/flux/fluxDebug.ts` | 记录器：`isFluxDebugEnabled` / `recordFluxDebug` / `resetFluxDebug` |
-| `apps/main/src/flux/adapter.ts` | `createMainFluxEnv` 中挂接 fetcher/monitor/notify 钩子 |
-| `packages/e2e-shared/src/debug.ts` | `enableFluxDebug` / `dumpFluxDebug` / `dumpFluxDebugFor` / `formatFluxDebug` |
-| `packages/e2e-shared/src/fixtures.ts` | `test` fixture 默认开启开关 |
+| 文件                                  | 职责                                                                         |
+| ------------------------------------- | ---------------------------------------------------------------------------- |
+| `apps/main/src/flux/fluxDebug.ts`     | 记录器：`isFluxDebugEnabled` / `recordFluxDebug` / `resetFluxDebug`          |
+| `apps/main/src/flux/adapter.ts`       | `createMainFluxEnv` 中挂接 fetcher/monitor/notify 钩子                       |
+| `packages/e2e-shared/src/debug.ts`    | `enableFluxDebug` / `dumpFluxDebug` / `dumpFluxDebugFor` / `formatFluxDebug` |
+| `packages/e2e-shared/src/fixtures.ts` | `test` fixture 默认开启开关                                                  |
 
 ## 注意事项
 

@@ -256,34 +256,34 @@ export const defaultMenuResponse = {
       schemaPath: '/data/flux-demo.json',
       sort: 7,
     },
-      {
-        id: 'flux-dashboard',
-        title: 'Flux Dashboard',
-        path: '/flux-dashboard',
-        icon: 'layout-dashboard',
-        pageType: 'flux',
-        schemaPath: '/data/flux-dashboard.json',
-        sort: 8,
-      },
-      {
-        id: 'flux-report',
-        title: 'Flux Report',
-        path: '/flux-report',
-        icon: 'file-text',
-        pageType: 'flux',
-        schemaPath: '/data/flux-report.json',
-        sort: 9,
-      },
-      {
-        id: 'flux-complex-form',
-        title: 'Flux Complex Form',
-        path: '/flux-complex-form',
-        icon: 'table-properties',
-        pageType: 'flux',
-        schemaPath: '/data/flux-complex-form.json',
-        sort: 10,
-      },
-      {
+    {
+      id: 'flux-dashboard',
+      title: 'Flux Dashboard',
+      path: '/flux-dashboard',
+      icon: 'layout-dashboard',
+      pageType: 'flux',
+      schemaPath: '/data/flux-dashboard.json',
+      sort: 8,
+    },
+    {
+      id: 'flux-report',
+      title: 'Flux Report',
+      path: '/flux-report',
+      icon: 'file-text',
+      pageType: 'flux',
+      schemaPath: '/data/flux-report.json',
+      sort: 9,
+    },
+    {
+      id: 'flux-complex-form',
+      title: 'Flux Complex Form',
+      path: '/flux-complex-form',
+      icon: 'table-properties',
+      pageType: 'flux',
+      schemaPath: '/data/flux-complex-form.json',
+      sort: 10,
+    },
+    {
       id: 'settings',
       title: 'Settings',
       path: '/settings',
@@ -393,8 +393,7 @@ export async function login(page: Page, options: LoginOptions = {}): Promise<Log
 
   await page.route('**/r/LoginApi__login?*', async (route) => {
     const requestBody = route.request().postDataJSON() as
-      | { principalId?: string; principalSecret?: string }
-      | undefined;
+      { principalId?: string; principalSecret?: string } | undefined;
     const requestedUsername = requestBody?.principalId?.trim() || preferredUsername;
     const requestedPassword = requestBody?.principalSecret?.trim() || defaultPassword;
 

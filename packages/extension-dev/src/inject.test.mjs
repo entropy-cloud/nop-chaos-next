@@ -35,13 +35,13 @@ describe('buildExtensionInjectionScript', () => {
 
     expect(script).toContain('"a"');
     expect(script).toContain('"b"');
-    expect(script).toContain('http://127.0.0.1:4180/path with spaces/x\'b.ts');
+    expect(script).toContain("http://127.0.0.1:4180/path with spaces/x'b.ts");
   });
 
   it('rejects invalid ids, duplicate ids and non-http urls', () => {
-    expect(() =>
-      buildExtensionInjectionScript([{ id: 'bad id!', url: 'http://x' }]),
-    ).toThrow(/invalid extension id/);
+    expect(() => buildExtensionInjectionScript([{ id: 'bad id!', url: 'http://x' }])).toThrow(
+      /invalid extension id/,
+    );
 
     expect(() =>
       buildExtensionInjectionScript([
@@ -50,9 +50,9 @@ describe('buildExtensionInjectionScript', () => {
       ]),
     ).toThrow(/duplicate extension id/);
 
-    expect(() =>
-      buildExtensionInjectionScript([{ id: 'a', url: '/relative.js' }]),
-    ).toThrow(/absolute http\(s\) url/);
+    expect(() => buildExtensionInjectionScript([{ id: 'a', url: '/relative.js' }])).toThrow(
+      /absolute http\(s\) url/,
+    );
   });
 });
 
@@ -73,9 +73,7 @@ describe('injectExtensionSources', () => {
   });
 
   it('injects exactly once into an already-clean document', () => {
-    const out = injectExtensionSources(HOST_HTML, [
-      { id: 'x', url: 'http://127.0.0.1:4180/x.ts' },
-    ]);
+    const out = injectExtensionSources(HOST_HTML, [{ id: 'x', url: 'http://127.0.0.1:4180/x.ts' }]);
     const matches = out.match(/window\.__NOP_EXTENSIONS__ = \[/g) ?? [];
     expect(matches.length).toBe(1);
   });

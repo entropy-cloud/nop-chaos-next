@@ -86,10 +86,9 @@ export function useFlowPersistence({ state }: UseFlowPersistenceOptions) {
   }, [savedSnapshot, applyState, t]);
 
   const exportJson = useCallback(() => {
-    const blob = new Blob(
-      [JSON.stringify({ ...flowDocument, nodes, edges }, null, 2)],
-      { type: 'application/json' },
-    );
+    const blob = new Blob([JSON.stringify({ ...flowDocument, nodes, edges }, null, 2)], {
+      type: 'application/json',
+    });
     const url = URL.createObjectURL(blob);
     const anchor = window.document.createElement('a');
     anchor.href = url;

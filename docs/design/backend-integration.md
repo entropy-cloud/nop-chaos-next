@@ -140,13 +140,13 @@ Flux 渲染引擎不走 GraphQL，所有 `@query:`/`@mutation:` 请求经 `nopRp
 
 ```ts
 interface NopRpcResponse<T> {
-  ok: boolean;              // status === 0
-  status: number;           // RPC 状态码（0=成功，-1=失败）；catch 路径统一 -1
+  ok: boolean; // status === 0
+  status: number; // RPC 状态码（0=成功，-1=失败）；catch 路径统一 -1
   code?: string;
   msg?: string;
   data: T | null;
-  errors?: Record<string,string>;  // 字段级校验错误
-  headers: Record<string,string>;
+  errors?: Record<string, string>; // 字段级校验错误
+  headers: Record<string, string>;
   raw: unknown;
 }
 ```

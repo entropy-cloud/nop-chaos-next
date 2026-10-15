@@ -6,10 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import App from './App';
 
-const {
-  registerBaseSharedModulesMock,
-  useThemeStoreMock,
-} = vi.hoisted(() => {
+const { registerBaseSharedModulesMock, useThemeStoreMock } = vi.hoisted(() => {
   type ThemeStoreState = {
     themeConfig: { themeId: string; displayMode: 'light' | 'dark' | 'system' };
   };

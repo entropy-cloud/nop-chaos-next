@@ -166,7 +166,7 @@ describe('normalizeGraphQLResponse error branches', () => {
       'PageProvider__getPage',
     ) as Record<string, unknown>;
 
-    expect((result.data as Record<string, unknown>)).toEqual({ schema: true });
+    expect(result.data as Record<string, unknown>).toEqual({ schema: true });
     expect(result.status).toBe(0);
     expect(result.msg).toBe('ok');
   });

@@ -9,7 +9,9 @@
   ```ts
   export function usePluginBridgeSnapshot(): BridgeSnapshot {
     return useSyncExternalStore(
-      subscribeBridgeSnapshot, getPluginBridgeSnapshot, getPluginBridgeSnapshot,
+      subscribeBridgeSnapshot,
+      getPluginBridgeSnapshot,
+      getPluginBridgeSnapshot,
     );
   }
   export function usePluginThemeConfig(): ThemeConfig {

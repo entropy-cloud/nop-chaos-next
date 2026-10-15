@@ -18,7 +18,7 @@
 - 再分别检查两个产物来源：
   - `C:\can\nop\nop-chaos-flux\packages\flux-bundle\dist\index.js`
   - `C:\can\nop\nop-chaos-next\node_modules\.pnpm\...\@nop-chaos\flux\dist\index.js`
-  这是诊断转折点，因为它证明“当前上游 dist”与“主项目实际安装包”不是同一份构建结果。
+    这是诊断转折点，因为它证明“当前上游 dist”与“主项目实际安装包”不是同一份构建结果。
 - 对已安装包做针对性 grep，直接查 `gt("react")`、`react-i18next/dist`、`recharts/es6`、`Calling \`require\``，确认真正触发浏览器错误的是已安装 tarball，而不是当前上游源码。
 - 再沿着命中的 section 反查来源：
   - `react-i18next` 被 bundled 时会带入 `use-sync-external-store` shim

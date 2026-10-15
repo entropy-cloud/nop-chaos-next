@@ -68,20 +68,20 @@ This review pass performs the independent closure audit against the live repo. A
 
 ### Hardcoded Color Inventory Summary
 
-| Opacity Level | Light `bg-white/` Count | Dark (slate-900 + slate-950) Count | Semantic Role |
-|:---:|:---:|:---:|:---|
-| /80 | 1 | — | Active session highlight |
-| /70 | 1 | — | Palette node item (focused) |
-| /55 | 10 | — | Toolbar, card, select trigger, table |
-| /50 | 7 | — | Toolbar, select, conversation input |
-| /45 | 9 | 1 | Card, section, header bar |
-| /40 | 19 | 4 | Card, section, login form, error panel |
-| /35 | 4 | 28 (含 2 处 slate-950) | Panel, placeholder, container |
-| /30 | 1 | 6 | Nested card, context item |
-| /25 | 4 | 7 | Grid container, placeholder, inspector |
-| /20 | — | 4 | Dashed placeholder, empty context |
-| Other | 3 | 2 | Code block, overlay, hover states |
-| **合计** | **~59** | **~52** | |
+| Opacity Level | Light `bg-white/` Count | Dark (slate-900 + slate-950) Count | Semantic Role                          |
+| :-----------: | :---------------------: | :--------------------------------: | :------------------------------------- |
+|      /80      |            1            |                 —                  | Active session highlight               |
+|      /70      |            1            |                 —                  | Palette node item (focused)            |
+|      /55      |           10            |                 —                  | Toolbar, card, select trigger, table   |
+|      /50      |            7            |                 —                  | Toolbar, select, conversation input    |
+|      /45      |            9            |                 1                  | Card, section, header bar              |
+|      /40      |           19            |                 4                  | Card, section, login form, error panel |
+|      /35      |            4            |       28 (含 2 处 slate-950)       | Panel, placeholder, container          |
+|      /30      |            1            |                 6                  | Nested card, context item              |
+|      /25      |            4            |                 7                  | Grid container, placeholder, inspector |
+|      /20      |            —            |                 4                  | Dashed placeholder, empty context      |
+|     Other     |            3            |                 2                  | Code block, overlay, hover states      |
+|   **合计**    |         **~59**         |              **~52**               |                                        |
 
 > **计数约定**："N 处"指 N 个 `bg-white/` 类名（light）或 N 个 `dark:bg-slate-{shade}/` 类名（dark）。一个 JSX 元素上的 `bg-white/55 dark:bg-slate-900/35` 算 2 处类名替换、1 个元素迁移点。
 
@@ -138,14 +138,14 @@ This review pass performs the independent closure audit against the live repo. A
 
 ### Opacity 到 Token 的映射规则
 
-| 原始 opacity 范围 | 目标 Token | 理由 |
-|:---|:---|:---|
-| /55, /50 | `--surface-primary` | 主表面（卡片、工具栏、select trigger） |
-| /45, /40, /35 | `--surface-secondary` | 次级表面（section card、登录框、header bar） |
-| /30, /25, /20 | `--surface-ghost` | 幽灵表面（占位、虚线容器、inspector） |
-| /80, /70 | `--surface-highlight` | 高亮表面（active session、focused palette item） |
-| hover 变体 | `--surface-hover` | surface hover 反馈（比 base 更高 opacity） |
-| overlay | `--surface-overlay` | 遮罩层（mobile sidebar） |
+| 原始 opacity 范围 | 目标 Token            | 理由                                             |
+| :---------------- | :-------------------- | :----------------------------------------------- |
+| /55, /50          | `--surface-primary`   | 主表面（卡片、工具栏、select trigger）           |
+| /45, /40, /35     | `--surface-secondary` | 次级表面（section card、登录框、header bar）     |
+| /30, /25, /20     | `--surface-ghost`     | 幽灵表面（占位、虚线容器、inspector）            |
+| /80, /70          | `--surface-highlight` | 高亮表面（active session、focused palette item） |
+| hover 变体        | `--surface-hover`     | surface hover 反馈（比 base 更高 opacity）       |
+| overlay           | `--surface-overlay`   | 遮罩层（mobile sidebar）                         |
 
 > **Opacity 粒度取舍**：同一组内的 opacity 差异（如 /55 vs /50、/45 vs /35）被视为非有意的设计不一致，token 会统一到组内最具代表性的值。如果后续设计审查确认某些场景需要更细粒度区分，可在主题 CSS 中按场景拆分。
 
@@ -159,22 +159,22 @@ Light 模式值基于 `rgba(255, 255, 255, opacity)`，Dark 模式值基于 `rgb
 
 ```css
 --surface-primary: rgba(255, 255, 255, 0.55);
---surface-secondary: rgba(255, 255, 255, 0.40);
+--surface-secondary: rgba(255, 255, 255, 0.4);
 --surface-ghost: rgba(255, 255, 255, 0.25);
 --surface-highlight: rgba(255, 255, 255, 0.75);
 --surface-hover: rgba(255, 255, 255, 0.55);
---surface-overlay: rgba(15, 23, 42, 0.40);
+--surface-overlay: rgba(15, 23, 42, 0.4);
 ```
 
 **classic-dark** 示例：
 
 ```css
 --surface-primary: rgba(15, 23, 42, 0.55);
---surface-secondary: rgba(15, 23, 42, 0.40);
+--surface-secondary: rgba(15, 23, 42, 0.4);
 --surface-ghost: rgba(15, 23, 42, 0.25);
---surface-highlight: rgba(15, 23, 42, 0.50);
+--surface-highlight: rgba(15, 23, 42, 0.5);
 --surface-hover: rgba(15, 23, 42, 0.55);
---surface-overlay: rgba(15, 23, 42, 0.40);
+--surface-overlay: rgba(15, 23, 42, 0.4);
 ```
 
 > **Dark highlight 透明度**：dark 模式下 highlight 原始值为 `/35` 和 `/50`（0.35–0.50），取 0.50 作为统一值，而非 light 模式的 0.75。Light/dark 透明度不同是有意的：dark 模式基色更深，同等 opacity 下的视觉重量更大。
@@ -319,13 +319,13 @@ Exit Criteria:
 
 ## Risks And Rollback
 
-| 风险 | 影响 | 缓解 |
-|:---|:---|:---|
-| CSS 变量 `rgba()` 值与 Tailwind 内置 opacity modifier 的渲染结果有细微色差 | 低 | Phase 5 手动四主题抽查；如有差异可在 CSS 变量中微调 opacity 值 |
-| `backdrop-filter: blur()` 与 CSS 变量背景的交互可能与 inline class 不同 | 中 | glass 主题使用 `--glass-blur: blur(12px)`，所有 surface token 通过 `.theme-card` 或手动 `backdrop-blur-*` 应用，Phase 5 验证 |
-| `bg-surface` 潜在与未来 Tailwind 原生 utility 冲突 | 低 | Tailwind v4 才可能引入同名 utility；如冲突可 rename 为 `bg-surface-base` |
-| MainLayout overlay 色偏（slate-950 → slate-950 基色统一为 slate-900） | 低 | 40% opacity 下色偏极小，Phase 5 抽查确认 |
-| 24 个文件批量修改可能引入 typo | 中 | 每阶段 grep 验证零残留 + typecheck + build |
+| 风险                                                                       | 影响 | 缓解                                                                                                                         |
+| :------------------------------------------------------------------------- | :--- | :--------------------------------------------------------------------------------------------------------------------------- |
+| CSS 变量 `rgba()` 值与 Tailwind 内置 opacity modifier 的渲染结果有细微色差 | 低   | Phase 5 手动四主题抽查；如有差异可在 CSS 变量中微调 opacity 值                                                               |
+| `backdrop-filter: blur()` 与 CSS 变量背景的交互可能与 inline class 不同    | 中   | glass 主题使用 `--glass-blur: blur(12px)`，所有 surface token 通过 `.theme-card` 或手动 `backdrop-blur-*` 应用，Phase 5 验证 |
+| `bg-surface` 潜在与未来 Tailwind 原生 utility 冲突                         | 低   | Tailwind v4 才可能引入同名 utility；如冲突可 rename 为 `bg-surface-base`                                                     |
+| MainLayout overlay 色偏（slate-950 → slate-950 基色统一为 slate-900）      | 低   | 40% opacity 下色偏极小，Phase 5 抽查确认                                                                                     |
+| 24 个文件批量修改可能引入 typo                                             | 中   | 每阶段 grep 验证零残留 + typecheck + build                                                                                   |
 
 **回滚策略**：整个迁移可通过单个 revert commit 回滚，无数据或配置变更。
 

@@ -158,9 +158,7 @@ function isIgnorableCycle(cycle, chunks) {
   }
 
   const families = new Set(
-    cycleNodes
-      .map((name) => getCycleFamily(path.basename(name, '.js')))
-      .filter(Boolean),
+    cycleNodes.map((name) => getCycleFamily(path.basename(name, '.js'))).filter(Boolean),
   );
 
   const chunkTypes = new Set(cycleNodes.map((name) => chunks.get(name)?.type).filter(Boolean));
@@ -208,8 +206,8 @@ const chunks = new Map();
 for (const fileName of chunkFiles) {
   const filePath = path.join(options.assets, fileName);
   const sourceText = fs.readFileSync(filePath, 'utf8');
-  const imports = extractChunkImports(sourceText, [STATIC_IMPORT_RE, EXPORT_FROM_RE]).filter((imported) =>
-    chunkFiles.includes(imported),
+  const imports = extractChunkImports(sourceText, [STATIC_IMPORT_RE, EXPORT_FROM_RE]).filter(
+    (imported) => chunkFiles.includes(imported),
   );
   const dynamicImports = extractChunkImports(sourceText, [DYNAMIC_IMPORT_RE]).filter((imported) =>
     chunkFiles.includes(imported),
@@ -303,9 +301,12 @@ for (const line of largestChunks) {
 
 reportLines.push('');
 reportLines.push('Chunk imports');
-for (const chunk of [...chunks.values()].sort((left, right) => left.name.localeCompare(right.name))) {
+for (const chunk of [...chunks.values()].sort((left, right) =>
+  left.name.localeCompare(right.name),
+)) {
   const staticImports = chunk.imports.length === 0 ? 'none' : chunk.imports.join(', ');
-  const dynamicImports = chunk.dynamicImports.length === 0 ? 'none' : chunk.dynamicImports.join(', ');
+  const dynamicImports =
+    chunk.dynamicImports.length === 0 ? 'none' : chunk.dynamicImports.join(', ');
   reportLines.push(`  ${chunk.name} [${chunk.type}] -> ${staticImports}`);
   reportLines.push(`    dynamic -> ${dynamicImports}`);
 }

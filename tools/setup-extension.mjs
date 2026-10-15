@@ -111,9 +111,7 @@ function resolveSdks(manifest) {
 function findTarball(sdkDir, packageName, version) {
   // npm pack naming: @nop-chaos/shared → nop-chaos-shared-0.1.0.tgz
   // The scoped prefix becomes: remove @, replace / with -
-  const prefix = packageName.startsWith('@')
-    ? packageName.slice(1).replace('/', '-')
-    : packageName;
+  const prefix = packageName.startsWith('@') ? packageName.slice(1).replace('/', '-') : packageName;
   const filename = `${prefix}-${version}.tgz`;
   const fullPath = resolve(sdkDir, filename);
   if (existsSync(fullPath)) {
@@ -396,7 +394,8 @@ function addDeps(options, manifest, sdkPaths) {
   pkg.devDependencies = pkg.devDependencies || {};
   pkg.devDependencies['@types/react'] = pkg.devDependencies['@types/react'] || '^19.0.0';
   pkg.devDependencies['@types/react-dom'] = pkg.devDependencies['@types/react-dom'] || '^19.0.0';
-  pkg.devDependencies['@vitejs/plugin-react'] = pkg.devDependencies['@vitejs/plugin-react'] || '^6.0.1';
+  pkg.devDependencies['@vitejs/plugin-react'] =
+    pkg.devDependencies['@vitejs/plugin-react'] || '^6.0.1';
   pkg.devDependencies.typescript = pkg.devDependencies.typescript || '^6.0.2';
   pkg.devDependencies.vite = pkg.devDependencies.vite || '^8.0.3';
 

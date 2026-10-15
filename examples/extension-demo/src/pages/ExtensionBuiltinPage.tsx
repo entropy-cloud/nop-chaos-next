@@ -58,16 +58,16 @@ export function ExtensionBuiltinPage() {
         </CardContent>
       </Card>
 
-        <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
-          <Card className="theme-card border-none">
-            <CardHeader>
-              <CardTitle>{t('extensionDemo.builtinPage.howItWorks.title')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-sm text-muted-foreground">
-              {howItWorksItems.map((item) => (
-                <div
-                  key={item}
-                  className="rounded-2xl border border-[hsl(var(--border))] bg-background/70 p-4"
+      <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
+        <Card className="theme-card border-none">
+          <CardHeader>
+            <CardTitle>{t('extensionDemo.builtinPage.howItWorks.title')}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm text-muted-foreground">
+            {howItWorksItems.map((item) => (
+              <div
+                key={item}
+                className="rounded-2xl border border-[hsl(var(--border))] bg-background/70 p-4"
               >
                 {item}
               </div>

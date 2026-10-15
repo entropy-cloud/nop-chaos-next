@@ -184,7 +184,9 @@ export default function MasterDetailDetailPage() {
   if (shouldRenderDetailError(draft, detailQuery.isError)) {
     return (
       <div className="rounded-xl border border-[hsl(var(--danger))] px-4 py-3 text-sm text-[hsl(var(--danger))]">
-        {detailQuery.error instanceof Error ? detailQuery.error.message : t('errors.serverDescription')}
+        {detailQuery.error instanceof Error
+          ? detailQuery.error.message
+          : t('errors.serverDescription')}
       </div>
     );
   }

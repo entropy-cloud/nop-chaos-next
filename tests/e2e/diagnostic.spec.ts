@@ -27,8 +27,23 @@ test('diagnostic: auth-resource page DOM', async ({ page }) => {
 
   // Check for key selectors
   const checks: Record<string, boolean> = {};
-  for (const sel of ['.nop-crud', '.nop-table', '[data-slot="crud-toolbar-main"]', '[data-slot="dialog-surface"]', '[data-slot="table-body"]', '[data-slot="table-row"]', '[data-slot="table-actions"]', '[data-slot="crud-query"]', 'text=新增', 'text=刷新']) {
-    checks[sel] = await page.locator(sel).first().count().then(c => c > 0);
+  for (const sel of [
+    '.nop-crud',
+    '.nop-table',
+    '[data-slot="crud-toolbar-main"]',
+    '[data-slot="dialog-surface"]',
+    '[data-slot="table-body"]',
+    '[data-slot="table-row"]',
+    '[data-slot="table-actions"]',
+    '[data-slot="crud-query"]',
+    'text=新增',
+    'text=刷新',
+  ]) {
+    checks[sel] = await page
+      .locator(sel)
+      .first()
+      .count()
+      .then((c) => c > 0);
   }
   console.log('=== Selector checks (page loaded) ===');
   for (const [sel, found] of Object.entries(checks)) {
@@ -36,11 +51,14 @@ test('diagnostic: auth-resource page DOM', async ({ page }) => {
   }
 
   // Try clicking 新增
-  const addBtn = page.locator('button').filter({ hasText: /新增|Add|添加/ }).first();
+  const addBtn = page
+    .locator('button')
+    .filter({ hasText: /新增|Add|添加/ })
+    .first();
   const addCount = await addBtn.count();
   console.log(`\n=== 新增 button count: ${addCount} ===`);
   if (addCount > 0) {
-    const btnHtml = await addBtn.evaluate(el => el.outerHTML);
+    const btnHtml = await addBtn.evaluate((el) => el.outerHTML);
     console.log(`Button HTML: ${btnHtml}`);
     await addBtn.click();
     await page.waitForTimeout(2000);
@@ -48,7 +66,15 @@ test('diagnostic: auth-resource page DOM', async ({ page }) => {
     await page.screenshot({ path: '/tmp/diag-resource-2-after-add.png', fullPage: false });
 
     // Check dialog visibility
-    for (const sel of ['[data-slot="dialog-surface"]', '[data-slot="dialog-content"]', '[data-slot="drawer-surface"]', '[data-slot="drawer-content"]', '[role="dialog"]', '.nop-modal', '.nop-dialog']) {
+    for (const sel of [
+      '[data-slot="dialog-surface"]',
+      '[data-slot="dialog-content"]',
+      '[data-slot="drawer-surface"]',
+      '[data-slot="drawer-content"]',
+      '[role="dialog"]',
+      '.nop-modal',
+      '.nop-dialog',
+    ]) {
       const count = await page.locator(sel).first().count();
       console.log(`  ${sel}: count=${count}`);
     }

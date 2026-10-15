@@ -5,8 +5,10 @@
 第 1 轮初审结论：发现 1 个低优先级旁路问题；其余检查项本轮为零发现。
 
 ### [维度10-1] 宿主共享模块直接暴露 `sonner`，形成 UI 包旁路
+
 - **文件**: `C:\can\nop\nop-chaos-next\apps\main\src\plugins\sharedModules.ts:12-16`
 - **证据片段**:
+
 ```tsx
 import * as LucideReactLib from 'lucide-react';
 import * as SonnerLib from 'sonner';
@@ -15,6 +17,7 @@ import * as PluginBridgeLib from '@nop-chaos/plugin-bridge';
 import { registerSharedModules } from '@nop-chaos/core';
 import * as UiLib from '@nop-chaos/ui';
 ```
+
 - **严重程度**: P3
 - **原生元素**: 不涉及
 - **应替换为**: 优先仅共享 `@nop-chaos/ui`；若插件确需 toast 能力，建议由 `@nop-chaos/ui` 统一桥接/转出后再共享

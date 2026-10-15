@@ -13,9 +13,11 @@
 本项目使用 Mission Driver 进行跨计划工作编排。Mission Driver 引擎位于 `../attractor-guided-engineering-template/tools/mission-driver/`（AGE 模板兄弟目录），通过 `tools/mission-driver.sh` 启动。
 
 当前活跃 mission：
+
 - `e2e-upgrade` — 跨项目 E2E 测试基础设施统一升级（详见 `missions/e2e-upgrade.json`、`docs/backlog/e2e-upgrade-roadmap.md`）
 
 Mission Driver 工作流：
+
 1. **CHECK** — 健康检查 (`pnpm typecheck && pnpm build`)
 2. **REVIEW_PLANS** — 审阅 `Status: draft` 的计划并提升为 `active`
 3. **EXEC_PLANS** — 执行所有 `active` 计划

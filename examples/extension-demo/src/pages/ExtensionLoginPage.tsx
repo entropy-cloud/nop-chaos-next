@@ -4,7 +4,15 @@ import { ArrowRight, KeyRound, Layers3, ShieldCheck, User2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { setTokens } from '@nop-chaos/shared';
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from '@nop-chaos/ui';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+} from '@nop-chaos/ui';
 
 import harborMarkHref from '../harbor-mark.svg';
 import { createDemoSession } from './demoSession';
@@ -176,9 +184,7 @@ export function ExtensionLoginPage() {
                 </div>
               ) : null}
               <Button className="w-full justify-center" disabled={submitting} type="submit">
-                {submitting
-                  ? t('extensionDemo.login.submitting')
-                  : t('extensionDemo.login.submit')}
+                {submitting ? t('extensionDemo.login.submitting') : t('extensionDemo.login.submit')}
                 <ArrowRight className="size-4" />
               </Button>
             </form>

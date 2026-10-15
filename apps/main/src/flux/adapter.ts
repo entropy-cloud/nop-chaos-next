@@ -1,4 +1,10 @@
-import type { ApiResponse, DictBean, FluxApiRequest, FluxApiRequestContext, FluxRendererEnv } from '@nop-chaos/flux';
+import type {
+  ApiResponse,
+  DictBean,
+  FluxApiRequest,
+  FluxApiRequestContext,
+  FluxRendererEnv,
+} from '@nop-chaos/flux';
 import { applyPageTransformers, registerPageTransformer } from '@nop-chaos/extension-host';
 import { toast } from '@nop-chaos/ui';
 import i18n from '../config/i18n';
@@ -14,7 +20,10 @@ import { fetchFluxPage, fetchFluxDict } from './providers';
 
 function walkSchema(node: unknown, fn: (obj: Record<string, unknown>) => void): void {
   if (!node || typeof node !== 'object') return;
-  if (Array.isArray(node)) { node.forEach((n) => walkSchema(n, fn)); return; }
+  if (Array.isArray(node)) {
+    node.forEach((n) => walkSchema(n, fn));
+    return;
+  }
   const obj = node as Record<string, unknown>;
   fn(obj);
   for (const val of Object.values(obj)) walkSchema(val, fn);
@@ -148,7 +157,9 @@ function mappingToFormulaText(node: Record<string, unknown>): Record<string, unk
     if (typeof rawValue !== 'string') continue;
     const hit = quote(stripHtmlTags(rawValue));
     const condition = keyCondition(key);
-    expression = expression ? `(${condition}) ? ${hit} : ${expression}` : `${condition} ? ${hit} : ""`;
+    expression = expression
+      ? `(${condition}) ? ${hit} : ${expression}`
+      : `${condition} ? ${hit} : ""`;
   }
   if (!expression) return null;
   return { type: 'text', text: '${' + expression + '}' };
@@ -199,10 +210,7 @@ registerPageTransformer({
         className: ['flux-static-field', typeof node.className === 'string' ? node.className : '']
           .filter(Boolean)
           .join(' '),
-        body: [
-          { type: 'text', text: node.label, className: 'flux-static-field-label' },
-          valueNode,
-        ],
+        body: [{ type: 'text', text: node.label, className: 'flux-static-field-label' }, valueNode],
       };
       return container;
     });
@@ -258,7 +266,9 @@ registerPageTransformer({
       const url =
         typeof source === 'string'
           ? source
-          : source && typeof source === 'object' && typeof (source as { url?: unknown }).url === 'string'
+          : source &&
+              typeof source === 'object' &&
+              typeof (source as { url?: unknown }).url === 'string'
             ? (source as { url: string }).url
             : null;
       if (!url) return;
@@ -302,7 +312,10 @@ export function createMainFluxEnv({ navigate }: CreateMainFluxEnvOptions): FluxR
     // signal 是冗余的带宽优化。但 mainHttpClient（client.ts:188）当前把无 reason 的
     // parent abort 误判为 timeout 并抛错，导致 crud loadAction 收到空结果。
     // 因此这里刻意不传 ctx.signal —— 让请求自然完成，由 flux cancelled flag 决定是否丢弃。
-    fetcher: async <T = unknown>(api: FluxApiRequest, _ctx: FluxApiRequestContext): Promise<ApiResponse<T>> => {
+    fetcher: async <T = unknown>(
+      api: FluxApiRequest,
+      _ctx: FluxApiRequestContext,
+    ): Promise<ApiResponse<T>> => {
       recordFluxDebug({ phase: 'request', url: api.url, method: api.method, data: api.data });
       // mock 模式（dev:mock，无 Java 后端）下命中 mock 端点直接供数，未命中走真实链路
       // （ExecutableApiRequest.params 恒为 never，data 即请求体）
@@ -345,8 +358,12 @@ export function createMainFluxEnv({ navigate }: CreateMainFluxEnvOptions): FluxR
               : String(payload.error?.toString?.() ?? payload.error),
         });
         console.warn(
-          '[flux] error phase=' + payload.phase +
-          ' err=' + (payload.error instanceof Error ? payload.error.message : String(payload.error?.toString?.() ?? payload.error)),
+          '[flux] error phase=' +
+            payload.phase +
+            ' err=' +
+            (payload.error instanceof Error
+              ? payload.error.message
+              : String(payload.error?.toString?.() ?? payload.error)),
         );
       },
     },

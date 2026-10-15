@@ -45,8 +45,12 @@ function makeReport(overrides: Partial<DiagnosticReport> = {}): DiagnosticReport
     pageStructure: {
       url: 'http://localhost:4173/#/NopAuthUser-main',
       title: 'User Management',
-      forms: [{ name: 'filterForm', fields: [{ name: 'userName', type: 'text', required: false }] }],
-      tables: [{ identifiedBy: 'caption:User List', rowCount: 5, columnHeaders: ['Name', 'Email'] }],
+      forms: [
+        { name: 'filterForm', fields: [{ name: 'userName', type: 'text', required: false }] },
+      ],
+      tables: [
+        { identifiedBy: 'caption:User List', rowCount: 5, columnHeaders: ['Name', 'Email'] },
+      ],
       dialogs: [{ identifiedBy: 'title:Create User', role: 'dialog', title: 'Create User' }],
       buttons: [{ text: 'Add', identifiedBy: 'aria-label:add', visible: true }],
       fluxSlotCount: 0,
@@ -85,7 +89,10 @@ describe('formatReport', () => {
   });
 
   it('truncates long menu lists with "and N more"', () => {
-    const items = Array.from({ length: 15 }, (_, i) => ({ label: `Item ${i}`, routePath: `/item-${i}` }));
+    const items = Array.from({ length: 15 }, (_, i) => ({
+      label: `Item ${i}`,
+      routePath: `/item-${i}`,
+    }));
     const out = formatReport(makeReport({ menu: { source: 'backend', itemCount: 15, items } }));
     expect(out).toContain('... and 5 more');
   });

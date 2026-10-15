@@ -6,6 +6,7 @@
 
 - **文件**: `apps/main/src/pages/errors/403.tsx:22`, `apps/main/src/pages/errors/404.tsx:22`, `apps/main/src/pages/errors/500.tsx:22`
 - **证据片段**:
+
 ```tsx
 // 403.tsx:22
 <Button onClick={() => navigate('/dashboard')}>{t('common.backHome')}</Button>
@@ -14,6 +15,7 @@
 // 500.tsx:22
 <Button onClick={() => navigate('/dashboard')}>{t('common.backHome')}</Button>
 ```
+
 - **严重程度**: P2
 - **现状**: 三个错误页面的"返回首页"按钮硬编码跳转 `/dashboard`，未读取实际 `homePath`
 - **风险**: extension 场景下首页非 /dashboard 时，用户从错误页返回到无效路径，可能触发 404 死循环
@@ -27,12 +29,14 @@
 
 - **文件**: `apps/main/src/hooks/useTabManagement.ts:36-39`
 - **证据片段**:
+
 ```ts
 closeAllTabs: () => {
   closeAll();
   navigate('/dashboard');
 },
 ```
+
 - **严重程度**: P2
 - **现状**: `useTabManagement.closeAllTabs` 和 `tabStore.homeTab` 都硬编码 `/dashboard`
 - **风险**: extension 覆盖首页路径后，关闭全部 tab 导航到错误页面
@@ -53,9 +57,11 @@ closeAllTabs: () => {
 
 - **文件**: `apps/main/src/router/RouteRenderer.tsx:109-114`
 - **证据片段**:
+
 ```tsx
 <iframe className="h-[calc(100vh-11rem)] w-full" src={item.frameSrc} title={title} />
 ```
+
 - **严重程度**: P1
 - **现状**: iframe 渲染时未设置 `sandbox` 属性
 - **风险**: iframe 内容可执行顶层导航、访问同源 cookie、弹出窗口。frameSrc 指向外部域时是真实安全风险
@@ -69,6 +75,7 @@ closeAllTabs: () => {
 
 - **文件**: `apps/main/src/router/AppRoutes.tsx:49-54` + `packages/shared/src/utils/menu.ts:27-38`
 - **证据片段**:
+
 ```ts
 // menu.ts — flattenMenus 先 push 父节点再 push 子节点
 export function flattenMenus(items: MenuItem[]): MenuItem[] {
@@ -87,6 +94,7 @@ const items = dedupeRoutesByPath(
   flattenMenus(filterMenusByRoles(sortMenus(menuQuery.data?.items ?? []), user?.roles ?? [])),
 );
 ```
+
 - **严重程度**: P2
 - **现状**: 父子共享路径时子路由被静默丢弃。当前碰巧正确（componentId 一致），但非结构性保证
 - **风险**: 未来父子 componentId 不同时子路由静默丢失

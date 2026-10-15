@@ -19,14 +19,8 @@ import {
   shouldRecordEdgeChangeHistory,
   shouldRecordNodeChangeHistory,
 } from './utils';
-import type {
-  DeleteTarget,
-  FlowEdge,
-  FlowEditorActions,
-  FlowNode,
-} from './types';
+import type { DeleteTarget, FlowEdge, FlowEditorActions, FlowNode } from './types';
 import type { FlowEditorState } from './useFlowEditorState';
-
 
 interface UseFlowEditorActionsOptions {
   state: FlowEditorState;
@@ -98,28 +92,37 @@ export function useFlowEditorActions({ state }: UseFlowEditorActionsOptions) {
     [applyState, edges, nodes, setSelectedEdgeId, setSelectedNodeId, t],
   );
 
-  const requestDelete = useCallback((target: DeleteTarget) => {
-    setDeleteTarget(target);
-    setDeleteDialogOpen(Boolean(target));
-  }, [setDeleteDialogOpen, setDeleteTarget]);
+  const requestDelete = useCallback(
+    (target: DeleteTarget) => {
+      setDeleteTarget(target);
+      setDeleteDialogOpen(Boolean(target));
+    },
+    [setDeleteDialogOpen, setDeleteTarget],
+  );
 
-  const openNodeEditor = useCallback((nodeId: string) => {
-    setSelectedNodeId(nodeId);
-    setSelectedEdgeId(null);
-    setInspectorCollapsed(false);
-    if (window.matchMedia('(max-width: 1279px)').matches) {
-      setPropertyOpen(true);
-    }
-  }, [setInspectorCollapsed, setPropertyOpen, setSelectedEdgeId, setSelectedNodeId]);
+  const openNodeEditor = useCallback(
+    (nodeId: string) => {
+      setSelectedNodeId(nodeId);
+      setSelectedEdgeId(null);
+      setInspectorCollapsed(false);
+      if (window.matchMedia('(max-width: 1279px)').matches) {
+        setPropertyOpen(true);
+      }
+    },
+    [setInspectorCollapsed, setPropertyOpen, setSelectedEdgeId, setSelectedNodeId],
+  );
 
-  const openEdgeEditor = useCallback((edgeId: string) => {
-    setSelectedEdgeId(edgeId);
-    setSelectedNodeId(null);
-    setInspectorCollapsed(false);
-    if (window.matchMedia('(max-width: 1279px)').matches) {
-      setEdgePanelOpen(true);
-    }
-  }, [setEdgePanelOpen, setInspectorCollapsed, setSelectedEdgeId, setSelectedNodeId]);
+  const openEdgeEditor = useCallback(
+    (edgeId: string) => {
+      setSelectedEdgeId(edgeId);
+      setSelectedNodeId(null);
+      setInspectorCollapsed(false);
+      if (window.matchMedia('(max-width: 1279px)').matches) {
+        setEdgePanelOpen(true);
+      }
+    },
+    [setEdgePanelOpen, setInspectorCollapsed, setSelectedEdgeId, setSelectedNodeId],
+  );
 
   const editorActions = useMemo<FlowEditorActions>(
     () => ({
@@ -130,7 +133,14 @@ export function useFlowEditorActions({ state }: UseFlowEditorActionsOptions) {
       selectNode: setSelectedNodeId,
       selectEdge: setSelectedEdgeId,
     }),
-    [duplicateNode, openEdgeEditor, openNodeEditor, requestDelete, setSelectedEdgeId, setSelectedNodeId],
+    [
+      duplicateNode,
+      openEdgeEditor,
+      openNodeEditor,
+      requestDelete,
+      setSelectedEdgeId,
+      setSelectedNodeId,
+    ],
   );
 
   const confirmDelete = useCallback(() => {
@@ -155,7 +165,16 @@ export function useFlowEditorActions({ state }: UseFlowEditorActionsOptions) {
 
     setDeleteDialogOpen(false);
     setDeleteTarget(null);
-  }, [applyState, edges, nodes, setDeleteDialogOpen, setDeleteTarget, setSelectedEdgeId, setSelectedNodeId, state.deleteTarget]);
+  }, [
+    applyState,
+    edges,
+    nodes,
+    setDeleteDialogOpen,
+    setDeleteTarget,
+    setSelectedEdgeId,
+    setSelectedNodeId,
+    state.deleteTarget,
+  ]);
 
   const handleUndo = useCallback(() => {
     const snapshot = undo();

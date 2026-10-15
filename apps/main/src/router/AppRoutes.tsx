@@ -6,7 +6,13 @@ import { getCurrentHomePath, setCurrentHomePath } from '../config/homePath';
 import { useAuth } from '../hooks/useAuth';
 import { useMenuConfigQuery } from '../hooks/useMenuConfig';
 import { RouteRenderer } from './RouteRenderer';
-import { ForbiddenPage, LoginPage, NotFoundPage, ServerErrorPage, getSystemPage } from './pageRegistry';
+import {
+  ForbiddenPage,
+  LoginPage,
+  NotFoundPage,
+  ServerErrorPage,
+  getSystemPage,
+} from './pageRegistry';
 
 const AppShell = lazy(() => import('./AppShell').then((module) => ({ default: module.AppShell })));
 
@@ -69,7 +75,10 @@ function dedupeRoutesByPath(items: ReturnType<typeof flattenMenus>) {
   return items.filter((item) => routeByPath.get(normalizePath(item.path))?.id === item.id);
 }
 
-function resolveAccessibleHomePath(home: string | undefined, routeItems: ReturnType<typeof flattenMenus>) {
+function resolveAccessibleHomePath(
+  home: string | undefined,
+  routeItems: ReturnType<typeof flattenMenus>,
+) {
   const accessiblePaths = new Set(routeItems.map((item) => item.path));
 
   if (home && accessiblePaths.has(home)) {
@@ -111,8 +120,11 @@ export function AppRoutes() {
   const homePath = useMemo(
     () =>
       menuQuery.isSuccess
-        ? resolveAccessibleHomePath(menuQuery.data?.home ?? getCurrentHomePath(), accessibleRouteItems)
-        : menuQuery.data?.home ?? '/',
+        ? resolveAccessibleHomePath(
+            menuQuery.data?.home ?? getCurrentHomePath(),
+            accessibleRouteItems,
+          )
+        : (menuQuery.data?.home ?? '/'),
     [accessibleRouteItems, menuQuery.data?.home, menuQuery.isSuccess],
   );
 

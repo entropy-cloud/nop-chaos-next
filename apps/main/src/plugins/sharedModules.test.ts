@@ -26,7 +26,9 @@ describe('sharedModules', () => {
     expect(globalThis.__NOP_SHARED__!.react).toBeDefined();
     expect(globalThis.__NOP_SHARED__!['@nop-chaos/shared']).toBeDefined();
     expect(globalThis.__NOP_SHARED__!.zustand).toBeDefined();
-    expect(globalThis.__NOP_SHARED__!['@nop-chaos/shared']).not.toHaveProperty('setRefreshTokenFetcher');
+    expect(globalThis.__NOP_SHARED__!['@nop-chaos/shared']).not.toHaveProperty(
+      'setRefreshTokenFetcher',
+    );
   });
 
   it('registerHostSharedModules merges with existing entries', () => {
@@ -67,10 +69,14 @@ describe('sharedModules', () => {
   }, 30000);
 
   it('deduplicates concurrent plugin extra module loads', async () => {
-    const loader = vi.fn(async () => ({ marker: 'recharts' } as never));
+    const loader = vi.fn(async () => ({ marker: 'recharts' }) as never);
     setPluginExtraModulesLoaderForTests(loader);
 
-    await Promise.all([ensurePluginSharedModules(), ensurePluginSharedModules(), ensurePluginSharedModules()]);
+    await Promise.all([
+      ensurePluginSharedModules(),
+      ensurePluginSharedModules(),
+      ensurePluginSharedModules(),
+    ]);
 
     expect(loader).toHaveBeenCalledTimes(1);
     expect(globalThis.__NOP_SHARED__!.recharts).toEqual({ marker: 'recharts' });

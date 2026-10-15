@@ -3,7 +3,6 @@
 > 面向 E2E 测试开发的 Flux 组件 DOM 选择器速查手册。
 >
 > 基于 `nop-chaos-flux/packages/` 源码（`data-widget-markers-contract.test.tsx` 契约 + 组件 JSX）分析。
->
 
 ## 目录
 
@@ -25,12 +24,12 @@
 
 Flux 使用两套并行的 DOM 标记系统：
 
-| 标记类型 | 格式 | 稳定性 | 用途 |
-|----------|------|--------|------|
-| **`data-slot`** | `[data-slot="table-row"]` | 最高，契约测试保障 | 组件内部结构定位 |
-| **CSS class** | `.nop-crud`, `.nop-table` | 高，契约测试保障 | 顶层组件容器 |
-| `data-testid` | `[data-testid="..."]` | 中，schema 驱动 | 仅当页面 schema 显式设置 |
-| `role` / `aria-*` | `role="checkbox"`, `aria-checked` | 高 | 语义交互 |
+| 标记类型          | 格式                              | 稳定性             | 用途                     |
+| ----------------- | --------------------------------- | ------------------ | ------------------------ |
+| **`data-slot`**   | `[data-slot="table-row"]`         | 最高，契约测试保障 | 组件内部结构定位         |
+| **CSS class**     | `.nop-crud`, `.nop-table`         | 高，契约测试保障   | 顶层组件容器             |
+| `data-testid`     | `[data-testid="..."]`             | 中，schema 驱动    | 仅当页面 schema 显式设置 |
+| `role` / `aria-*` | `role="checkbox"`, `aria-checked` | 高                 | 语义交互                 |
 
 ### 选择器优先级
 
@@ -70,15 +69,15 @@ Flux 使用两套并行的 DOM 标记系统：
 └─ [data-slot="crud-footer"]                     ← 页脚
 ```
 
-| 区域 | 选择器 |
-|------|--------|
-| CRUD 根容器 | `.nop-crud` |
-| 搜索区域 | `[data-slot="crud-query"]` |
-| 工具栏 | `[data-slot="crud-toolbar"]` |
+| 区域                     | 选择器                            |
+| ------------------------ | --------------------------------- |
+| CRUD 根容器              | `.nop-crud`                       |
+| 搜索区域                 | `[data-slot="crud-query"]`        |
+| 工具栏                   | `[data-slot="crud-toolbar"]`      |
 | 主工具栏（新增按钮所在） | `[data-slot="crud-toolbar-main"]` |
-| 批量操作 | `[data-slot="crud-list-actions"]` |
-| 表格区域 | `[data-slot="crud-table"]` |
-| 页脚 | `[data-slot="crud-footer"]` |
+| 批量操作                 | `[data-slot="crud-list-actions"]` |
+| 表格区域                 | `[data-slot="crud-table"]`        |
+| 页脚                     | `[data-slot="crud-footer"]`       |
 
 ---
 
@@ -104,21 +103,21 @@ Flux 使用两套并行的 DOM 标记系统：
                   └─ <td data-slot="table-empty-cell"]
 ```
 
-| 元素 | 选择器 | 说明 |
-|------|--------|------|
-| 表格根 | `.nop-table` | |
-| 表格容器 | `[data-slot="table-container"]` | 可滚动区域 |
-| `<table>` | `[data-slot="table"]` | |
-| 表头 | `[data-slot="table-header"]` | `<thead>` |
-| 表体 | `[data-slot="table-body"]` | `<tbody>` |
-| 数据行 | `tr[data-slot="table-row"]` | 在 tbody 内 |
-| 列头 | `th[data-slot="table-head"]` | 支持 `aria-sort` |
-| 普通单元格 | `td[data-slot="table-cell"]` | |
-| 行操作区 | `[data-slot="table-actions"]` | 行内按钮容器 |
-| 空行 | `[data-slot="table-empty-row"]` | |
-| 选择列 | `[data-slot="table-select-cell"]` | 内含 checkbox |
-| 展开列 | `[data-slot="table-expand-cell"]` | |
-| 单元格复制 | `[data-slot="table-cell-copy-button"]` | |
+| 元素       | 选择器                                 | 说明             |
+| ---------- | -------------------------------------- | ---------------- |
+| 表格根     | `.nop-table`                           |                  |
+| 表格容器   | `[data-slot="table-container"]`        | 可滚动区域       |
+| `<table>`  | `[data-slot="table"]`                  |                  |
+| 表头       | `[data-slot="table-header"]`           | `<thead>`        |
+| 表体       | `[data-slot="table-body"]`             | `<tbody>`        |
+| 数据行     | `tr[data-slot="table-row"]`            | 在 tbody 内      |
+| 列头       | `th[data-slot="table-head"]`           | 支持 `aria-sort` |
+| 普通单元格 | `td[data-slot="table-cell"]`           |                  |
+| 行操作区   | `[data-slot="table-actions"]`          | 行内按钮容器     |
+| 空行       | `[data-slot="table-empty-row"]`        |                  |
+| 选择列     | `[data-slot="table-select-cell"]`      | 内含 checkbox    |
+| 展开列     | `[data-slot="table-expand-cell"]`      |                  |
+| 单元格复制 | `[data-slot="table-cell-copy-button"]` |                  |
 
 **单元格列定位**：无 `data-field` 属性，使用 `td:nth-child(N)` 位置索引或文本匹配。
 
@@ -132,13 +131,13 @@ Flux 使用两套并行的 DOM 标记系统：
 
 工具栏按钮是 **schema 驱动的**，没有硬编码 `data-testid`。按区域定位：
 
-| 区域 | 选择器 |
-|------|--------|
-| 主工具栏 | `[data-slot="crud-toolbar-main"]` |
-| 批量操作 | `[data-slot="crud-list-actions"]` |
-| 统计信息 | `[data-slot="header-toolbar-statistics"]` |
-| 分页区 | `[data-slot="header-toolbar-pagination"]` |
-| 每页条数 | `[data-slot="header-toolbar-page-size"]` |
+| 区域     | 选择器                                        |
+| -------- | --------------------------------------------- |
+| 主工具栏 | `[data-slot="crud-toolbar-main"]`             |
+| 批量操作 | `[data-slot="crud-list-actions"]`             |
+| 统计信息 | `[data-slot="header-toolbar-statistics"]`     |
+| 分页区   | `[data-slot="header-toolbar-pagination"]`     |
+| 每页条数 | `[data-slot="header-toolbar-page-size"]`      |
 | 轮询开关 | `[data-slot="header-toolbar-polling-toggle"]` |
 
 ### 按钮组件
@@ -149,11 +148,11 @@ button[data-slot="button"][data-testid?][data-cid?]
   └─ <svg data-icon="inline-end">      ← 后置图标
 ```
 
-| 属性 | 值 | 说明 |
-|------|-----|------|
-| `data-slot` | `button` | 所有按钮 |
-| `data-testid` | schema 设置 | 仅当 schema 配置 `testid` |
-| Button variant | `default`, `outline`, `secondary`, `ghost`, `destructive`, `link` | 通过 className |
+| 属性           | 值                                                                | 说明                      |
+| -------------- | ----------------------------------------------------------------- | ------------------------- |
+| `data-slot`    | `button`                                                          | 所有按钮                  |
+| `data-testid`  | schema 设置                                                       | 仅当 schema 配置 `testid` |
+| Button variant | `default`, `outline`, `secondary`, `ghost`, `destructive`, `link` | 通过 className            |
 
 **新增按钮**：在 `[data-slot="crud-toolbar-main"]` 内，按文本匹配 `getByRole('button', { name: /新增|Add/ })`。
 
@@ -182,12 +181,12 @@ button[data-slot="button"][data-testid?][data-cid?]
 
 ### 字段定位策略
 
-| 方式 | 选择器 | 说明 |
-|------|--------|------|
-| name 属性 | `input[name="fieldName"]` | 最可靠 |
-| ID | `#fieldName-control` | flux 约定 `${name}-control` |
-| aria-label | `[aria-label="字段标签"]` | 国际化标签 |
-| Field 容器 | `[data-slot="field"]` | 字段包装器 |
+| 方式       | 选择器                    | 说明                        |
+| ---------- | ------------------------- | --------------------------- |
+| name 属性  | `input[name="fieldName"]` | 最可靠                      |
+| ID         | `#fieldName-control`      | flux 约定 `${name}-control` |
+| aria-label | `[aria-label="字段标签"]` | 国际化标签                  |
+| Field 容器 | `[data-slot="field"]`     | 字段包装器                  |
 
 ### 文本输入（input-text）
 
@@ -224,6 +223,7 @@ div[data-slot="combobox-content"]
 ```
 
 **操作流程**：
+
 1. 点击 `[data-slot="combobox-trigger"]` 展开
 2. 在 `[data-slot="combobox-item"]` 中按文本过滤
 3. 点击目标选项
@@ -291,8 +291,8 @@ Flux 没有专门的只读字段 DOM 标记。只读模式下表单字段渲染�
 
 Dialog 的确认/取消按钮有**硬编码** `data-testid`：
 
-| 元素 | 选择器 | data-testid |
-|------|--------|-------------|
+| 元素     | 选择器                                 | data-testid              |
+| -------- | -------------------------------------- | ------------------------ |
 | 确认按钮 | `[data-slot="surface-confirm-submit"]` | `surface-confirm-submit` |
 | 取消按钮 | `[data-slot="surface-confirm-cancel"]` | `surface-confirm-cancel` |
 
@@ -312,12 +312,12 @@ Dialog 的确认/取消按钮有**硬编码** `data-testid`：
             └─ button[data-slot="alert-dialog-action"]   ← 确认
 ```
 
-| 元素 | 选择器 |
-|------|--------|
-| Alert 根 | `[data-slot="alert-dialog"]` |
-| 内容 | `[data-slot="alert-dialog-content"]` |
-| 确认按钮 | `[data-slot="alert-dialog-action"]` |
-| 取消按钮 | `[data-slot="alert-dialog-cancel"]` |
+| 元素     | 选择器                               |
+| -------- | ------------------------------------ |
+| Alert 根 | `[data-slot="alert-dialog"]`         |
+| 内容     | `[data-slot="alert-dialog-content"]` |
+| 确认按钮 | `[data-slot="alert-dialog-action"]`  |
+| 取消按钮 | `[data-slot="alert-dialog-cancel"]`  |
 
 ---
 
@@ -349,14 +349,14 @@ section.nop-tabs[data-tabs-mode]
        └─ div[data-slot="tabs-content"][value]
 ```
 
-| 元素 | 选择器 |
-|------|--------|
-| Tab 根 | `.nop-tabs` |
-| Tab 列表 | `[data-slot="tabs-list"]` |
-| Tab 项 | `button[data-slot="tabs-trigger"]` |
-| 活跃 Tab | `[data-slot="tabs-trigger"][data-active]` |
+| 元素        | 选择器                                         |
+| ----------- | ---------------------------------------------- |
+| Tab 根      | `.nop-tabs`                                    |
+| Tab 列表    | `[data-slot="tabs-list"]`                      |
+| Tab 项      | `button[data-slot="tabs-trigger"]`             |
+| 活跃 Tab    | `[data-slot="tabs-trigger"][data-active]`      |
 | 按 value 选 | `[data-slot="tabs-trigger"][value="tabValue"]` |
-| Tab 内容 | `[data-slot="tabs-content"][value="tabValue"]` |
+| Tab 内容    | `[data-slot="tabs-content"][value="tabValue"]` |
 
 ---
 
@@ -371,14 +371,14 @@ div.nop-tree[role="tree"][aria-label]
             └─ div[role="treeitem"][aria-expanded][aria-level][aria-selected]
 ```
 
-| 元素 | 选择器 |
-|------|--------|
-| 树根 | `.nop-tree[role="tree"]` |
-| 搜索框 | `[data-slot="tree-search-input"]` |
-| 树节点 | `div[role="treeitem"]` |
-| 节点 key | `[data-node-key="..."]` |
-| 展开/折叠 | `aria-expanded="true|false"` |
-| 选中状态 | `aria-selected="true|false"` |
+| 元素       | 选择器                                      |
+| ---------- | ------------------------------------------- |
+| 树根       | `.nop-tree[role="tree"]`                    |
+| 搜索框     | `[data-slot="tree-search-input"]`           |
+| 树节点     | `div[role="treeitem"]`                      |
+| 节点 key   | `[data-node-key="..."]`                     |
+| 展开/折叠  | `aria-expanded="true                        | false"` |
+| 选中状态   | `aria-selected="true                        | false"` |
 | 子节点容器 | `[data-slot="tree-children"][role="group"]` |
 
 ---
@@ -396,12 +396,12 @@ div[data-slot="table-pagination"]
 
 ### CRUD 工具栏分页
 
-| 位置 | 选择器 |
-|------|--------|
+| 位置          | 选择器                                    |
+| ------------- | ----------------------------------------- |
 | Header 工具栏 | `[data-slot="header-toolbar-pagination"]` |
 | Footer 工具栏 | `[data-slot="footer-toolbar-pagination"]` |
-| 列表模式 | `[data-slot="crud-list-pagination"]` |
-| 无限滚动 | `[data-slot="crud-infinite-sentinel"]` |
+| 列表模式      | `[data-slot="crud-list-pagination"]`      |
+| 无限滚动      | `[data-slot="crud-infinite-sentinel"]`    |
 
 ---
 

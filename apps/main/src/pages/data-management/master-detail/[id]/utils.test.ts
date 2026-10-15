@@ -86,8 +86,28 @@ describe('master-detail utils', () => {
       amount: 0,
       channel: '',
       items: [{ id: 'i1', product: 'P', quantity: 2, price: 10 }],
-      addresses: [{ id: 'a1', receiver: 'R', phone: '123', province: 'P', city: 'C', address: 'A', isDefault: true }],
-      logistics: [{ id: 'l1', company: 'C', trackingNo: 'TN1', shippingStatus: 'pending' as const, eta: '', note: '', timeline: [] }],
+      addresses: [
+        {
+          id: 'a1',
+          receiver: 'R',
+          phone: '123',
+          province: 'P',
+          city: 'C',
+          address: 'A',
+          isDefault: true,
+        },
+      ],
+      logistics: [
+        {
+          id: 'l1',
+          company: 'C',
+          trackingNo: 'TN1',
+          shippingStatus: 'pending' as const,
+          eta: '',
+          note: '',
+          timeline: [],
+        },
+      ],
     };
 
     it('returns empty errors for valid order', () => {
@@ -142,7 +162,9 @@ describe('master-detail utils', () => {
     it('flags missing tracking number for shipped logistics', () => {
       const order = {
         ...baseOrder,
-        logistics: [{ ...baseOrder.logistics[0], shippingStatus: 'shipping' as const, trackingNo: '  ' }],
+        logistics: [
+          { ...baseOrder.logistics[0], shippingStatus: 'shipping' as const, trackingNo: '  ' },
+        ],
       };
       const errors = buildValidationErrors(order, t);
       expect(errors['logistics:l1:trackingNo']).toBe('masterDetail.detail.errors.trackingRequired');
@@ -151,7 +173,9 @@ describe('master-detail utils', () => {
     it('allows empty tracking number for pending logistics', () => {
       const order = {
         ...baseOrder,
-        logistics: [{ ...baseOrder.logistics[0], shippingStatus: 'pending' as const, trackingNo: '' }],
+        logistics: [
+          { ...baseOrder.logistics[0], shippingStatus: 'pending' as const, trackingNo: '' },
+        ],
       };
       const errors = buildValidationErrors(order, t);
       expect(errors['logistics:l1:trackingNo']).toBeUndefined();

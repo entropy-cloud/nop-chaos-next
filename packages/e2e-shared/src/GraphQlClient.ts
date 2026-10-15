@@ -8,7 +8,10 @@ export interface GraphQLResponse<T> {
 export class GraphQLClient {
   constructor(private page: PlaywrightPage) {}
 
-  private async request<T>(query: string, variables?: Record<string, unknown>): Promise<GraphQLResponse<T>> {
+  private async request<T>(
+    query: string,
+    variables?: Record<string, unknown>,
+  ): Promise<GraphQLResponse<T>> {
     return this.page.evaluate(
       async ({ query: q, vars }) => {
         const res = await fetch('/graphql', {
@@ -22,11 +25,19 @@ export class GraphQLClient {
     );
   }
 
-  async findPage<T>(entity: string, fields: string[], filter?: Record<string, unknown>, limit?: number): Promise<T[]> {
+  async findPage<T>(
+    entity: string,
+    fields: string[],
+    filter?: Record<string, unknown>,
+    limit?: number,
+  ): Promise<T[]> {
     const query = `query($filter: JSON, $limit: Int) {
       ${entity}__findPage(filter: $filter, limit: $limit) { data { ${fields.join(' ')} } }
     }`;
-    const res = await this.request<Record<string, { data: T[] }>>(query, { filter, limit: limit ?? 20 });
+    const res = await this.request<Record<string, { data: T[] }>>(query, {
+      filter,
+      limit: limit ?? 20,
+    });
     const key = `${entity}__findPage`;
     return res.data?.[key]?.data ?? [];
   }
@@ -77,12 +88,21 @@ export class GraphQLClient {
     return res.data?.[key]?.total ?? 0;
   }
 
-  async findFirst<T>(entity: string, filter: Record<string, unknown>, selection: string[]): Promise<T | null> {
+  async findFirst<T>(
+    entity: string,
+    filter: Record<string, unknown>,
+    selection: string[],
+  ): Promise<T | null> {
     const items = await this.findPage<T>(entity, selection, filter, 1);
     return items[0] ?? null;
   }
 
-  async findItems<T>(entity: string, filter: Record<string, unknown>, selection: string[], limit?: number): Promise<T[]> {
+  async findItems<T>(
+    entity: string,
+    filter: Record<string, unknown>,
+    selection: string[],
+    limit?: number,
+  ): Promise<T[]> {
     return this.findPage<T>(entity, selection, filter, limit);
   }
 
@@ -99,7 +119,12 @@ export class GraphQLClient {
     await this.delete(entity, id);
   }
 
-  async callMutation<T>(entity: string, action: string, args: Record<string, unknown>, fields?: string[]): Promise<{ data: T | null; errors: unknown[] | null }> {
+  async callMutation<T>(
+    entity: string,
+    action: string,
+    args: Record<string, unknown>,
+    fields?: string[],
+  ): Promise<{ data: T | null; errors: unknown[] | null }> {
     const flds = fields?.join(' ') ?? 'id';
     const query = `mutation($args: JSON!) {
       ${entity}__${action}(args: $args) { ${flds} }
@@ -109,13 +134,22 @@ export class GraphQLClient {
     return { data: res.data?.[key] ?? null, errors: res.errors ?? null };
   }
 
-  async callMutationOk<T>(entity: string, action: string, args: Record<string, unknown>, fields?: string[]): Promise<T> {
+  async callMutationOk<T>(
+    entity: string,
+    action: string,
+    args: Record<string, unknown>,
+    fields?: string[],
+  ): Promise<T> {
     const result = await this.callMutation<T>(entity, action, args, fields);
     if (result.errors) throw new Error(`GraphQL mutation failed: ${JSON.stringify(result.errors)}`);
     return result.data as T;
   }
 
-  async callQuery<T>(entity: string, action: string, args: Record<string, unknown>): Promise<{ data: T | null; errors: unknown[] | null; json: unknown }> {
+  async callQuery<T>(
+    entity: string,
+    action: string,
+    args: Record<string, unknown>,
+  ): Promise<{ data: T | null; errors: unknown[] | null; json: unknown }> {
     const query = `query($args: JSON!) {
       ${entity}__${action}(args: $args) { data }
     }`;

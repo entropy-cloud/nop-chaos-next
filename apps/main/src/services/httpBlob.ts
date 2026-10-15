@@ -35,7 +35,10 @@ export interface NormalizeBlobOptions {
   headers?: Record<string, string>;
 }
 
-export async function normalizeBlobData(blob: Blob, options: NormalizeBlobOptions): Promise<unknown> {
+export async function normalizeBlobData(
+  blob: Blob,
+  options: NormalizeBlobOptions,
+): Promise<unknown> {
   const contentType = blob.type || options.headers?.['content-type'] || '';
 
   if (contentType.includes('application/json') || contentType.includes('text/json')) {
@@ -47,7 +50,8 @@ export async function normalizeBlobData(blob: Blob, options: NormalizeBlobOption
     }
   }
 
-  const filename = options.downloadFileName ?? extractFilename(options.headers?.['content-disposition']);
+  const filename =
+    options.downloadFileName ?? extractFilename(options.headers?.['content-disposition']);
 
   if (filename) {
     triggerDownload(blob, filename);

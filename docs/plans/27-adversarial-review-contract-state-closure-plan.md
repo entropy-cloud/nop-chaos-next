@@ -22,15 +22,15 @@
 
 ## Findings Coverage
 
-| Finding | Severity | Owner Workstream |
-|---|---|---|
-| `ShellExtension.plugins` 已公开但 host 不消费 | HIGH | Workstream 1 |
-| `supportedLanguages` 为 replace 语义 | HIGH | Workstream 1 |
-| `ExtensionShellConfig.helpUrl/aboutUrl/supportUrl` 无消费点 | MEDIUM | Workstream 1 |
-| 失效持久化 `themeId` 导致 DOM/store/bridge 分叉 | MEDIUM | Workstream 2 |
-| `storageCache` 未处理 `Storage.clear()` 失效事件 | MEDIUM | Workstream 2 |
-| 动态 `homePath` 制造双首页 tab | HIGH | Workstream 2 |
-| AI Workbench 异步流式/历史加载无卸载取消 | MEDIUM | Workstream 3 |
+| Finding                                                     | Severity | Owner Workstream |
+| ----------------------------------------------------------- | -------- | ---------------- |
+| `ShellExtension.plugins` 已公开但 host 不消费               | HIGH     | Workstream 1     |
+| `supportedLanguages` 为 replace 语义                        | HIGH     | Workstream 1     |
+| `ExtensionShellConfig.helpUrl/aboutUrl/supportUrl` 无消费点 | MEDIUM   | Workstream 1     |
+| 失效持久化 `themeId` 导致 DOM/store/bridge 分叉             | MEDIUM   | Workstream 2     |
+| `storageCache` 未处理 `Storage.clear()` 失效事件            | MEDIUM   | Workstream 2     |
+| 动态 `homePath` 制造双首页 tab                              | HIGH     | Workstream 2     |
+| AI Workbench 异步流式/历史加载无卸载取消                    | MEDIUM   | Workstream 3     |
 
 ## Goals
 
@@ -195,15 +195,15 @@ Exit Criteria:
 >
 > `Evidence` 必须引用 live repo 中可核对的代码 / 测试 / 文档 / 日志路径，不能只写抽象结论。
 
-| Finding | Final State | Evidence |
-|---|---|---|
-| `ShellExtension.plugins` 已公开但 host 不消费 | `landed` | `apps/main/src/extensions/bootstrap.ts`, `apps/main/src/store/pluginStore.ts`, `apps/main/src/router/RouteRenderer.test.tsx`, `apps/main/src/pages/plugins/management/index.test.tsx`, `apps/main/src/App.test.tsx`, `docs/design/extension-system.md`, `docs/design/plugin-system.md`, `docs/bugs/36-extension-contract-half-connection-closure.md`, `docs/logs/2026/05-18.md` |
-| `supportedLanguages` 为 replace 语义 | `landed` | `apps/main/src/config/i18n/languages.ts`, `apps/main/src/extensions/bootstrap.ts`, `apps/main/src/config/i18n/languages.test.ts`, `apps/main/src/extensions/bootstrap.test.ts`, `examples/extension-demo/src/index.ts`, `examples/extension-demo/src/index.test.ts`, `docs/design/extension-system.md`, `docs/examples/extension-generator.md`, `docs/bugs/36-extension-contract-half-connection-closure.md`, `docs/logs/2026/05-18.md` |
-| `ExtensionShellConfig.helpUrl/aboutUrl/supportUrl` 无消费点 | `landed` | `apps/main/src/components/layout/SidebarUserMenu.tsx`, `apps/main/src/components/layout/SidebarUserMenu.test.tsx`, `apps/main/src/hooks/useShellConfig.test.ts`, `docs/design/extension-system.md`, `docs/bugs/36-extension-contract-half-connection-closure.md`, `docs/logs/2026/05-18.md` |
-| 失效持久化 `themeId` 导致 DOM/store/bridge 分叉 | `landed` | `apps/main/src/config/themeResolution.ts`, `apps/main/src/store/themeStore.ts`, `apps/main/src/utils/themeCss.ts`, `apps/main/src/App.tsx`, `apps/main/src/utils/themeCss.test.ts`, `apps/main/src/App.test.tsx`, `packages/plugin-bridge/src/index.test.ts`, `docs/design/styling-system-specification.md`, `docs/bugs/37-runtime-state-canonicalization-fixes.md`, `docs/logs/2026/05-18.md` |
-| `storageCache` 未处理 `Storage.clear()` 失效事件 | `landed` | `apps/main/src/utils/storage.ts`, `apps/main/src/utils/storage.test.ts`, `docs/bugs/37-runtime-state-canonicalization-fixes.md`, `docs/logs/2026/05-18.md`（No owner-doc update required） |
-| 动态 `homePath` 制造双首页 tab | `landed` | `apps/main/src/store/tabStore.ts`, `apps/main/src/router/AppRoutes.tsx`, `apps/main/src/store/tabStore.test.ts`, `apps/main/src/router/AppRoutes.test.tsx`, `docs/design/extension-system.md`, `docs/bugs/37-runtime-state-canonicalization-fixes.md`, `docs/logs/2026/05-18.md` |
-| AI Workbench 异步流式/历史加载无卸载取消 | `landed` | `apps/main/src/pages/ai-workbench/index.tsx`, `apps/main/src/pages/ai-workbench/index.test.ts`, `docs/design/ai-workbench.md`, `docs/bugs/38-ai-workbench-lifecycle-cancellation.md`, `docs/logs/2026/05-18.md` |
+| Finding                                                     | Final State | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ShellExtension.plugins` 已公开但 host 不消费               | `landed`    | `apps/main/src/extensions/bootstrap.ts`, `apps/main/src/store/pluginStore.ts`, `apps/main/src/router/RouteRenderer.test.tsx`, `apps/main/src/pages/plugins/management/index.test.tsx`, `apps/main/src/App.test.tsx`, `docs/design/extension-system.md`, `docs/design/plugin-system.md`, `docs/bugs/36-extension-contract-half-connection-closure.md`, `docs/logs/2026/05-18.md`                                                         |
+| `supportedLanguages` 为 replace 语义                        | `landed`    | `apps/main/src/config/i18n/languages.ts`, `apps/main/src/extensions/bootstrap.ts`, `apps/main/src/config/i18n/languages.test.ts`, `apps/main/src/extensions/bootstrap.test.ts`, `examples/extension-demo/src/index.ts`, `examples/extension-demo/src/index.test.ts`, `docs/design/extension-system.md`, `docs/examples/extension-generator.md`, `docs/bugs/36-extension-contract-half-connection-closure.md`, `docs/logs/2026/05-18.md` |
+| `ExtensionShellConfig.helpUrl/aboutUrl/supportUrl` 无消费点 | `landed`    | `apps/main/src/components/layout/SidebarUserMenu.tsx`, `apps/main/src/components/layout/SidebarUserMenu.test.tsx`, `apps/main/src/hooks/useShellConfig.test.ts`, `docs/design/extension-system.md`, `docs/bugs/36-extension-contract-half-connection-closure.md`, `docs/logs/2026/05-18.md`                                                                                                                                             |
+| 失效持久化 `themeId` 导致 DOM/store/bridge 分叉             | `landed`    | `apps/main/src/config/themeResolution.ts`, `apps/main/src/store/themeStore.ts`, `apps/main/src/utils/themeCss.ts`, `apps/main/src/App.tsx`, `apps/main/src/utils/themeCss.test.ts`, `apps/main/src/App.test.tsx`, `packages/plugin-bridge/src/index.test.ts`, `docs/design/styling-system-specification.md`, `docs/bugs/37-runtime-state-canonicalization-fixes.md`, `docs/logs/2026/05-18.md`                                          |
+| `storageCache` 未处理 `Storage.clear()` 失效事件            | `landed`    | `apps/main/src/utils/storage.ts`, `apps/main/src/utils/storage.test.ts`, `docs/bugs/37-runtime-state-canonicalization-fixes.md`, `docs/logs/2026/05-18.md`（No owner-doc update required）                                                                                                                                                                                                                                              |
+| 动态 `homePath` 制造双首页 tab                              | `landed`    | `apps/main/src/store/tabStore.ts`, `apps/main/src/router/AppRoutes.tsx`, `apps/main/src/store/tabStore.test.ts`, `apps/main/src/router/AppRoutes.test.tsx`, `docs/design/extension-system.md`, `docs/bugs/37-runtime-state-canonicalization-fixes.md`, `docs/logs/2026/05-18.md`                                                                                                                                                        |
+| AI Workbench 异步流式/历史加载无卸载取消                    | `landed`    | `apps/main/src/pages/ai-workbench/index.tsx`, `apps/main/src/pages/ai-workbench/index.test.ts`, `docs/design/ai-workbench.md`, `docs/bugs/38-ai-workbench-lifecycle-cancellation.md`, `docs/logs/2026/05-18.md`                                                                                                                                                                                                                         |
 
 ## Deferred But Adjudicated
 

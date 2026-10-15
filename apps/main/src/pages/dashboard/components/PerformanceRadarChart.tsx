@@ -22,9 +22,7 @@ export function PerformanceRadarChart({ radar }: PerformanceRadarChartProps) {
   return (
     <Card className="theme-card overflow-hidden">
       <CardHeader>
-        <div className="eyebrow-text tracking-[0.22em]">
-          {t('dashboard.advancedChartsEyebrow')}
-        </div>
+        <div className="eyebrow-text tracking-[0.22em]">{t('dashboard.advancedChartsEyebrow')}</div>
         <CardTitle className="mt-3">{t('dashboard.radarTitle')}</CardTitle>
       </CardHeader>
       <CardContent className="h-[21rem]">

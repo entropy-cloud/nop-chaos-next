@@ -9,16 +9,16 @@
   ```ts
   // pluginStore.ts:12
   const initialPlugins = getPluginSeeds();
-  
+
   // pluginStore.ts:29-32
   {
     name: 'plugins:v1',
     storage: createJSONStorage(() => localStorage),
   }
-  
+
   // plugins.ts:4,43-48
   const pluginStorageKey = 'plugins:manifests:v1';
-  
+
   export function getPluginSeeds(): PluginManifest[] {
     return readStoredJson(pluginStorageKey, seedPluginManifests);
   }
@@ -44,7 +44,7 @@
   ```ts
   // pluginStore.ts:12
   const initialPlugins = getPluginSeeds(); // 模块加载时立即执行 readStoredJson
-  
+
   // pluginStore.ts:14-17
   export const usePluginStore = create<PluginStore>()(
     persist(
@@ -80,12 +80,12 @@
   const [resolvedSchemaPath, setResolvedSchemaPath] = useState(schemaPath);
   const [schema, setSchema] = useState<FluxSchema | null>(null);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Line 42-44
   const hasStaleState = shouldResetFluxState(resolvedSchemaPath, schemaPath);
   const visibleSchema = hasStaleState ? null : schema;
   const visibleError = hasStaleState ? null : error;
-  
+
   // Line 46-68 (useEffect 中同步 props 到 state)
   useEffect(() => {
     const controller = new AbortController();
@@ -130,10 +130,10 @@
     }),
     [pluginThemeConfig, plugins, user],
   );
-  
+
   // App.tsx:106 (in pluginBridge useMemo)
   getSnapshot: () => bridgeSnapshot,
-  
+
   // plugin-bridge/src/index.ts:42-48
   export function usePluginBridgeSnapshot(): BridgeSnapshot {
     return useSyncExternalStore(
@@ -176,7 +176,7 @@
   const [savedSnapshot, setSavedSnapshot] = useState('');
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
   const [initialized, setInitialized] = useState(false);
-  
+
   // Line 78-79: 每次渲染都做 JSON.stringify
   const dirty = initialized && JSON.stringify({ nodes, edges }) !== savedSnapshot;
   ```
@@ -207,13 +207,13 @@
       staleTime: 5 * 60 * 1000,
     });
   }
-  
+
   // AppRoutes.tsx:48
   const menuQuery = useMenuConfigQuery(isAuthenticated && !bootstrapPending);
-  
+
   // AppShell.tsx:62
   const menuQuery = useMenuConfigQuery();
-  
+
   // login/index.tsx:45
   const menuQuery = useMenuConfigQuery(false);
   ```
@@ -239,7 +239,7 @@
     const unsubscribeSnapshot = getPluginBridge()?.subscribe(listener) ?? (() => undefined);
     return () => { unsubscribeSnapshot(); unsubscribeBridge(); };
   }
-  
+
   // App.tsx:91-104 (pluginBridge.subscribe)
   subscribe: (listener: () => void) => {
     const handleLanguageChange = () => listener();
@@ -249,7 +249,7 @@
     const unsubscribePlugins = usePluginStore.subscribe(listener);
     return () => { ... };
   },
-  
+
   // App.tsx:111-113
   useLayoutEffect(() => {
     setPluginBridge(pluginBridge);
@@ -259,7 +259,7 @@
 - **现状**: 当 bridge 侧数据变化时，通知路径如下：
   1. **路径 A**: Zustand store 变化 → App.tsx re-render → useMemo 重新计算 pluginBridge → `setPluginBridge()` → `subscribePluginBridge` 的 listener 触发 → `useSyncExternalStore` 重新 getSnapshot。
   2. **路径 B**: Zustand store 变化 → `pluginBridge.subscribe` 中的 `useXxxStore.subscribe(listener)` → listener 触发 → `useSyncExternalStore` 重新 getSnapshot。
-  路径 A 和路径 B 在同一次 store 变化中都会触发。这意味着一次 store 变化会触发两次 listener 通知。
+     路径 A 和路径 B 在同一次 store 变化中都会触发。这意味着一次 store 变化会触发两次 listener 通知。
 - **风险**: 双重通知不会导致 UI 错误（`useSyncExternalStore` 的引用比较会去重），但会增加不必要的 listener 调用次数。如果 plugin 侧的 listener 执行昂贵操作，双重通知会导致短暂的性能抖动。
 - **建议**: `subscribeBridgeSnapshot` 应该只订阅一条路径。推荐只保留 `subscribePluginBridge`（全局 bridge 替换通知），移除 `getPluginBridge()?.subscribe`，因为 store 变化已经通过 React re-render → `setPluginBridge` 路径传递。
 - **双状态详情**: Zustand store 的状态 vs pluginBridge 的 snapshot。两者通过 React 渲染周期同步，同时又有直接 subscribe 路径。
@@ -278,7 +278,7 @@
   const authBootstrapState = {
     didBootstrapAuth: false,
   };
-  
+
   // Line 27-32
   useEffect(() => {
     if (authBootstrapState.didBootstrapAuth) {
@@ -312,12 +312,12 @@
   });
   const [draft, setDraft] = useState<OrderRecord | null>(null);
   const [savedState, setSavedState] = useState<OrderRecord | null>(null);
-  
+
   // Line 58-86: useEffect 同步 React Query data → draft + savedState
   useEffect(() => {
     savedStateRef.current = savedState;
   }, [savedState]);
-  
+
   useEffect(() => {
     if (!detailQuery.data) return;
     const next = normalizeOrder(detailQuery.data);

@@ -8,9 +8,11 @@
 - **证据片段**:
   ```tsx
   // AppRoutes.tsx:56-67 — LoginPage 直接导入使用
-  <Route path="/auth/login" element={<LoginPage />} />
+  <Route path="/auth/login" element={<LoginPage />} />;
   // RouteRenderer.tsx:59-61 — ForbiddenPage 直接导入
-  if (!allowed) { return <ForbiddenPage />; }
+  if (!allowed) {
+    return <ForbiddenPage />;
+  }
   ```
 - **严重程度**: P1
 - **现状**: extension 声明 `systemPages: { login: 'custom-login' }` 时，`getSystemPageComponentId('login')` 返回正确，但 `AppRoutes.tsx` 和 `RouteRenderer.tsx` 直接使用硬编码组件，不走 `getSystemPage` 查找。
@@ -26,7 +28,9 @@
     const seenPaths = new Set<string>();
     return items.filter((item) => {
       const normalized = normalizePath(item.path);
-      if (seenPaths.has(normalized)) { return false; }
+      if (seenPaths.has(normalized)) {
+        return false;
+      }
       seenPaths.add(normalized);
       return true;
     });
@@ -61,9 +65,11 @@
 - **证据片段**:
   ```ts
   function resolvePluginManifest(item, plugins) {
-    return plugins.find((plugin) => plugin.id === item.componentId) ??
-           plugins.find((plugin) => plugin.id === item.id) ??
-           plugins.find((plugin) => plugin.url === item.pluginUrl);
+    return (
+      plugins.find((plugin) => plugin.id === item.componentId) ??
+      plugins.find((plugin) => plugin.id === item.id) ??
+      plugins.find((plugin) => plugin.url === item.pluginUrl)
+    );
   }
   ```
 - **严重程度**: P2
@@ -92,7 +98,7 @@
 - **证据片段**:
   ```ts
   for (const page of pages) {
-    contributedBuiltinPageRegistry[page.componentId] = page.component;  // 后者覆盖前者
+    contributedBuiltinPageRegistry[page.componentId] = page.component; // 后者覆盖前者
   }
   ```
 - **严重程度**: P3

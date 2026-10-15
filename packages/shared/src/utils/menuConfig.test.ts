@@ -63,15 +63,13 @@ describe('validateMenuResponse', () => {
   });
 
   it('throws when items is not an array', () => {
-    expect(() =>
-      validateMenuResponse({ items: 'not-array' }),
-    ).toThrow("'items' must be an array");
+    expect(() => validateMenuResponse({ items: 'not-array' })).toThrow("'items' must be an array");
   });
 
   it('throws when menu item is not an object', () => {
-    expect(() =>
-      validateMenuResponse({ items: ['not-object'] }),
-    ).toThrow("'items[0]' must be an object");
+    expect(() => validateMenuResponse({ items: ['not-object'] })).toThrow(
+      "'items[0]' must be an object",
+    );
   });
 
   it('throws when id is missing', () => {
@@ -114,9 +112,7 @@ describe('validateMenuResponse', () => {
 
   it('accepts titleKey instead of title', () => {
     const result = validateMenuResponse({
-      items: [
-        { id: 'a', titleKey: 'menu.a', path: '/a', pageType: 'builtin', componentId: 'a' },
-      ],
+      items: [{ id: 'a', titleKey: 'menu.a', path: '/a', pageType: 'builtin', componentId: 'a' }],
     });
     expect(result.items[0]?.titleKey).toBe('menu.a');
     expect(result.items[0]?.title).toBeUndefined();
@@ -168,7 +164,13 @@ describe('validateMenuResponse', () => {
   it('accepts external page with externalUrl', () => {
     const result = validateMenuResponse({
       items: [
-        { id: 'a', title: 'A', path: '/a', pageType: 'external', externalUrl: 'https://example.com' },
+        {
+          id: 'a',
+          title: 'A',
+          path: '/a',
+          pageType: 'external',
+          externalUrl: 'https://example.com',
+        },
       ],
     });
     expect(result.items[0]?.pageType).toBe('external');
@@ -188,7 +190,14 @@ describe('validateMenuResponse', () => {
     expect(() =>
       validateMenuResponse({
         items: [
-          { id: 'a', title: 'A', path: '/a', pageType: 'builtin', componentId: 'a', hideInMenu: 'yes' },
+          {
+            id: 'a',
+            title: 'A',
+            path: '/a',
+            pageType: 'builtin',
+            componentId: 'a',
+            hideInMenu: 'yes',
+          },
         ],
       }),
     ).toThrow("'items[0].hideInMenu' must be a boolean");
@@ -278,9 +287,7 @@ describe('validateMenuResponse', () => {
 
   it('returns home as undefined when not provided', () => {
     const result = validateMenuResponse({
-      items: [
-        { id: 'a', title: 'A', path: '/a', pageType: 'builtin', componentId: 'a' },
-      ],
+      items: [{ id: 'a', title: 'A', path: '/a', pageType: 'builtin', componentId: 'a' }],
     });
     expect(result.home).toBeUndefined();
   });
@@ -306,7 +313,14 @@ describe('validateMenuResponse', () => {
   it('accepts valid roles array', () => {
     const result = validateMenuResponse({
       items: [
-        { id: 'a', title: 'A', path: '/a', pageType: 'builtin', componentId: 'a', roles: ['admin'] },
+        {
+          id: 'a',
+          title: 'A',
+          path: '/a',
+          pageType: 'builtin',
+          componentId: 'a',
+          roles: ['admin'],
+        },
       ],
     });
     expect(result.items[0]?.roles).toEqual(['admin']);
@@ -314,9 +328,7 @@ describe('validateMenuResponse', () => {
 
   it('accepts valid sort number', () => {
     const result = validateMenuResponse({
-      items: [
-        { id: 'a', title: 'A', path: '/a', pageType: 'builtin', componentId: 'a', sort: 5 },
-      ],
+      items: [{ id: 'a', title: 'A', path: '/a', pageType: 'builtin', componentId: 'a', sort: 5 }],
     });
     expect(result.items[0]?.sort).toBe(5);
   });
@@ -324,7 +336,14 @@ describe('validateMenuResponse', () => {
   it('accepts valid hideInMenu boolean', () => {
     const result = validateMenuResponse({
       items: [
-        { id: 'a', title: 'A', path: '/a', pageType: 'builtin', componentId: 'a', hideInMenu: true },
+        {
+          id: 'a',
+          title: 'A',
+          path: '/a',
+          pageType: 'builtin',
+          componentId: 'a',
+          hideInMenu: true,
+        },
       ],
     });
     expect(result.items[0]?.hideInMenu).toBe(true);

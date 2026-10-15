@@ -113,9 +113,9 @@ test.describe('FluxAdapter selector verification', () => {
     const dialog = adapter.dialog(page);
     await expect(dialog).toBeVisible({ timeout: 5_000 });
 
-    const switchEl = dialog.locator(
-      '[data-slot="switch-wrapper"]:has(#featured-control) [role="switch"]',
-    ).first();
+    const switchEl = dialog
+      .locator('[data-slot="switch-wrapper"]:has(#featured-control) [role="switch"]')
+      .first();
     await expect(switchEl).toBeAttached({ timeout: 5_000 });
 
     await adapter.setFieldValue(dialog, 'featured', true);

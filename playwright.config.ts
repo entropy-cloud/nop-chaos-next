@@ -91,14 +91,14 @@ export default defineConfig({
   ],
   webServer: useExternalServer
     ? undefined
-      : {
-          command: serverCommand,
-          url: 'http://127.0.0.1:4175',
-          env: {
-            ...webServerEnv,
-            ...(e2eEngine ? { E2E_ENGINE: e2eEngine } : {}),
-          },
-          reuseExistingServer: false,
-          timeout: 180_000,
+    : {
+        command: serverCommand,
+        url: 'http://127.0.0.1:4175',
+        env: {
+          ...webServerEnv,
+          ...(e2eEngine ? { E2E_ENGINE: e2eEngine } : {}),
         },
+        reuseExistingServer: false,
+        timeout: 180_000,
+      },
 });

@@ -48,15 +48,16 @@ function parseArgs(argv) {
 
   const entry = typeof opts.entry === 'string' ? opts.entry : positional[0];
   const out = typeof opts.out === 'string' ? opts.out : 'dist';
-  const copies = typeof opts['copy-css'] === 'string'
-    ? opts['copy-css'].split(',').map((pair) => {
-        const [from, to] = pair.split('=');
-        if (!from || !to) {
-          throw new Error(`build-lib: bad --copy-css pair '${pair}' (expected '<from>=<to>')`);
-        }
-        return [from, to];
-      })
-    : [];
+  const copies =
+    typeof opts['copy-css'] === 'string'
+      ? opts['copy-css'].split(',').map((pair) => {
+          const [from, to] = pair.split('=');
+          if (!from || !to) {
+            throw new Error(`build-lib: bad --copy-css pair '${pair}' (expected '<from>=<to>')`);
+          }
+          return [from, to];
+        })
+      : [];
   const external = typeof opts.external === 'string' ? opts.external.split(',') : [];
 
   if (!entry) {
@@ -141,19 +142,27 @@ async function buildLibrary({ entry, out, copies, external }) {
         '--ignoreConfig',
         '--declaration',
         '--emitDeclarationOnly',
-        '--outDir', outAbs,
-        '--moduleResolution', 'bundler',
-        '--module', 'esnext',
-        '--target', 'es2022',
-        '--jsx', 'react-jsx',
+        '--outDir',
+        outAbs,
+        '--moduleResolution',
+        'bundler',
+        '--module',
+        'esnext',
+        '--target',
+        'es2022',
+        '--jsx',
+        'react-jsx',
         '--skipLibCheck',
-        '--strict', 'false',
+        '--strict',
+        'false',
         entryAbs,
       ],
       { cwd, stdio: 'inherit' },
     );
   } catch (error) {
-    throw new Error(`build-lib: tsc --emitDeclarationOnly failed for ${entryAbs}: ${error.message}`);
+    throw new Error(
+      `build-lib: tsc --emitDeclarationOnly failed for ${entryAbs}: ${error.message}`,
+    );
   }
 
   // 3) Copy CSS and other static assets verbatim.

@@ -8,7 +8,10 @@ function resolveStorage(scope: StorageScope = DEFAULT_STORAGE_SCOPE) {
   return scope === 'session' ? window.sessionStorage : window.localStorage;
 }
 
-export function getStorageItem(key: string, scope: StorageScope = DEFAULT_STORAGE_SCOPE): string | null {
+export function getStorageItem(
+  key: string,
+  scope: StorageScope = DEFAULT_STORAGE_SCOPE,
+): string | null {
   const cacheKey = `${scope}:${key}`;
   if (storageCache.has(cacheKey)) {
     return storageCache.get(cacheKey) ?? null;

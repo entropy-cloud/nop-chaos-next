@@ -22,10 +22,7 @@ export function ContextPanel({
         <CardHeader>
           <CardTitle className="flex items-center justify-between gap-3 text-lg">
             <span>{t('aiWorkbench.contextAttachment')}</span>
-            <Switch
-              checked={contextEnabled}
-              onCheckedChange={setContextEnabled}
-            />
+            <Switch checked={contextEnabled} onCheckedChange={setContextEnabled} />
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm text-muted-foreground">

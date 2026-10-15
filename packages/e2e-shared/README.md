@@ -29,30 +29,30 @@ test('my test', async ({ page, engine }) => {
 `spec` 中不得出现 DOM 选择器、控件类型、引擎分支。所有定位、表单填充、等待与重试
 都收口在页面对象与引擎适配层，业务一律以 `fieldName` 表达。
 
-| 层 | 职责 |
-|----|------|
-| `spec` | 业务意图：业务方法 + `fieldName` + 业务数据 |
-| `CrudListPage` / `BasePage` / `FormDialog` / `LoginPage` | 业务语义 API 与页面级编排 |
-| `FluxAdapter`（`EngineAdapter` 实现） | flux DOM 契约、组合框/分页/排序交互 |
-| `hashRoute` | 确定性 hash 导航（赋值 + 生效校验 + 防回弹重试） |
+| 层                                                       | 职责                                             |
+| -------------------------------------------------------- | ------------------------------------------------ |
+| `spec`                                                   | 业务意图：业务方法 + `fieldName` + 业务数据      |
+| `CrudListPage` / `BasePage` / `FormDialog` / `LoginPage` | 业务语义 API 与页面级编排                        |
+| `FluxAdapter`（`EngineAdapter` 实现）                    | flux DOM 契约、组合框/分页/排序交互              |
+| `hashRoute`                                              | 确定性 hash 导航（赋值 + 生效校验 + 防回弹重试） |
 
 ## 模块
 
-| 模块 | 说明 |
-|------|------|
-| `types.ts` | `EngineAdapter` 契约（flux 单实现）、`CrudPageConfig`、`FormData` |
-| `engine.ts` | `getEngine()` / `getEngineType()` / `resetEngine()` |
-| `FluxAdapter.ts` | flux DOM 定位器与交互实现 |
-| `Page.ts` | `BasePage`：hash 导航 + 按 fieldName 定位字段 |
-| `CrudListPage.ts` | CRUD 列表页对象（检索/表单/行操作/断言） |
-| `FormDialog.ts` | 弹窗表单封装 |
-| `LoginPage.ts` | 登录页对象 |
-| `hashRoute.ts` | hash 导航原语（`gotoHash` / `tryGotoHash`） |
-| `Navigation.ts` | `login` / `navigateTo` / `openMenuRoute` / `forceLocale` |
-| `RpcClient.ts` | `loginRpc` / `rpc`（`/r/` 直发 REST 信封） |
-| `GraphQlClient.ts` | GraphQL 数据准备辅助 |
-| `debug.ts` | 页面结构 dump / 诊断报告 |
-| `MockAuthAdapter.ts` | 无后端 mock 模式下的登录与菜单桩 |
+| 模块                 | 说明                                                              |
+| -------------------- | ----------------------------------------------------------------- |
+| `types.ts`           | `EngineAdapter` 契约（flux 单实现）、`CrudPageConfig`、`FormData` |
+| `engine.ts`          | `getEngine()` / `getEngineType()` / `resetEngine()`               |
+| `FluxAdapter.ts`     | flux DOM 定位器与交互实现                                         |
+| `Page.ts`            | `BasePage`：hash 导航 + 按 fieldName 定位字段                     |
+| `CrudListPage.ts`    | CRUD 列表页对象（检索/表单/行操作/断言）                          |
+| `FormDialog.ts`      | 弹窗表单封装                                                      |
+| `LoginPage.ts`       | 登录页对象                                                        |
+| `hashRoute.ts`       | hash 导航原语（`gotoHash` / `tryGotoHash`）                       |
+| `Navigation.ts`      | `login` / `navigateTo` / `openMenuRoute` / `forceLocale`          |
+| `RpcClient.ts`       | `loginRpc` / `rpc`（`/r/` 直发 REST 信封）                        |
+| `GraphQlClient.ts`   | GraphQL 数据准备辅助                                              |
+| `debug.ts`           | 页面结构 dump / 诊断报告                                          |
+| `MockAuthAdapter.ts` | 无后端 mock 模式下的登录与菜单桩                                  |
 
 ## 下游同步
 

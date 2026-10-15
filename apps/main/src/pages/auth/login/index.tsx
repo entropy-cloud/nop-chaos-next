@@ -117,39 +117,39 @@ export default function LoginPage() {
               <Field>
                 <FieldLabel htmlFor="login-username">{t('auth.username')}</FieldLabel>
                 <FieldContent>
-                <div className="relative">
-                  <User2 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    aria-invalid={usernameInvalid}
-                    className="data-[size=default]:pr-3 data-[size=default]:pl-10"
-                    id="login-username"
-                    name="username"
-                    autoComplete="username"
-                    required
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
-                  />
-                </div>
+                  <div className="relative">
+                    <User2 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      aria-invalid={usernameInvalid}
+                      className="data-[size=default]:pr-3 data-[size=default]:pl-10"
+                      id="login-username"
+                      name="username"
+                      autoComplete="username"
+                      required
+                      value={username}
+                      onChange={(event) => setUsername(event.target.value)}
+                    />
+                  </div>
                   <FieldError>{usernameInvalid ? t('auth.username') : undefined}</FieldError>
                 </FieldContent>
               </Field>
               <Field>
                 <FieldLabel htmlFor="login-password">{t('auth.password')}</FieldLabel>
                 <FieldContent>
-                <div className="relative">
-                  <LockKeyhole className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    aria-invalid={passwordInvalid}
-                    className="data-[size=default]:pr-3 data-[size=default]:pl-10"
-                    id="login-password"
-                    name="password"
-                    autoComplete="current-password"
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                  />
-                </div>
+                  <div className="relative">
+                    <LockKeyhole className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      aria-invalid={passwordInvalid}
+                      className="data-[size=default]:pr-3 data-[size=default]:pl-10"
+                      id="login-password"
+                      name="password"
+                      autoComplete="current-password"
+                      type="password"
+                      required
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                    />
+                  </div>
                 </FieldContent>
               </Field>
               <div className="grid gap-2.5">

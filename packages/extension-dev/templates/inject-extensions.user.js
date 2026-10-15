@@ -33,10 +33,7 @@
 
   const CONFIG = {
     // Host origin patterns to enable injection on (exact origin match).
-    enabledHostOrigins: [
-      'http://127.0.0.1:8080',
-      'http://localhost:8080',
-    ],
+    enabledHostOrigins: ['http://127.0.0.1:8080', 'http://localhost:8080'],
 
     // Extensions to inject: id must be unique; url must be an absolute
     // http(s) URL served with CORS. Point at your Vite dev server or at a

@@ -111,7 +111,9 @@ export function AddressDialog({
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button type="button" onClick={saveAddress}>{t('masterDetail.detail.saveAddress')}</Button>
+          <Button type="button" onClick={saveAddress}>
+            {t('masterDetail.detail.saveAddress')}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

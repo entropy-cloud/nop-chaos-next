@@ -216,7 +216,9 @@ describe('http', () => {
       type: 'application/json',
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (mainHttpClient as any).request = vi.fn().mockResolvedValue({ status: 200, data: blob, headers: {} });
+    (mainHttpClient as any).request = vi
+      .fn()
+      .mockResolvedValue({ status: 200, data: blob, headers: {} });
 
     const resp = await nopRpcRequest({
       url: '/p/ErpCrmReport__download',
@@ -233,7 +235,9 @@ describe('http', () => {
     const { mainHttpClient, nopRpcRequest } = await import('./http');
     const blob = new Blob([new Uint8Array([0x00])], { type: 'application/octet-stream' });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (mainHttpClient as any).request = vi.fn().mockResolvedValue({ status: 500, data: blob, headers: {} });
+    (mainHttpClient as any).request = vi
+      .fn()
+      .mockResolvedValue({ status: 500, data: blob, headers: {} });
 
     const resp = await nopRpcRequest({
       url: '/p/ErpCrmReport__download',

@@ -192,9 +192,10 @@ export async function nopRpcRequest<T>(options: NopRpcRequestOptions): Promise<N
   // 但显式传入 params 时优先使用，确保数据完整性。
   let mergedData = options.data;
   if (options.params && typeof options.params === 'object' && !Array.isArray(options.params)) {
-    mergedData = typeof mergedData === 'object' && mergedData !== null && !Array.isArray(mergedData)
-      ? { ...(mergedData as Record<string, unknown>), ...options.params }
-      : { ...options.params };
+    mergedData =
+      typeof mergedData === 'object' && mergedData !== null && !Array.isArray(mergedData)
+        ? { ...(mergedData as Record<string, unknown>), ...options.params }
+        : { ...options.params };
   }
 
   const resolution = resolveNopRpcUrl(options.url, mergedData, options.selection);
@@ -229,9 +230,11 @@ export async function nopRpcRequest<T>(options: NopRpcRequestOptions): Promise<N
             raw: response,
           };
         }
-        const msg = typeof response.data === 'object' && response.data !== null
-          ? ((response.data as Record<string, unknown>).msg as string) ?? `Request failed: ${response.status}`
-          : `Request failed: ${response.status}`;
+        const msg =
+          typeof response.data === 'object' && response.data !== null
+            ? (((response.data as Record<string, unknown>).msg as string) ??
+              `Request failed: ${response.status}`)
+            : `Request failed: ${response.status}`;
         const error = new Error(msg) as Error & { status?: number };
         error.status = response.status;
         throw error;
@@ -282,7 +285,11 @@ export async function nopRpcRequest<T>(options: NopRpcRequestOptions): Promise<N
   const method = options.method ?? 'GET';
   try {
     const response = await mainHttpClient.request<T>({
-      url, method, data: options.data, headers: options.headers, signal: options.signal,
+      url,
+      method,
+      data: options.data,
+      headers: options.headers,
+      signal: options.signal,
       responseType: options.responseType,
     });
     // blob 透传（/p/ 二进制端点 → flux download 动作 Form 1 契约要求
@@ -314,7 +321,9 @@ export async function nopRpcRequest<T>(options: NopRpcRequestOptions): Promise<N
           };
         }
         if (!is2xx) {
-          const error = new Error(`Request failed: ${response.status}`) as Error & { status?: number };
+          const error = new Error(`Request failed: ${response.status}`) as Error & {
+            status?: number;
+          };
           error.status = response.status;
           throw error;
         }

@@ -59,7 +59,9 @@ export default defineConfig(async ({ mode }) => {
       tailwindcss(),
       react(),
       babel({ presets: [reactCompilerPreset({ target: '19' })] }),
-      ...(prototypeDir ? [await importPrototypePlugin(prototypeDir, prototypeExtensionResolved)] : []),
+      ...(prototypeDir
+        ? [await importPrototypePlugin(prototypeDir, prototypeExtensionResolved)]
+        : []),
       analyze
         ? (visualizer({
             filename: 'dist/stats.html',

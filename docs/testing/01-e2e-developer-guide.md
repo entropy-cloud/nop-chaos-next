@@ -49,21 +49,21 @@
 
 ### 核心组件
 
-| 组件 | 文件 | 职责 |
-|------|------|------|
-| `EngineAdapter` | `types.ts` | 接口定义；host 为 flux 单引擎，唯一实现是 `FluxAdapter` |
-| `FluxAdapter` | `FluxAdapter.ts` | Flux 引擎的 DOM 定位器实现（`data-slot` / `data-testid`） |
-| `BasePage` | `Page.ts` | 页面对象抽象基类：`goto` / `tryGoto` + 按 fieldName 定位字段 |
-| `CrudListPage` | `CrudListPage.ts` | CRUD 列表页面对象，封装检索/表单/行操作/断言等业务语义 API |
-| `FormDialog` | `FormDialog.ts` | 表单对话框页面对象，封装字段填写和提交 |
-| `LoginPage` | `LoginPage.ts` | 登录页页面对象：提交凭据、断言登录态 |
-| `hashRoute` | `hashRoute.ts` | hash 导航原语：`gotoHash`（生效校验 + 防回弹重试）/ `tryGotoHash` |
-| `GraphQLClient` | `GraphQLClient.ts` | 中心化 GraphQL 操作（适用于有后端的项目） |
-| `RpcClient` | `RpcClient.ts` | Nop RPC 协议客户端（兼容 nop-entropy-e2e 现有代码） |
-| `engine.ts` | `engine.ts` | 引擎工厂：`getEngine()`、`createEngine()`、`resetEngine()` |
-| `fixtures.ts` | `fixtures.ts` | Playwright 自定义 fixtures：注入 `engine`、console error 捕获 |
-| `Navigation` | `Navigation.ts` | 登录 + 导航工具函数 |
-| `debug` | `debug.ts` | 诊断工具：`diagnose`、`dumpEnv`、`probeRpc`、`dumpPageStructure` 等 |
+| 组件            | 文件               | 职责                                                                |
+| --------------- | ------------------ | ------------------------------------------------------------------- |
+| `EngineAdapter` | `types.ts`         | 接口定义；host 为 flux 单引擎，唯一实现是 `FluxAdapter`             |
+| `FluxAdapter`   | `FluxAdapter.ts`   | Flux 引擎的 DOM 定位器实现（`data-slot` / `data-testid`）           |
+| `BasePage`      | `Page.ts`          | 页面对象抽象基类：`goto` / `tryGoto` + 按 fieldName 定位字段        |
+| `CrudListPage`  | `CrudListPage.ts`  | CRUD 列表页面对象，封装检索/表单/行操作/断言等业务语义 API          |
+| `FormDialog`    | `FormDialog.ts`    | 表单对话框页面对象，封装字段填写和提交                              |
+| `LoginPage`     | `LoginPage.ts`     | 登录页页面对象：提交凭据、断言登录态                                |
+| `hashRoute`     | `hashRoute.ts`     | hash 导航原语：`gotoHash`（生效校验 + 防回弹重试）/ `tryGotoHash`   |
+| `GraphQLClient` | `GraphQLClient.ts` | 中心化 GraphQL 操作（适用于有后端的项目）                           |
+| `RpcClient`     | `RpcClient.ts`     | Nop RPC 协议客户端（兼容 nop-entropy-e2e 现有代码）                 |
+| `engine.ts`     | `engine.ts`        | 引擎工厂：`getEngine()`、`createEngine()`、`resetEngine()`          |
+| `fixtures.ts`   | `fixtures.ts`      | Playwright 自定义 fixtures：注入 `engine`、console error 捕获       |
+| `Navigation`    | `Navigation.ts`    | 登录 + 导航工具函数                                                 |
+| `debug`         | `debug.ts`         | 诊断工具：`diagnose`、`dumpEnv`、`probeRpc`、`dumpPageStructure` 等 |
 
 ### EngineAdapter 接口
 
@@ -88,23 +88,23 @@ interface EngineAdapter {
 
 Flux 适配器选择器风格（完整速查见 [`04-flux-dom-selector-reference.md`](04-flux-dom-selector-reference.md)）：
 
-| 交互 | Flux 适配器 |
-|------|------------|
-| CRUD 容器 | `[data-slot="crud-table"]` |
-| 表格 | `[data-slot="crud-table"] .nop-table` |
-| 行 | `tbody tr[data-slot="table-row"]` |
-| 单元格 | `[data-field="fieldName"]` |
-| 对话框 | `[data-slot="dialog-surface"]` |
+| 交互      | Flux 适配器                           |
+| --------- | ------------------------------------- |
+| CRUD 容器 | `[data-slot="crud-table"]`            |
+| 表格      | `[data-slot="crud-table"] .nop-table` |
+| 行        | `tbody tr[data-slot="table-row"]`     |
+| 单元格    | `[data-field="fieldName"]`            |
+| 对话框    | `[data-slot="dialog-surface"]`        |
 
 ### 三种测试模式
 
 nop-chaos-next 的 E2E 测试支持三种模式，通过 `PLAYWRIGHT_APP_MODE` 环境变量切换：
 
-| 模式 | 命令 | 说明 |
-|------|------|------|
-| Mock（默认） | `pnpm test:e2e` | 使用 MSW route interception 模拟 API，纯前端行为测试 |
-| Flux Prototype | `pnpm test:e2e:flux-prototype` | 使用 Flux JSON 原型文件，测试 Flux 渲染完整性 |
-| Extension Demo | `pnpm test:e2e:extension-demo` | 测试 extension 系统示例的 Harbor login 和内置页面 |
+| 模式           | 命令                           | 说明                                                 |
+| -------------- | ------------------------------ | ---------------------------------------------------- |
+| Mock（默认）   | `pnpm test:e2e`                | 使用 MSW route interception 模拟 API，纯前端行为测试 |
+| Flux Prototype | `pnpm test:e2e:flux-prototype` | 使用 Flux JSON 原型文件，测试 Flux 渲染完整性        |
+| Extension Demo | `pnpm test:e2e:extension-demo` | 测试 extension 系统示例的 Harbor login 和内置页面    |
 
 ---
 
@@ -177,6 +177,7 @@ test('my test', async ({ page, engine }) => {
 ```
 
 `test` fixture 自动提供：
+
 - `page` — 标准 Playwright Page，自动收集 console error（通过 `E2E_ASSERT_NO_CONSOLE_ERRORS` 控制）
 - `engine` — 注入的 `FluxAdapter` 实例（host 仅支持 flux；历史 `E2E_ENGINE` env 已失效）
 
@@ -307,30 +308,30 @@ await dialog.submit();
 
 ### E2E 通用配置
 
-| 变量 | 默认值 | 描述 | 适用范围 |
-|------|--------|------|---------|
-| `E2E_ENGINE` | `flux` | 引擎选择（已失效，恒为 flux；host 为 flux 单引擎） | 所有项目 |
-| `E2E_AUTH_MODE` | `browser` | 登录方式：`browser` / `rpc` | 有真实后端的项目 |
-| `E2E_USER` | `nop` | 登录用户名 | 有真实后端的项目 |
-| `E2E_PASSWORD` | `123` | 登录密码 | 有真实后端的项目 |
-| `E2E_ASSERT_NO_CONSOLE_ERRORS` | (unset) | 设为 `true` 时，console error 自动导致测试失败 | 所有项目 |
+| 变量                           | 默认值    | 描述                                               | 适用范围         |
+| ------------------------------ | --------- | -------------------------------------------------- | ---------------- |
+| `E2E_ENGINE`                   | `flux`    | 引擎选择（已失效，恒为 flux；host 为 flux 单引擎） | 所有项目         |
+| `E2E_AUTH_MODE`                | `browser` | 登录方式：`browser` / `rpc`                        | 有真实后端的项目 |
+| `E2E_USER`                     | `nop`     | 登录用户名                                         | 有真实后端的项目 |
+| `E2E_PASSWORD`                 | `123`     | 登录密码                                           | 有真实后端的项目 |
+| `E2E_ASSERT_NO_CONSOLE_ERRORS` | (unset)   | 设为 `true` 时，console error 自动导致测试失败     | 所有项目         |
 
 ### 前端来源切换
 
-| 变量 | 默认值 | 描述 |
-|------|--------|------|
-| `FRONTEND_DEV_MODE` | (unset) | 设为 `true` 启用开发模式（使用 Vite dev server 提供前端，而非 Quarkus JAR） |
-| `FRONTEND_PORT` | `4173` | Vite dev server 端口 |
-| `NOP_CHAOS_NEXT_DIR` | `../../../nop-chaos-next` | nop-chaos-next 仓库路径（用于 `FRONTEND_DEV_MODE` 时定位 Vite dev server） |
+| 变量                 | 默认值                    | 描述                                                                        |
+| -------------------- | ------------------------- | --------------------------------------------------------------------------- |
+| `FRONTEND_DEV_MODE`  | (unset)                   | 设为 `true` 启用开发模式（使用 Vite dev server 提供前端，而非 Quarkus JAR） |
+| `FRONTEND_PORT`      | `4173`                    | Vite dev server 端口                                                        |
+| `NOP_CHAOS_NEXT_DIR` | `../../../nop-chaos-next` | nop-chaos-next 仓库路径（用于 `FRONTEND_DEV_MODE` 时定位 Vite dev server）  |
 
 ### Playwright 标准变量
 
-| 变量 | 默认值 | 描述 |
-|------|--------|------|
-| `BASE_URL` | (动态) | 覆盖 baseURL。在 nop-chaos-next 中默认 `http://127.0.0.1:4175`。**下游项目浏览器测试必须显式设为 `http://localhost:4173`**（见下方警告） |
-| `PLAYWRIGHT_BASE_URL` | (同 `BASE_URL`) | Playwright 兼容别名，与 `BASE_URL` 任设一个即可 |
-| `PLAYWRIGHT_APP_MODE` | `mock` | 应用模式：`mock` / `flux-prototype` / `extension-demo`（nop-chaos-next 特有） |
-| `SKIP_WEBSERVER` | (unset) | 跳过后端自动启动，使用已运行的外部服务器 |
+| 变量                  | 默认值          | 描述                                                                                                                                     |
+| --------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `BASE_URL`            | (动态)          | 覆盖 baseURL。在 nop-chaos-next 中默认 `http://127.0.0.1:4175`。**下游项目浏览器测试必须显式设为 `http://localhost:4173`**（见下方警告） |
+| `PLAYWRIGHT_BASE_URL` | (同 `BASE_URL`) | Playwright 兼容别名，与 `BASE_URL` 任设一个即可                                                                                          |
+| `PLAYWRIGHT_APP_MODE` | `mock`          | 应用模式：`mock` / `flux-prototype` / `extension-demo`（nop-chaos-next 特有）                                                            |
+| `SKIP_WEBSERVER`      | (unset)         | 跳过后端自动启动，使用已运行的外部服务器                                                                                                 |
 
 ### Flux Schema 编译验证
 
@@ -339,11 +340,11 @@ await dialog.submit();
 Flux 的 `SchemaCompiler` 在编译 schema 时收集 diagnostics（未知组件类型、属性校验失败等）。
 以下开关控制 compilation error 是否抛异常：
 
-| 变量 | 默认值 | 描述 |
-|------|--------|------|
-| `__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__` | (unset) | 设为 `true` 时，schema 编译 diagnostics 含 error 即抛异常，页面不渲染 |
-| `PLAYWRIGHT` | (unset) | 由 Playwright runner 自动设置为 `true`（检测 `process.env.PLAYWRIGHT`），效果同上 |
-| `VITEST` | (unset) | 由 Vitest runner 自动设置为 `true`，效果同上 |
+| 变量                                  | 默认值  | 描述                                                                              |
+| ------------------------------------- | ------- | --------------------------------------------------------------------------------- |
+| `__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__` | (unset) | 设为 `true` 时，schema 编译 diagnostics 含 error 即抛异常，页面不渲染             |
+| `PLAYWRIGHT`                          | (unset) | 由 Playwright runner 自动设置为 `true`（检测 `process.env.PLAYWRIGHT`），效果同上 |
+| `VITEST`                              | (unset) | 由 Vitest runner 自动设置为 `true`，效果同上                                      |
 
 **陷阱：`openDialog` / `openDrawer` action 的 body 编译失败被静默吞掉。**
 
@@ -352,7 +353,7 @@ Flux 的 `SchemaCompiler` 在编译 schema 时收集 diagnostics（未知组件�
 try {
   const compiled = runtime.compile({ type: 'page', body });
 } catch (error) {
-  return { plan: undefined, error };  // ← catch 后不打开 dialog，也不抛到 console
+  return { plan: undefined, error }; // ← catch 后不打开 dialog，也不抛到 console
 }
 ```
 
@@ -364,17 +365,18 @@ try {
 3. **使用单元测试编译 schema**（见 FAQ），在 PR 阶段提前捕获
 
 **已知限制**（nop-chaos-next demo app）：
+
 - `object-field`、`array-field`、`tabs` 在 `form` body 内未被 demo app 注册 → openDialog 编译静默失败
 - 这些组件在完整产品（nop-app-erp、nop-entropy 业务模块）中可用，但 demo 前端仅加载基础 renderer 集
 
 ### 环境变量命名规则
 
-| 前缀 | 举例 | 语义 |
-|------|------|------|
-| `E2E_*` | `E2E_ENGINE` | 通用 E2E 测试配置，跨项目一致 |
-| `FRONTEND_*` | `FRONTEND_DEV_MODE` | 前端来源切换（Vite dev server vs Quarkus JAR） |
-| `NOP_*` | `NOP_CHAOS_NEXT_DIR` | 与项目路径相关，非测试语义配置 |
-| 无前缀 | `BASE_URL` | 已有 Playwright 常用变量名，保留兼容性 |
+| 前缀         | 举例                 | 语义                                           |
+| ------------ | -------------------- | ---------------------------------------------- |
+| `E2E_*`      | `E2E_ENGINE`         | 通用 E2E 测试配置，跨项目一致                  |
+| `FRONTEND_*` | `FRONTEND_DEV_MODE`  | 前端来源切换（Vite dev server vs Quarkus JAR） |
+| `NOP_*`      | `NOP_CHAOS_NEXT_DIR` | 与项目路径相关，非测试语义配置                 |
+| 无前缀       | `BASE_URL`           | 已有 Playwright 常用变量名，保留兼容性         |
 
 ### ⚠️ `page.goto('#/...')` 与 `BASE_URL` 的关系（必读）
 
@@ -423,6 +425,7 @@ pnpm exec playwright show-trace test-results/**/trace.zip
 ```
 
 Trace Viewer 提供：
+
 - 时间线 + 每一步的 DOM 快照
 - 网络请求详情
 - console 日志
@@ -470,7 +473,12 @@ test('debug', async ({ page }) => {
   await login(page);
   const report = await diagnose(page, {
     proxyProbes: ['/r/LoginApi__get'],
-    rpcProbes: [{ endpoint: 'LoginApi__login', payload: { loginType: 1, principalId: 'nop', principalSecret: '123' } }],
+    rpcProbes: [
+      {
+        endpoint: 'LoginApi__login',
+        payload: { loginType: 1, principalId: 'nop', principalSecret: '123' },
+      },
+    ],
   });
   console.log(formatReport(report));
 });
@@ -545,6 +553,7 @@ A: 如果点击按钮后 dialog 不打开且无 console error，可能是 dialog
 ### Q: 为我的项目编写 E2E 测试应该从哪里开始？
 
 A: 参考：
+
 1. `tests/e2e/login.spec.ts` — 最简单的登录 → 断言测试
 2. `tests/e2e/flow-editor.spec.ts` — 页面交互测试
 3. `tests/e2e/check-btn-pos.spec.ts` — 布局检测测试
@@ -580,6 +589,7 @@ bash scripts/sync-e2e-shared.sh ../nop-app-erp/tests/e2e/pages
 ```
 
 同步脚本功能：
+
 1. 拷贝 `packages/e2e-shared/src/` 到目标路径（**vendored source**，下游自带副本）
 2. 写入 `e2e-shared-version.txt` 版本标记
 3. **不覆盖**目标项目已有的特定测试文件（如 `_helper.ts`、spec 文件、`page-objects/`）
@@ -617,18 +627,18 @@ nop-entropy-e2e/  ────  nop-app-erp/
 
 以下变量在 `docs/design/e2e-shared-infrastructure.md`、`docs/design/e2e-frontend-mode.md`、`playwright.config.ts` 中定义一致：
 
-| 变量 | 设计文档 | playwright.config.ts | 状态 |
-|------|---------|---------------------|------|
-| `E2E_ENGINE` | 定义 ✅ | 已移除（flux 单引擎） | **已删除**，两端均不再读取 |
-| `E2E_AUTH_MODE` | 定义 ✅ | 下游项目使用 | 一致（本仓库不使用） |
-| `FRONTEND_DEV_MODE` | 定义 ✅ | 下游项目使用 | 一致（本仓库不使用） |
-| `FRONTEND_PORT` | 定义 ✅ | 下游项目使用 | 一致（本仓库不使用） |
-| `BASE_URL` | 定义 ✅ | 读取（含别名） ✅ | 一致 |
-| `PLAYWRIGHT_BASE_URL` | 兼容表说明 ✅ | 读取 ✅ | 一致 |
-| `PLAYWRIGHT_APP_MODE` | 兼容表说明 ✅ | 读取 ✅ | 一致 |
-| `SKIP_WEBSERVER` | 定义 ✅ | 下游项目使用 | 一致（本仓库不使用） |
-| `E2E_USER` / `E2E_PASSWORD` | 定义 ✅ | 下游项目使用 | 一致（本仓库不使用） |
-| `NOP_CHAOS_NEXT_DIR` | 定义 ✅ | 下游项目使用 | 一致（本仓库不使用） |
+| 变量                        | 设计文档      | playwright.config.ts  | 状态                       |
+| --------------------------- | ------------- | --------------------- | -------------------------- |
+| `E2E_ENGINE`                | 定义 ✅       | 已移除（flux 单引擎） | **已删除**，两端均不再读取 |
+| `E2E_AUTH_MODE`             | 定义 ✅       | 下游项目使用          | 一致（本仓库不使用）       |
+| `FRONTEND_DEV_MODE`         | 定义 ✅       | 下游项目使用          | 一致（本仓库不使用）       |
+| `FRONTEND_PORT`             | 定义 ✅       | 下游项目使用          | 一致（本仓库不使用）       |
+| `BASE_URL`                  | 定义 ✅       | 读取（含别名） ✅     | 一致                       |
+| `PLAYWRIGHT_BASE_URL`       | 兼容表说明 ✅ | 读取 ✅               | 一致                       |
+| `PLAYWRIGHT_APP_MODE`       | 兼容表说明 ✅ | 读取 ✅               | 一致                       |
+| `SKIP_WEBSERVER`            | 定义 ✅       | 下游项目使用          | 一致（本仓库不使用）       |
+| `E2E_USER` / `E2E_PASSWORD` | 定义 ✅       | 下游项目使用          | 一致（本仓库不使用）       |
+| `NOP_CHAOS_NEXT_DIR`        | 定义 ✅       | 下游项目使用          | 一致（本仓库不使用）       |
 
 ### 共享库 API
 
@@ -653,11 +663,11 @@ push/PR → build job (pnpm install + pnpm build)
 
 ### 触发条件
 
-| 事件 | 说明 |
-|------|------|
-| `push` 到 `main` | 自动运行 E2E 测试 |
+| 事件                     | 说明              |
+| ------------------------ | ----------------- |
+| `push` 到 `main`         | 自动运行 E2E 测试 |
 | `pull_request` 到 `main` | 自动运行 E2E 测试 |
-| `workflow_dispatch` | 手动触发 |
+| `workflow_dispatch`      | 手动触发          |
 
 ### CI 环境配置
 
@@ -669,12 +679,12 @@ push/PR → build job (pnpm install + pnpm build)
 
 ### Artifact 策略
 
-| 产物 | 路径 | 条件 |
-|------|------|------|
+| 产物          | 路径                 | 条件         |
+| ------------- | -------------------- | ------------ |
 | HTML 测试报告 | `playwright-report/` | 仅测试失败时 |
-| Trace 录制 | `test-results/` | 仅测试失败时 |
-| 截图 | `test-results/` | 仅测试失败时 |
-| 视频 | `test-results/` | 仅测试失败时 |
+| Trace 录制    | `test-results/`      | 仅测试失败时 |
+| 截图          | `test-results/`      | 仅测试失败时 |
+| 视频          | `test-results/`      | 仅测试失败时 |
 
 ### 手动触发
 

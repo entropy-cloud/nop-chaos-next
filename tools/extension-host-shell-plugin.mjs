@@ -268,7 +268,9 @@ export function hostShellPlugin(options = {}) {
 
   if (!hostDist) {
     console.warn(`[extension-dev] No host dist found.`);
-    console.warn(`[extension-dev] Set ${HOST_DIST_ENV}=<path-to-dist> or place this project next to a nop-chaos-next repo.`);
+    console.warn(
+      `[extension-dev] Set ${HOST_DIST_ENV}=<path-to-dist> or place this project next to a nop-chaos-next repo.`,
+    );
     console.warn(`[extension-dev] Falling back to standalone mode (extension only).`);
     return [
       {

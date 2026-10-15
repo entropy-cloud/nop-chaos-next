@@ -184,7 +184,11 @@ function paginate(arr, q) {
   // keyword 过滤（产品名称模糊匹配，用于验证查询表单/空态）
   if (q.keyword) {
     const kw = String(q.keyword).toLowerCase();
-    items = items.filter((i) => String(i.name || '').toLowerCase().includes(kw));
+    items = items.filter((i) =>
+      String(i.name || '')
+        .toLowerCase()
+        .includes(kw),
+    );
   }
   const total = items.length;
   // 标准服务端分页：按 page/perPage 切片（flux loadAction 翻页会带参数重新请求）
@@ -228,9 +232,7 @@ function createCrudRoutes(name, collection) {
       if (method === 'PUT') {
         const body = await readBody(req);
         // 剔除 flux 提交携带的表单元数据（$form/$slot 等 $ 开头字段），只存业务字段
-        const clean = Object.fromEntries(
-          Object.entries(body).filter(([k]) => !k.startsWith('$')),
-        );
+        const clean = Object.fromEntries(Object.entries(body).filter(([k]) => !k.startsWith('$')));
         Object.assign(record, clean);
         return send(res, { id }, '更新成功');
       }

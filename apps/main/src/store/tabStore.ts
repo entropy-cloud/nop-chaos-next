@@ -31,7 +31,8 @@ export const useTabStore = create<TabStore>()(
         set((state) => ({
           activePath: tab.path,
           tabs: (() => {
-            const nextTab = tab.closable === false ? { ...createHomeTab(), ...tab, closable: false } : tab;
+            const nextTab =
+              tab.closable === false ? { ...createHomeTab(), ...tab, closable: false } : tab;
             const withoutLegacyHomeTabs =
               nextTab.closable === false
                 ? state.tabs.filter((item) => item.closable !== false)
@@ -69,7 +70,9 @@ export const useTabStore = create<TabStore>()(
       closeOtherTabs: (path) =>
         set((state) => {
           const homeTab = createHomeTab();
-          const keptTabs = state.tabs.filter((item) => item.closable === false || item.path === path);
+          const keptTabs = state.tabs.filter(
+            (item) => item.closable === false || item.path === path,
+          );
           const homeAwareTabs = keptTabs.some((item) => item.path === homeTab.path)
             ? keptTabs.map((item) => (item.closable === false ? homeTab : item))
             : [homeTab, ...keptTabs.filter((item) => item.path !== homeTab.path)];

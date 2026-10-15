@@ -18,13 +18,16 @@ test('built host exposes its API version and loads the injected cross-origin ext
 
   // The host publishes its API contract on a runtime global.
   await expect
-    .poll(() => page.evaluate(() => (window as unknown as Record<string, unknown>).__NOP_HOST_API_VERSION__))
+    .poll(() =>
+      page.evaluate(() => (window as unknown as Record<string, unknown>).__NOP_HOST_API_VERSION__),
+    )
     .toMatch(/^\d+\.\d+\.\d+$/);
 
   // The rendering engine (flux) is registered as a shared module —
   // extensions must consume the host instance.
   const engines = await page.evaluate(() => {
-    const registry = (window as unknown as { __NOP_SHARED__?: Record<string, unknown> }).__NOP_SHARED__;
+    const registry = (window as unknown as { __NOP_SHARED__?: Record<string, unknown> })
+      .__NOP_SHARED__;
     return {
       flux: registry?.['@nop-chaos/flux'],
     };

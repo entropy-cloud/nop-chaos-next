@@ -5,10 +5,7 @@
  * source. See the CLI (`nop-extension-dev --help`) or the package README.
  */
 
-export {
-  buildExtensionInjectionScript,
-  injectExtensionSources,
-} from './inject.mjs';
+export { buildExtensionInjectionScript, injectExtensionSources } from './inject.mjs';
 
 export { startDevInHostProxy } from './proxy.mjs';
 

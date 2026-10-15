@@ -22,12 +22,7 @@ export interface LoginOptions {
  */
 function resolveBaseUrl(_page: PlaywrightPage, explicit?: string): string {
   if (explicit) return explicit;
-  return (
-    process.env.E2E_BASE_URL ??
-    process.env.BASE_URL ??
-    process.env.PLAYWRIGHT_BASE_URL ??
-    '/'
-  );
+  return process.env.E2E_BASE_URL ?? process.env.BASE_URL ?? process.env.PLAYWRIGHT_BASE_URL ?? '/';
 }
 
 /**
@@ -39,12 +34,8 @@ function resolveBaseUrl(_page: PlaywrightPage, explicit?: string): string {
  * If `E2E_AUTH_MODE=rpc`, performs login via direct RPC and injects the token
  * into localStorage — faster and avoids form-render timing issues.
  */
-export async function login(
-  page: PlaywrightPage,
-  options?: LoginOptions | string,
-): Promise<void> {
-  const opts: LoginOptions =
-    typeof options === 'string' ? { baseUrl: options } : (options ?? {});
+export async function login(page: PlaywrightPage, options?: LoginOptions | string): Promise<void> {
+  const opts: LoginOptions = typeof options === 'string' ? { baseUrl: options } : (options ?? {});
 
   const baseUrl = resolveBaseUrl(page, opts.baseUrl);
   const username = opts.username ?? process.env.E2E_USER ?? 'nop';
@@ -86,9 +77,7 @@ export async function login(
   const loginForm = page
     .locator('form:has(input[name="username"]), form:has(input[type="password"])')
     .first();
-  const submitBtn = loginForm
-    .locator('button[type="submit"], button:has-text("登录")')
-    .first();
+  const submitBtn = loginForm.locator('button[type="submit"], button:has-text("登录")').first();
 
   // 表单可能在水合完成前被填写（受控组件重渲染会清空值）——填后校验、整体重试
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -102,7 +91,9 @@ export async function login(
       continue;
     }
     await submitBtn.click();
-    const ok = await waitForAuthenticated(page, 15_000).then(() => true).catch(() => false);
+    const ok = await waitForAuthenticated(page, 15_000)
+      .then(() => true)
+      .catch(() => false);
     if (ok) {
       await waitForMenuLoaded(page);
       return;
@@ -164,7 +155,10 @@ export async function openMenuRoute(
   menuTitle: string,
   urlPattern?: RegExp,
 ): Promise<void> {
-  const btn = page.locator('aside, nav').getByRole('button', { name: menuTitle, exact: true }).first();
+  const btn = page
+    .locator('aside, nav')
+    .getByRole('button', { name: menuTitle, exact: true })
+    .first();
   await btn.click();
   if (urlPattern) {
     await page.waitForURL(urlPattern, { timeout: 10_000 });
@@ -184,14 +178,11 @@ export async function waitForSidebar(page: PlaywrightPage, timeoutMs = 15_000): 
  * Force the nop-chaos-next locale by writing to localStorage.
  * Useful in tests that need a specific language without going through login.
  */
-export async function forceLocale(
-  page: PlaywrightPage,
-  locale = 'zh-CN',
-): Promise<void> {
-  await page.evaluate(
-    ([key, value]) => localStorage.setItem(key, value),
-    [LOCALE_KEY, locale] as const,
-  );
+export async function forceLocale(page: PlaywrightPage, locale = 'zh-CN'): Promise<void> {
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+    LOCALE_KEY,
+    locale,
+  ] as const);
 }
 
 export async function loginAndNavigate(

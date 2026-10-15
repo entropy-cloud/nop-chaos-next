@@ -125,15 +125,21 @@ function toFilter(data: Record<string, unknown>): Record<string, unknown> | unde
     let name = key.slice(7);
     let op = 'eq';
     const pos = name.lastIndexOf('__');
-    if (pos > 0) { op = name.slice(pos + 2); name = name.slice(0, pos); }
+    if (pos > 0) {
+      op = name.slice(pos + 2);
+      name = name.slice(0, pos);
+    }
     if (raw == null || raw === '') continue;
     let value: unknown = raw;
     if (value === '__empty') value = '';
     else if (value === '__null') value = null;
-    let min: unknown; let max: unknown;
+    let min: unknown;
+    let max: unknown;
     if (op.startsWith('between') && value != null) {
       const r = Array.isArray(value) ? value : String(value).split(',');
-      min = r[0]; max = r[1]; value = undefined;
+      min = r[0];
+      max = r[1];
+      value = undefined;
     }
     body.push({ $type: op, name, value, min, max });
   }
@@ -154,7 +160,9 @@ function mergeFilter(a: unknown, b: unknown): unknown {
 // 这里对 data.query 内部嵌套的 filter_* 键做同样的 TreeBean 转换并从 query 中移除，
 // 保证到达后端的结构与顶层 filter_* 一致（query.filter + 无残留 filter_* 键）。
 
-function normalizeNestedFilters(query: Record<string, unknown>): Record<string, unknown> | undefined {
+function normalizeNestedFilters(
+  query: Record<string, unknown>,
+): Record<string, unknown> | undefined {
   const nested = toFilter(query);
   if (nested) {
     for (const key of Object.keys(query)) {
@@ -197,20 +205,30 @@ const defaultArgBuilders: Record<string, ArgBuilder> = {
 // ── 操作注册表 ──
 
 const operationRegistry: Record<string, OperationDef> = {
-  get:        { arguments: [{ name: 'id', type: 'String' }, { name: 'ignoreUnknown', type: 'Boolean' }] },
-  findPage:   { arguments: [{ name: 'query', type: 'QueryBeanInput' }] },
-  findList:   { arguments: [{ name: 'query', type: 'QueryBeanInput' }] },
-  findFirst:  { arguments: [{ name: 'query', type: 'QueryBeanInput' }] },
-  save:       { arguments: [{ name: 'data', type: 'Map', builder: builders.argDataMap }] },
-  update:     { arguments: [{ name: 'data', type: 'Map', builder: builders.argDataMap }] },
+  get: {
+    arguments: [
+      { name: 'id', type: 'String' },
+      { name: 'ignoreUnknown', type: 'Boolean' },
+    ],
+  },
+  findPage: { arguments: [{ name: 'query', type: 'QueryBeanInput' }] },
+  findList: { arguments: [{ name: 'query', type: 'QueryBeanInput' }] },
+  findFirst: { arguments: [{ name: 'query', type: 'QueryBeanInput' }] },
+  save: { arguments: [{ name: 'data', type: 'Map', builder: builders.argDataMap }] },
+  update: { arguments: [{ name: 'data', type: 'Map', builder: builders.argDataMap }] },
   saveOrUpdate: { arguments: [{ name: 'data', type: 'Map', builder: builders.argDataMap }] },
-  upsert:     { arguments: [{ name: 'data', type: 'Map', builder: builders.argDataMap }] },
+  upsert: { arguments: [{ name: 'data', type: 'Map', builder: builders.argDataMap }] },
   copyForNew: { arguments: [{ name: 'data', type: 'Map', builder: builders.argDataMap }] },
-  delete:     { arguments: [{ name: 'id', type: 'String' }] },
-  batchGet:   { arguments: [{ name: 'ids', type: '[String]' }] },
-  batchDelete:{ arguments: [{ name: 'ids', type: '[String]' }] },
-  batchModify:{ arguments: [{ name: 'data', type: '[Map]' }, { name: 'delIds', type: '[String]' }] },
-  logout:    { arguments: [{ name: 'accessToken', type: 'String' }] },
+  delete: { arguments: [{ name: 'id', type: 'String' }] },
+  batchGet: { arguments: [{ name: 'ids', type: '[String]' }] },
+  batchDelete: { arguments: [{ name: 'ids', type: '[String]' }] },
+  batchModify: {
+    arguments: [
+      { name: 'data', type: '[Map]' },
+      { name: 'delIds', type: '[String]' },
+    ],
+  },
+  logout: { arguments: [{ name: 'accessToken', type: 'String' }] },
 };
 
 // ── /r/ 直发的 crud 信封剥离 ──
@@ -261,7 +279,10 @@ function stripCrudSelection(data: Record<string, unknown>): Record<string, unkno
 
 // ── RPC 参数构建 ──
 
-function buildRpcParams(data: Record<string, unknown>, operationName: string): Record<string, unknown> {
+function buildRpcParams(
+  data: Record<string, unknown>,
+  operationName: string,
+): Record<string, unknown> {
   const stdOp = getStdOpName(operationName);
   const def = operationRegistry[stdOp];
   if (!def) return data;
@@ -276,7 +297,10 @@ function buildRpcParams(data: Record<string, unknown>, operationName: string): R
 
 // ── URL 参数提取 ──
 
-function extractUrlParams(rawUrl: string): { params: Record<string, string>; selection: string | undefined } {
+function extractUrlParams(rawUrl: string): {
+  params: Record<string, string>;
+  selection: string | undefined;
+} {
   const qIdx = rawUrl.indexOf('?');
   if (qIdx < 0) return { params: {}, selection: undefined };
   const sp = new URLSearchParams(rawUrl.slice(qIdx));
@@ -309,9 +333,7 @@ export function resolveNopRpcUrl(
   // 合并 rawData 和 URL 查询参数
   let data = rawData;
   if (Object.keys(urlParams).length > 0) {
-    data = isPlainObject(data)
-      ? { ...(data as Record<string, unknown>), ...urlParams }
-      : urlParams;
+    data = isPlainObject(data) ? { ...(data as Record<string, unknown>), ...urlParams } : urlParams;
   }
 
   if (isPlainObject(data)) {

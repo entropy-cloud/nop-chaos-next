@@ -44,7 +44,14 @@ describe('useFlowHistory', () => {
     });
 
     const snapshot = {
-      nodes: [{ id: 'node-1', type: 'task', position: { x: 0, y: 0 }, data: { kind: 'task', label: 'A', description: 'A', config: {} } }],
+      nodes: [
+        {
+          id: 'node-1',
+          type: 'task',
+          position: { x: 0, y: 0 },
+          data: { kind: 'task', label: 'A', description: 'A', config: {} },
+        },
+      ],
       edges: [],
     } as unknown as FlowStateSnapshot;
 

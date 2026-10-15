@@ -24,8 +24,8 @@ nop-extension-dev build --id my-ext --name "My Ext" --version 0.1.0 --out dist
 ```
 
 - Output: `dist/assets/index.js` (plain ESM) + `dist/extension.json`
-  + `dist/assets/*` (per-extension assets, original name + hashed name) +
-  `public/**` copied verbatim.
+  - `dist/assets/*` (per-extension assets, original name + hashed name) +
+    `public/**` copied verbatim.
 - Every `SHARED_MODULE_NAMES` entry stays external (bare imports preserved).
   The host injects a native import map (`scripts/build-nop-shared.mjs`
   generates `nop-shared/<name>.mjs` facades over its `__NOP_SHARED__`
@@ -91,7 +91,7 @@ import { extensionManifestPlugin } from '@nop-chaos/extension-dev/manifest-plugi
 
 export default defineConfig({
   plugins: [react(), extensionManifestPlugin({ id: 'my-ext', name: 'My Ext', version: '0.0.1' })],
-  build: { /* library-style build: input src/index.ts, format es */ },
+  build: {/* library-style build: input src/index.ts, format es */},
 });
 ```
 

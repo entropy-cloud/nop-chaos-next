@@ -17,7 +17,7 @@ export function wait<T>(value: T, ms = 240): Promise<T> {
 }
 
 export function readStoredJson<T>(key: string, fallback: T): T {
-  const raw = memoryOnly ? memoryStore.get(key) ?? null : readFromStorage(key);
+  const raw = memoryOnly ? (memoryStore.get(key) ?? null) : readFromStorage(key);
   if (!raw) {
     return clone(fallback);
   }

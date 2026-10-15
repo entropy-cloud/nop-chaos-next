@@ -31,7 +31,10 @@ export async function restoreAuthSession() {
     const currentUser = await fetchCurrentUser(accessToken);
     const nextState = useAuthStore.getState();
 
-    if (authBootstrapState.activeRequestId !== requestId || getAuthOwnershipKey() !== ownershipKey) {
+    if (
+      authBootstrapState.activeRequestId !== requestId ||
+      getAuthOwnershipKey() !== ownershipKey
+    ) {
       return;
     }
 
@@ -43,7 +46,10 @@ export async function restoreAuthSession() {
   } catch (error: unknown) {
     const nextState = useAuthStore.getState();
 
-    if (authBootstrapState.activeRequestId !== requestId || getAuthOwnershipKey() !== ownershipKey) {
+    if (
+      authBootstrapState.activeRequestId !== requestId ||
+      getAuthOwnershipKey() !== ownershipKey
+    ) {
       return;
     }
 

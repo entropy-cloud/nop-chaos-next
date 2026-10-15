@@ -61,12 +61,7 @@ function assertOptionalStringArray(value: unknown, fieldPath: string): string[] 
 }
 
 function assertPageType(value: unknown, fieldPath: string): MenuItem['pageType'] {
-  if (
-    value === 'builtin' ||
-    value === 'flux' ||
-    value === 'iframe' ||
-    value === 'external'
-  ) {
+  if (value === 'builtin' || value === 'flux' || value === 'iframe' || value === 'external') {
     return value;
   }
 

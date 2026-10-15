@@ -3,7 +3,10 @@ import { test, mockLogin as login } from '@nop-chaos/e2e-shared';
 
 // Requires the flux-prototype dev server (prototype menu '系统管理/产品管理'
 // and the 4177 mock API) — run via `pnpm test:e2e:flux-prototype`.
-test.skip(() => (process.env.PLAYWRIGHT_APP_MODE ?? '') !== 'flux-prototype', 'flux-prototype only');
+test.skip(
+  () => (process.env.PLAYWRIGHT_APP_MODE ?? '') !== 'flux-prototype',
+  'flux-prototype only',
+);
 
 test('edit submit full flow: PUT body -> refresh -> renamed row visible', async ({ page }) => {
   await login(page, { username: 'proto', mockMenuRoutes: false });
@@ -25,7 +28,10 @@ test('edit submit full flow: PUT body -> refresh -> renamed row visible', async 
   await dialog.getByRole('button', { name: '确认' }).click();
   await expect(dialog).toBeHidden({ timeout: 8_000 });
   await page.waitForTimeout(1000);
-  const visible = await page.getByText('改名测试').isVisible().catch(() => false);
+  const visible = await page
+    .getByText('改名测试')
+    .isVisible()
+    .catch(() => false);
   console.log('[flow] renamed row visible after submit =', visible);
   expect(visible).toBe(true);
 

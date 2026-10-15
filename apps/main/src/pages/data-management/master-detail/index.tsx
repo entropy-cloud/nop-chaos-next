@@ -52,7 +52,19 @@ export default function MasterDetailPage() {
         { sortKey, sortOrder },
         { page, pageSize },
       ),
-    [channel, dateFrom, dateTo, keyword, orderQuery.data, owner, page, pageSize, sortKey, sortOrder, status],
+    [
+      channel,
+      dateFrom,
+      dateTo,
+      keyword,
+      orderQuery.data,
+      owner,
+      page,
+      pageSize,
+      sortKey,
+      sortOrder,
+      status,
+    ],
   );
 
   const toggleSelection = (id: string) => {
@@ -150,7 +162,11 @@ export default function MasterDetailPage() {
               <Download className="size-4" />
               {t('masterDetail.batchExport')}
             </Button>
-            <Button variant="destructive" onClick={handleBatchDelete} disabled={deleteMutation.isPending}>
+            <Button
+              variant="destructive"
+              onClick={handleBatchDelete}
+              disabled={deleteMutation.isPending}
+            >
               <Trash2 className="size-4" />
               {t('masterDetail.batchDelete')}
             </Button>
@@ -158,10 +174,14 @@ export default function MasterDetailPage() {
         }
       />
 
-      {orderQuery.isLoading ? <div className="text-sm text-muted-foreground">{t('common.loading')}</div> : null}
+      {orderQuery.isLoading ? (
+        <div className="text-sm text-muted-foreground">{t('common.loading')}</div>
+      ) : null}
       {orderQuery.isError ? (
         <div className="rounded-xl border border-[hsl(var(--danger))] px-4 py-3 text-sm text-[hsl(var(--danger))]">
-          {orderQuery.error instanceof Error ? orderQuery.error.message : t('errors.serverDescription')}
+          {orderQuery.error instanceof Error
+            ? orderQuery.error.message
+            : t('errors.serverDescription')}
         </div>
       ) : null}
 

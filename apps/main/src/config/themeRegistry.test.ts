@@ -50,7 +50,8 @@ describe('themeRegistry', () => {
   });
 
   it('registerThemes updates existing themes by id', async () => {
-    const { registerThemes, getThemeRegistry, getThemeDefinition } = await import('./themeRegistry');
+    const { registerThemes, getThemeRegistry, getThemeDefinition } =
+      await import('./themeRegistry');
     registerThemes([{ id: 'classic', labelKey: 'theme.classic.v2', descriptionKey: 'updated' }]);
     const classic = getThemeDefinition('classic');
     expect(classic!.labelKey).toBe('theme.classic.v2');

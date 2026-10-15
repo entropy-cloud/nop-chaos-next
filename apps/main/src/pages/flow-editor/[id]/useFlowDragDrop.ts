@@ -24,9 +24,7 @@ export function useFlowDragDrop({ addNode }: UseFlowDragDropOptions) {
   const onCanvasDrop = useCallback(
     (event: DragEvent) => {
       event.preventDefault();
-      const kind = event.dataTransfer?.getData('application/x-flow-node') as
-        | FlowNodeKind
-        | '';
+      const kind = event.dataTransfer?.getData('application/x-flow-node') as FlowNodeKind | '';
       if (!kind) {
         return;
       }

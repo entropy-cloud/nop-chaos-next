@@ -57,10 +57,7 @@ export async function gotoHash(
  * `gotoHash` 的非抛错版本：被登录守卫弹回登录路由等场景下返回 false，
  * 供"登出后访问受保护页面"这类**预期导航失败**的用例使用。
  */
-export async function tryGotoHash(
-  page: PlaywrightPage,
-  hashRoute: string,
-): Promise<boolean> {
+export async function tryGotoHash(page: PlaywrightPage, hashRoute: string): Promise<boolean> {
   return gotoHash(page, hashRoute).then(
     () => true,
     () => false,

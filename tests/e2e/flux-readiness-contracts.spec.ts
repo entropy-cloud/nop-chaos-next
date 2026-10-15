@@ -62,7 +62,9 @@ test.describe('flux readiness DOM contracts (plan 593)', () => {
     await expect(page.locator('[data-base-ui-inert]')).toHaveCount(0);
   });
 
-  test('dialog popup carries data-open while open and detaches after close (C4)', async ({ page }) => {
+  test('dialog popup carries data-open while open and detaches after close (C4)', async ({
+    page,
+  }) => {
     await page.getByRole('button', { name: 'Open create form' }).click();
     const dialog = adapter.dialog(page);
     await expect(dialog).toBeVisible({ timeout: 5_000 });

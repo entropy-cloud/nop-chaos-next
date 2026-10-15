@@ -20,10 +20,7 @@ interface DictBean {
   options: DictOption[];
 }
 
-export async function fetchFluxPage(
-  schemaPath: string,
-  signal?: AbortSignal,
-): Promise<FluxSchema> {
+export async function fetchFluxPage(schemaPath: string, signal?: AbortSignal): Promise<FluxSchema> {
   const value = await fetchPageSchema(schemaPath, signal);
 
   if (!(value && typeof value === 'object' && 'type' in value)) {
@@ -47,10 +44,7 @@ const MOCK_DICTS: Record<string, DictOption[]> = {
   ],
 };
 
-export async function fetchFluxDict(
-  dictName: string,
-  signal?: AbortSignal,
-): Promise<DictBean> {
+export async function fetchFluxDict(dictName: string, signal?: AbortSignal): Promise<DictBean> {
   if (isMockEnabled()) {
     const mock = MOCK_DICTS[dictName] ?? getMockFluxDict(dictName)?.options;
     if (mock) {

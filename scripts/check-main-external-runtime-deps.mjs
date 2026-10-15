@@ -40,7 +40,10 @@ function collectReport(context, policies) {
   const mainManifestPath = path.join(repoRoot, 'apps', 'main', 'package.json');
   const runtimeOverrideTargets = getMainRuntimeOverrideTargets(repoRoot);
   const mainAppResolutionByPackage = new Map(
-    policies.map(({ packageName }) => [packageName, resolvePackageSpecifierFromManifest(mainManifestPath, packageName)]),
+    policies.map(({ packageName }) => [
+      packageName,
+      resolvePackageSpecifierFromManifest(mainManifestPath, packageName),
+    ]),
   );
 
   const report = [];
@@ -80,7 +83,10 @@ function collectReport(context, policies) {
         packageName: policy.packageName,
         strategy: policy.strategy,
         status: 'unused',
-        overrideTarget: policy.strategy === 'bundler-override' ? runtimeOverrideTargets.get(policy.packageName) ?? null : null,
+        overrideTarget:
+          policy.strategy === 'bundler-override'
+            ? (runtimeOverrideTargets.get(policy.packageName) ?? null)
+            : null,
         resolutions: [],
       });
       continue;
@@ -104,7 +110,10 @@ function collectReport(context, policies) {
       packageName: policy.packageName,
       strategy: policy.strategy,
       status: policy.strategy === 'bundler-override' ? 'overridden' : 'violation',
-      overrideTarget: policy.strategy === 'bundler-override' ? runtimeOverrideTargets.get(policy.packageName) ?? null : null,
+      overrideTarget:
+        policy.strategy === 'bundler-override'
+          ? (runtimeOverrideTargets.get(policy.packageName) ?? null)
+          : null,
       resolutions: [...uniqueResolutions.entries()].map(([resolution, owners]) => ({
         resolution,
         owners: owners.sort((left, right) => left.localeCompare(right)),
@@ -129,7 +138,9 @@ const unused = report.filter((entry) => entry.status === 'unused');
 const lines = [];
 lines.push('Main external runtime dependency check');
 lines.push('');
-lines.push(`External file packages: ${context.externalPackages.length === 0 ? 'none' : context.externalPackages.map((entry) => entry.name).join(', ')}`);
+lines.push(
+  `External file packages: ${context.externalPackages.length === 0 ? 'none' : context.externalPackages.map((entry) => entry.name).join(', ')}`,
+);
 lines.push('');
 lines.push('Policies');
 for (const policy of policies) {
@@ -144,7 +155,9 @@ if (matched.length === 0) {
   for (const entry of matched) {
     lines.push(`  ${entry.packageName}`);
     for (const resolution of entry.resolutions) {
-      lines.push(`    ${resolution.owners.join(', ')} -> ${relativeFromRepo(resolution.resolution)}`);
+      lines.push(
+        `    ${resolution.owners.join(', ')} -> ${relativeFromRepo(resolution.resolution)}`,
+      );
     }
   }
 }
@@ -160,7 +173,9 @@ if (overrides.length === 0) {
       lines.push(`    override target -> ${relativeFromRepo(entry.overrideTarget)}`);
     }
     for (const resolution of entry.resolutions) {
-      lines.push(`    ${resolution.owners.join(', ')} -> ${path.relative(repoRoot, resolution.resolution).replace(/\\/g, '/')}`);
+      lines.push(
+        `    ${resolution.owners.join(', ')} -> ${path.relative(repoRoot, resolution.resolution).replace(/\\/g, '/')}`,
+      );
     }
   }
 }
@@ -173,7 +188,9 @@ if (violations.length === 0) {
   for (const entry of violations) {
     lines.push(`  ${entry.packageName}`);
     for (const resolution of entry.resolutions) {
-      lines.push(`    ${resolution.owners.join(', ')} -> ${path.relative(repoRoot, resolution.resolution).replace(/\\/g, '/')}`);
+      lines.push(
+        `    ${resolution.owners.join(', ')} -> ${path.relative(repoRoot, resolution.resolution).replace(/\\/g, '/')}`,
+      );
     }
   }
 }

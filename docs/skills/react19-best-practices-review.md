@@ -37,66 +37,66 @@ pnpm typecheck     # TypeScript 类型检查
 
 来源：`eslint-plugin-react-hooks` (`recommended-latest`) + `eslint-plugin-react-compiler`
 
-| 规则 | 级别 | 作用 |
-|---|---|---|
-| `react-hooks/rules-of-hooks` | error | 禁止在条件/循环/回调里调用 hooks |
-| `react-hooks/exhaustive-deps` | error | effect / memo deps 必须完整 |
+| 规则                            | 级别  | 作用                                      |
+| ------------------------------- | ----- | ----------------------------------------- |
+| `react-hooks/rules-of-hooks`    | error | 禁止在条件/循环/回调里调用 hooks          |
+| `react-hooks/exhaustive-deps`   | error | effect / memo deps 必须完整               |
 | `react-compiler/react-compiler` | error | React Compiler 规则（自动 memo 化安全性） |
 
 ### 2. React JSX / DOM 基础安全
 
-| 规则 | 级别 | 作用 |
-|---|---|---|
-| `react/jsx-key` | error | 列表渲染缺少 key |
-| `react/no-array-index-key` | error | 禁止用数组 index 做 key |
-| `react/button-has-type` | error | `<button>` 必须声明 type |
-| `react/jsx-no-comment-textnodes` | error | JSX 中的注释文本 |
-| `react/jsx-no-duplicate-props` | error | 重复 props |
-| `react/jsx-no-constructed-context-values` | error | JSX 中构造 context value |
-| `react/jsx-no-script-url` | error | `javascript:` URL |
-| `react/jsx-no-target-blank` | error | `target="_blank"` 缺少 `rel="noreferrer"` |
-| `react/jsx-no-undef` | error | 未定义变量 |
-| `react/no-children-prop` | error | 用 props.children 代替 children prop |
-| `react/no-danger-with-children` | error | danger + children |
-| `react/no-deprecated` | error | 废弃 API |
-| `react/no-direct-mutation-state` | error | 直接 mutation state |
-| `react/no-find-dom-node` | error | findDOMNode |
-| `react/no-is-mounted` | error | isMounted |
-| `react/no-render-return-value` | error | render 返回值 |
-| `react/no-string-refs` | error | 字符串 refs |
-| `react/no-unknown-property` | error | 未知 DOM 属性 |
+| 规则                                      | 级别  | 作用                                      |
+| ----------------------------------------- | ----- | ----------------------------------------- |
+| `react/jsx-key`                           | error | 列表渲染缺少 key                          |
+| `react/no-array-index-key`                | error | 禁止用数组 index 做 key                   |
+| `react/button-has-type`                   | error | `<button>` 必须声明 type                  |
+| `react/jsx-no-comment-textnodes`          | error | JSX 中的注释文本                          |
+| `react/jsx-no-duplicate-props`            | error | 重复 props                                |
+| `react/jsx-no-constructed-context-values` | error | JSX 中构造 context value                  |
+| `react/jsx-no-script-url`                 | error | `javascript:` URL                         |
+| `react/jsx-no-target-blank`               | error | `target="_blank"` 缺少 `rel="noreferrer"` |
+| `react/jsx-no-undef`                      | error | 未定义变量                                |
+| `react/no-children-prop`                  | error | 用 props.children 代替 children prop      |
+| `react/no-danger-with-children`           | error | danger + children                         |
+| `react/no-deprecated`                     | error | 废弃 API                                  |
+| `react/no-direct-mutation-state`          | error | 直接 mutation state                       |
+| `react/no-find-dom-node`                  | error | findDOMNode                               |
+| `react/no-is-mounted`                     | error | isMounted                                 |
+| `react/no-render-return-value`            | error | render 返回值                             |
+| `react/no-string-refs`                    | error | 字符串 refs                               |
+| `react/no-unknown-property`               | error | 未知 DOM 属性                             |
 
 ### 3. React 19 入口保护（restricted imports / properties）
 
-| 规则 | 作用 |
-|---|---|
+| 规则                                                                                      | 作用                                  |
+| ----------------------------------------------------------------------------------------- | ------------------------------------- |
 | `no-restricted-imports` → `react-dom` (render/hydrate/findDOMNode/unmountComponentAtNode) | 必须用 `react-dom/client` 的 root API |
-| `no-restricted-imports` → `react-dom/test-utils` | 用 `@testing-library/react` |
-| `no-restricted-imports` → `react-test-renderer` | 禁止重新引入 |
-| `no-restricted-properties` → `ReactDOM.render/hydrate/findDOMNode/unmountComponentAtNode` | 同上 |
-| `no-restricted-properties` → `React.createFactory` | legacy API |
-| `no-new-func` + `no-eval` | 禁止动态代码执行 |
+| `no-restricted-imports` → `react-dom/test-utils`                                          | 用 `@testing-library/react`           |
+| `no-restricted-imports` → `react-test-renderer`                                           | 禁止重新引入                          |
+| `no-restricted-properties` → `ReactDOM.render/hydrate/findDOMNode/unmountComponentAtNode` | 同上                                  |
+| `no-restricted-properties` → `React.createFactory`                                        | legacy API                            |
+| `no-new-func` + `no-eval`                                                                 | 禁止动态代码执行                      |
 
 ### 4. TypeScript / ESLint 基础保护
 
-| 规则 | 级别 | 作用 |
-|---|---|---|
-| `@typescript-eslint/no-unused-vars` | error | 未使用变量（`_` 前缀豁免） |
+| 规则                                | 级别  | 作用                                                      |
+| ----------------------------------- | ----- | --------------------------------------------------------- |
+| `@typescript-eslint/no-unused-vars` | error | 未使用变量（`_` 前缀豁免）                                |
 | `@typescript-eslint/ban-ts-comment` | error | `ts-ignore`/`ts-nocheck` 禁止；`ts-expect-error` 需要说明 |
-| `reportUnusedDisableDirectives` | error | 废弃的 eslint-disable 注释 |
+| `reportUnusedDisableDirectives`     | error | 废弃的 eslint-disable 注释                                |
 
 注意：`@typescript-eslint/no-explicit-any` 是 **off**，这是刻意的——动态加载与注入边界需要合理的宽类型。
 
 ### 5. 工程卫生
 
-| 规则 / 脚本 | 级别 | 作用 |
-|---|---|---|
-| `unicorn/filename-case` (kebab-case) | error | 文件命名统一 kebab-case |
-| `max-lines` (700) | error | 单文件不超过 700 行（不含空行和注释） |
-| `i18next/no-literal-string` (jsx-text-only) | error | JSX 文本必须走 i18n |
-| `react-refresh/only-export-components` | warn | 组件文件不应导出非组件 |
-| `verify-no-src-artifacts.mjs` | CI | src/ 下不能有 .js/.d.ts/.js.map |
-| `check-oversized-code-files.mjs` | CI | >500 行 warn，>700 行 error |
+| 规则 / 脚本                                 | 级别  | 作用                                  |
+| ------------------------------------------- | ----- | ------------------------------------- |
+| `unicorn/filename-case` (kebab-case)        | error | 文件命名统一 kebab-case               |
+| `max-lines` (700)                           | error | 单文件不超过 700 行（不含空行和注释） |
+| `i18next/no-literal-string` (jsx-text-only) | error | JSX 文本必须走 i18n                   |
+| `react-refresh/only-export-components`      | warn  | 组件文件不应导出非组件                |
+| `verify-no-src-artifacts.mjs`               | CI    | src/ 下不能有 .js/.d.ts/.js.map       |
+| `check-oversized-code-files.mjs`            | CI    | >500 行 warn，>700 行 error           |
 
 ### 6. Prettier
 
@@ -107,21 +107,21 @@ pnpm typecheck     # TypeScript 类型检查
 
 ## 已由自动化覆盖，不必重复做人工 review 的问题
 
-| 问题 | 已由什么覆盖 |
-|---|---|
-| Hook 调用位置不对 | `react-hooks/rules-of-hooks` |
-| Effect / memo deps 不完整 | `react-hooks/exhaustive-deps` + React Compiler |
-| 列表缺少 key 或用 index 做 key | `react/jsx-key` + `react/no-array-index-key` |
-| `<button>` 缺少 type | `react/button-has-type` |
-| 使用 legacy React API (findDOMNode, string refs, etc.) | 多条 `react/no-*` 规则 |
-| 用了 `react-dom` 旧入口 | `no-restricted-imports` + `no-restricted-properties` |
-| 用了 `ts-ignore` | `@typescript-eslint/ban-ts-comment` |
-| JSX 文本没走 i18n | `i18next/no-literal-string` |
-| 文件名不符合 kebab-case | `unicorn/filename-case` |
-| 文件超过 700 行 | `max-lines` + `check-oversized-code-files.mjs` |
-| src/ 下混入了 build artifacts | `verify-no-src-artifacts.mjs` |
-| 动态代码执行（eval / new Function） | `no-eval` + `no-new-func` |
-| 废弃的 eslint-disable 注释 | `reportUnusedDisableDirectives` |
+| 问题                                                   | 已由什么覆盖                                         |
+| ------------------------------------------------------ | ---------------------------------------------------- |
+| Hook 调用位置不对                                      | `react-hooks/rules-of-hooks`                         |
+| Effect / memo deps 不完整                              | `react-hooks/exhaustive-deps` + React Compiler       |
+| 列表缺少 key 或用 index 做 key                         | `react/jsx-key` + `react/no-array-index-key`         |
+| `<button>` 缺少 type                                   | `react/button-has-type`                              |
+| 使用 legacy React API (findDOMNode, string refs, etc.) | 多条 `react/no-*` 规则                               |
+| 用了 `react-dom` 旧入口                                | `no-restricted-imports` + `no-restricted-properties` |
+| 用了 `ts-ignore`                                       | `@typescript-eslint/ban-ts-comment`                  |
+| JSX 文本没走 i18n                                      | `i18next/no-literal-string`                          |
+| 文件名不符合 kebab-case                                | `unicorn/filename-case`                              |
+| 文件超过 700 行                                        | `max-lines` + `check-oversized-code-files.mjs`       |
+| src/ 下混入了 build artifacts                          | `verify-no-src-artifacts.mjs`                        |
+| 动态代码执行（eval / new Function）                    | `no-eval` + `no-new-func`                            |
+| 废弃的 eslint-disable 注释                             | `reportUnusedDisableDirectives`                      |
 
 ---
 
@@ -216,11 +216,11 @@ lint 不能判断：
 
 ## 不要默认开启的规则
 
-| 规则 | 原因 |
-|---|---|
+| 规则                                 | 原因                               |
+| ------------------------------------ | ---------------------------------- |
 | `@typescript-eslint/no-explicit-any` | 动态加载与注入边界需要合理的宽类型 |
-| `@typescript-eslint/no-unsafe-*` | 同上，注入边界的 `any` 是有意设计 |
-| `react-hooks/static-components` | `RouteRenderer` 等动态组件需要豁免 |
+| `@typescript-eslint/no-unsafe-*`     | 同上，注入边界的 `any` 是有意设计  |
+| `react-hooks/static-components`      | `RouteRenderer` 等动态组件需要豁免 |
 
 如果某个边界可以收紧（比如从 `any` 收窄到 union type），应该做。但不为了追求静态类型"纯度"而破坏动态注入边界。
 

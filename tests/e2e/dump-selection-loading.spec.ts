@@ -3,7 +3,10 @@ import { test, mockLogin as login } from '@nop-chaos/e2e-shared';
 
 // Requires the flux-prototype dev server (prototype menu '系统管理/产品管理'
 // and the 4177 mock API) — run via `pnpm test:e2e:flux-prototype`.
-test.skip(() => (process.env.PLAYWRIGHT_APP_MODE ?? '') !== 'flux-prototype', 'flux-prototype only');
+test.skip(
+  () => (process.env.PLAYWRIGHT_APP_MODE ?? '') !== 'flux-prototype',
+  'flux-prototype only',
+);
 
 test('header select-all click: loading overlay + requests', async ({ page }) => {
   const requests: string[] = [];
@@ -34,7 +37,9 @@ test('header select-all click: loading overlay + requests', async ({ page }) => 
       return {
         overlay: overlay ? overlay.textContent?.trim().slice(0, 40) : null,
         checked: document
-          .querySelector("[data-slot='crud-table'] thead [data-slot='table-select-column'] [data-slot='checkbox']")
+          .querySelector(
+            "[data-slot='crud-table'] thead [data-slot='table-select-column'] [data-slot='checkbox']",
+          )
           ?.getAttribute('data-checked'),
       };
     });
@@ -44,6 +49,10 @@ test('header select-all click: loading overlay + requests', async ({ page }) => 
   console.log('after click @150ms =', JSON.stringify(await probe()));
   await page.waitForTimeout(600);
   console.log('after click @750ms =', JSON.stringify(await probe()));
-  console.log('requests delta =', requests.length - reqBefore, JSON.stringify(requests.slice(reqBefore)));
+  console.log(
+    'requests delta =',
+    requests.length - reqBefore,
+    JSON.stringify(requests.slice(reqBefore)),
+  );
   expect(true).toBeTruthy();
 });

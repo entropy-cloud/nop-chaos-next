@@ -78,8 +78,8 @@ function collectWorkspacePackages(rootDir) {
     .map((entry) => ({
       ...entry,
       declaredDependencies: collectManifestDependencyNames(entry.manifest),
-      workspaceDependencies: [...collectManifestDependencyNames(entry.manifest)].filter((dependency) =>
-        packageNames.has(dependency),
+      workspaceDependencies: [...collectManifestDependencyNames(entry.manifest)].filter(
+        (dependency) => packageNames.has(dependency),
       ),
     }))
     .sort((left, right) => left.name.localeCompare(right.name));
@@ -221,7 +221,10 @@ export function getWorkspaceDependencyLayers(context, entryNames = [MAIN_APP_NAM
     .sort((left, right) => left.name.localeCompare(right.name));
   const dependents = buildDependentsMap(packages);
   const inDegree = new Map(
-    packages.map((entry) => [entry.name, entry.workspaceDependencies.filter((name) => reachable.has(name)).length]),
+    packages.map((entry) => [
+      entry.name,
+      entry.workspaceDependencies.filter((name) => reachable.has(name)).length,
+    ]),
   );
   const layerByName = new Map(packages.map((entry) => [entry.name, 0]));
   const queue = packages
@@ -320,7 +323,10 @@ export function resolveMainRuntimeOverrideTarget(rootDir = repoRoot, packageName
 
   for (const externalPackage of context.externalPackages) {
     const externalManifestPath = path.join(externalPackage.directory, 'package.json');
-    const externalResolution = resolvePackageSpecifierFromManifest(externalManifestPath, packageName);
+    const externalResolution = resolvePackageSpecifierFromManifest(
+      externalManifestPath,
+      packageName,
+    );
     const externalPackageDirectory = externalResolution
       ? getPackageDirectoryFromResolvedFile(externalResolution, packageName)
       : null;
@@ -332,19 +338,22 @@ export function resolveMainRuntimeOverrideTarget(rootDir = repoRoot, packageName
 
   return (
     [...candidateDirectories].sort(
-      (left, right) => left.split('/').length - right.split('/').length || left.localeCompare(right),
+      (left, right) =>
+        left.split('/').length - right.split('/').length || left.localeCompare(right),
     )[0] ?? null
   );
 }
 
 export function getMainRuntimeOverrideTargets(rootDir = repoRoot) {
   return new Map(
-    MAIN_EXTERNAL_RUNTIME_DEPENDENCY_POLICIES.filter((entry) => entry.strategy === 'bundler-override').map(
-      ({ packageName }) => [packageName, resolveMainRuntimeOverrideTarget(rootDir, packageName)],
-    ),
+    MAIN_EXTERNAL_RUNTIME_DEPENDENCY_POLICIES.filter(
+      (entry) => entry.strategy === 'bundler-override',
+    ).map(({ packageName }) => [
+      packageName,
+      resolveMainRuntimeOverrideTarget(rootDir, packageName),
+    ]),
   );
 }
-
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -382,7 +391,9 @@ function includesAny(id, segments) {
 function getNodeModulePackageName(filePath) {
   const normalizedFilePath = normalizePath(filePath);
   const matches = [
-    ...normalizedFilePath.matchAll(/\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?((?:@[^/]+\/)?[^/]+)/g),
+    ...normalizedFilePath.matchAll(
+      /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?((?:@[^/]+\/)?[^/]+)/g,
+    ),
   ];
   const packageName = matches.at(-1)?.[1];
 
@@ -434,7 +445,14 @@ export function getMainChunkGroupName(filePath, context = createMainPackageConte
     return 'host-flux-runtime';
   }
 
-  if (includesAny(normalizedFilePath, ['/src/config/', '/src/services/', '/src/store/', '/src/styles/'])) {
+  if (
+    includesAny(normalizedFilePath, [
+      '/src/config/',
+      '/src/services/',
+      '/src/store/',
+      '/src/styles/',
+    ])
+  ) {
     return 'host-app-state';
   }
 
@@ -453,7 +471,9 @@ export function getMainChunkGroupName(filePath, context = createMainPackageConte
     return 'page-secondary';
   }
 
-  if (includesAny(normalizedFilePath, ['/src/pages/dashboard/', '/src/components/common/MetricCard'])) {
+  if (
+    includesAny(normalizedFilePath, ['/src/pages/dashboard/', '/src/components/common/MetricCard'])
+  ) {
     return 'page-dashboard';
   }
 

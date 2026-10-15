@@ -19,7 +19,7 @@ When the icon is known at authoring time (e.g. a fixed UI element), import it di
 ```tsx
 import { Settings, Home } from 'lucide-react';
 
-<Settings className="size-4" />
+<Settings className="size-4" />;
 ```
 
 This is idiomatic React. Tree-shaking ensures only the used icons end up in the bundle.
@@ -31,7 +31,7 @@ When the icon name comes from configuration, a backend response, or any runtime 
 ```tsx
 import { renderIcon } from '@nop-chaos/core';
 
-<span>{renderIcon(menuItem.icon)}</span>
+<span>{renderIcon(menuItem.icon)}</span>;
 ```
 
 Do **not** use `import * as LucideIcons` or index into the `icons` map from consumer code. The unified layer handles:

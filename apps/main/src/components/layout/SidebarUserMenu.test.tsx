@@ -9,7 +9,9 @@ const navigateMock = vi.fn();
 const openMock = vi.fn();
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string, options?: Record<string, unknown>) => String(options?.defaultValue ?? key) }),
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) => String(options?.defaultValue ?? key),
+  }),
 }));
 
 vi.mock('react-router-dom', () => ({
@@ -39,14 +41,24 @@ vi.mock('@nop-chaos/ui', () => ({
   DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  DropdownMenuItem: ({ children, onClick, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
+  DropdownMenuItem: ({
+    children,
+    onClick,
+    ...props
+  }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
     <button type="button" onClick={onClick} {...props}>
       {children}
     </button>
   ),
   DropdownMenuLabel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuSeparator: () => <hr />,
-  DropdownMenuTrigger: ({ render, children }: { render: React.ReactNode; children: React.ReactNode }) => (
+  DropdownMenuTrigger: ({
+    render,
+    children,
+  }: {
+    render: React.ReactNode;
+    children: React.ReactNode;
+  }) => (
     <div>
       {render}
       {children}

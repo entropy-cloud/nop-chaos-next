@@ -162,7 +162,9 @@ describe('bootstrapExtensions extension contract', () => {
     // A single extension failing to apply must not reject host startup.
     await expect(bootstrapExtensions()).resolves.toBeDefined();
 
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("Failed to apply extension 'broken'"));
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("Failed to apply extension 'broken'"),
+    );
     expect(registerLanguagesMock).toHaveBeenCalledWith([
       { code: 'fr-FR', labelKey: 'settings.languageOptions.frFR' },
     ]);

@@ -1,10 +1,10 @@
 import { flattenMenus, type MenuItem, type MenuResponse } from '@nop-chaos/shared';
-import { getExtensionDefaultHomePath, resolveExtensionUserMenuItems } from '@nop-chaos/extension-host';
-import { getDefaultHomePath, setCurrentHomePath } from './homePath';
 import {
-  defaultSidebarUserMenuItems,
-  type SidebarUserRouteMenuItem,
-} from './sidebarUserMenu';
+  getExtensionDefaultHomePath,
+  resolveExtensionUserMenuItems,
+} from '@nop-chaos/extension-host';
+import { getDefaultHomePath, setCurrentHomePath } from './homePath';
+import { defaultSidebarUserMenuItems, type SidebarUserRouteMenuItem } from './sidebarUserMenu';
 
 export const routeOnlySystemMenuItems: MenuItem[] = [
   {
@@ -186,7 +186,8 @@ export function mergeBuiltinSystemMenus(menuResponse: MenuResponse): MenuRespons
 }
 
 export function mergeRouteOnlySystemMenus(menuResponse: MenuResponse): MenuResponse {
-  const systemItems = mergeMenuItems(menuResponse.items, routeOnlySystemMenuItems.map(markRouteOnly)) ?? [];
+  const systemItems =
+    mergeMenuItems(menuResponse.items, routeOnlySystemMenuItems.map(markRouteOnly)) ?? [];
 
   return {
     ...menuResponse,

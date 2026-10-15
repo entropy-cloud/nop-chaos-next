@@ -262,7 +262,11 @@ async function run() {
 
     const port = numOption(options.port, 4180);
     const host = strOption(options.host, '127.0.0.1');
-    const cors = !(options.cors === false || options['no-cors'] === true || options['no-cors'] === 'true');
+    const cors = !(
+      options.cors === false ||
+      options['no-cors'] === true ||
+      options['no-cors'] === 'true'
+    );
     const verbose = options.verbose === true || options.verbose === 'true';
 
     const server = await startStaticServer({ dir, port, host, cors, verbose });
@@ -304,13 +308,20 @@ async function run() {
     // `pnpm build --outDir <dir>` argument passthrough in tests).
     const outDir = strOption(options.outDir, strOption(options.out, 'dist'));
     const entry = strOption(options.entry, 'src/index.ts');
-    const minify = !(options.minify === false || options['no-minify'] === true || options['no-minify'] === 'true');
+    const minify = !(
+      options.minify === false ||
+      options['no-minify'] === true ||
+      options['no-minify'] === 'true'
+    );
     const sourcemap = options.sourcemap === true || options.sourcemap === 'true';
 
     const result = await buildExtension({
       id,
       name,
-      version: typeof options.version === 'string' && options.version.length > 0 ? options.version : undefined,
+      version:
+        typeof options.version === 'string' && options.version.length > 0
+          ? options.version
+          : undefined,
       entry,
       root,
       outDir,

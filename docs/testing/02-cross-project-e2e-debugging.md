@@ -21,11 +21,11 @@
 
 **调试下游项目 E2E 时，测试必须访问 nop-chaos-next 前端端口（4173），由 nop-chaos-next 的 Vite proxy 把 API 请求转发到 Java 后端（8080）。绝对不能把测试直接指向后端端口（8080）。**
 
-| ❌ 错误做法 | ✅ 正确做法 |
-|----------|----------|
-| `BASE_URL=http://localhost:8080` | `BASE_URL=http://localhost:4173` |
+| ❌ 错误做法                          | ✅ 正确做法                          |
+| ------------------------------------ | ------------------------------------ |
+| `BASE_URL=http://localhost:8080`     | `BASE_URL=http://localhost:4173`     |
 | `E2E_BASE_URL=http://localhost:8080` | `E2E_BASE_URL=http://localhost:4173` |
-| 让测试访问后端内置前端 | 让测试访问 nop-chaos-next dev server |
+| 让测试访问后端内置前端               | 让测试访问 nop-chaos-next dev server |
 
 **原因**：
 
@@ -75,11 +75,11 @@
 
 ### 端口约定
 
-| 服务 | 默认端口 | 环境变量 | 启动方式 |
-|------|---------|---------|---------|
-| Java 后端 | 8080 | `PORT` | `mvn quarkus:dev` 或 `java -jar` |
-| nop-chaos-next Vite dev | 4173 | `FRONTEND_PORT` | `pnpm dev` 或 `pnpm preview` |
-| nop-chaos-next Vite preview | 4173（strictPort） | — | `pnpm preview` |
+| 服务                        | 默认端口           | 环境变量        | 启动方式                         |
+| --------------------------- | ------------------ | --------------- | -------------------------------- |
+| Java 后端                   | 8080               | `PORT`          | `mvn quarkus:dev` 或 `java -jar` |
+| nop-chaos-next Vite dev     | 4173               | `FRONTEND_PORT` | `pnpm dev` 或 `pnpm preview`     |
+| nop-chaos-next Vite preview | 4173（strictPort） | —               | `pnpm preview`                   |
 
 ### nop-chaos-next Vite proxy 配置
 
@@ -135,14 +135,14 @@ FRONTEND_DEV_MODE=true pnpm --filter nop-auth-e2e exec playwright test -g "创�
 
 ```ts
 const frontendDevMode = process.env.FRONTEND_DEV_MODE === 'true';
-const frontendPort    = parseInt(process.env.FRONTEND_PORT || '4173', 10);
+const frontendPort = parseInt(process.env.FRONTEND_PORT || '4173', 10);
 const nopChaosNextDir = process.env.NOP_CHAOS_NEXT_DIR || '../../../nop-chaos-next';
 
-const baseURL = explicitBaseUrl ?? (
-  frontendDevMode
-    ? `http://localhost:${frontendPort}`   // → 4173 ✅
-    : `http://localhost:${backendPort}`    // → 8080（仅 CI 用）
-);
+const baseURL =
+  explicitBaseUrl ??
+  (frontendDevMode
+    ? `http://localhost:${frontendPort}` // → 4173 ✅
+    : `http://localhost:${backendPort}`); // → 8080（仅 CI 用）
 
 // webServer 启动两个进程：
 // 1. mvn quarkus:dev -Dquarkus.http.port=8080（后端，总是启动）
@@ -178,6 +178,7 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 npx playwright test
 ```
 
 **关键点**：
+
 - **必须用 `-Dquarkus.profile=dev`**：默认 profile 连 MySQL（需要外部数据库且 schema 可能不同步），dev profile 用 H2 内存库（每次启动自动建表，schema 始终最新）
 - **复制到 `/tmp/` 是关键**：从源码目录直接运行 JAR 仍可能被文件监控干扰；复制到临时目录完全隔离
 - JAR 在 `target/quarkus-app/quarkus-run.jar`（Quarkus fast-jar 格式，整个 `quarkus-app/` 目录约 72MB，不能只复制 jar 文件）
@@ -235,11 +236,11 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 npx playwright test
 
 ### 引擎分发现状
 
-| 层 | 现状 | 控制方式 |
-|----|------|---------|
-| 测试侧 DOM 选择器 | 恒为 `FluxAdapter`（`[data-slot]`、`.nop-crud`） | 无需 env（`E2E_ENGINE` 失效） |
-| 后端返回的页面 schema | 必须是 flux JSON | JVM 参数 `-Dnop.web.render-mode=flux`（**schema 页面必需**） |
-| 前端 `RouteRenderer` 分发 | `pageType: 'flux'` → `FluxRouteRenderer`；旧渲染组件菜单落 builtin 兜底 → ServerErrorPage | 由后端菜单决定 |
+| 层                        | 现状                                                                                      | 控制方式                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 测试侧 DOM 选择器         | 恒为 `FluxAdapter`（`[data-slot]`、`.nop-crud`）                                          | 无需 env（`E2E_ENGINE` 失效）                                |
+| 后端返回的页面 schema     | 必须是 flux JSON                                                                          | JVM 参数 `-Dnop.web.render-mode=flux`（**schema 页面必需**） |
+| 前端 `RouteRenderer` 分发 | `pageType: 'flux'` → `FluxRouteRenderer`；旧渲染组件菜单落 builtin 兜底 → ServerErrorPage | 由后端菜单决定                                               |
 
 **关键事实**：后端若仍返回旧渲染模式的 schema（漏掉 `-Dnop.web.render-mode=flux`），前端不会再渲染旧 DOM——旧渲染组件菜单落入 builtin 兜底，schema 页面直接渲染 ServerErrorPage。症状是"菜单可见但页面报服务器错误"，而不是历史上的旧 DOM + 选择器超时。
 
@@ -303,11 +304,11 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 E2E_ENGINE=flux \
 
 跑测试前用 `dumpPageStructure` 诊断（见 §5 Step 4），通过 DOM 标记判断：
 
-| 信号 | 含义 |
-|------|------|
-| `fluxSlotCount > 0` | ✅ 页面由 Flux 渲染，可跑 FluxAdapter 测试（本仓库前端恒满足；`fluxSlotCount === 0` 说明落了 ServerErrorPage） |
-| 旧引擎 DOM 类计数 > 0 且 `fluxSlotCount === 0`（对本仓库 4173 前端） | ❌ 后端没切 render-mode。检查 java/mvn 命令是否漏了 `-Dnop.web.render-mode=flux` |
-| 两者都为 0 | ❌ 页面根本没渲染（路由/登录/菜单问题） |
+| 信号                                                                 | 含义                                                                                                           |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `fluxSlotCount > 0`                                                  | ✅ 页面由 Flux 渲染，可跑 FluxAdapter 测试（本仓库前端恒满足；`fluxSlotCount === 0` 说明落了 ServerErrorPage） |
+| 旧引擎 DOM 类计数 > 0 且 `fluxSlotCount === 0`（对本仓库 4173 前端） | ❌ 后端没切 render-mode。检查 java/mvn 命令是否漏了 `-Dnop.web.render-mode=flux`                               |
+| 两者都为 0                                                           | ❌ 页面根本没渲染（路由/登录/菜单问题）                                                                        |
 
 也可直接在浏览器 DevTools 跑：`document.querySelectorAll('[data-slot]').length`（本仓库前端应 > 0；为 0 且页面报服务器错误即后端未切 render-mode）。
 
@@ -347,17 +348,17 @@ SKIP_WEBSERVER=true BASE_URL=http://localhost:4173 npx playwright test
 
 ## 4. 环境变量速查表
 
-| 变量 | 作用 | 推荐值（本地调试） |
-|------|------|-------------------|
-| `FRONTEND_DEV_MODE` | 让下游 playwright config 自动启动 nop-chaos-next | `true` |
-| `FRONTEND_PORT` | nop-chaos-next 前端端口 | `4173`（默认） |
-| `BASE_URL` | Playwright baseURL（优先级最高） | `http://localhost:4173` |
-| `SKIP_WEBSERVER` | 跳过 playwright.config.ts 里的 webServer 自动启动 | `true`（手动启动时） |
-| `PORT` | Java 后端端口 | `8080`（nop-entropy）/ `8011`（nop-app-erp） |
-| `BACKEND_TIMEOUT` | 后端启动超时（毫秒） | `120000` |
-| `NOP_CHAOS_NEXT_DIR` | nop-chaos-next 源码目录（相对路径） | `../../../nop-chaos-next` |
-| `E2E_ENGINE` | 历史引擎选择（已失效） | 恒为 `flux`（host 为 flux 单引擎，env 保留仅为兼容） |
-| `E2E_USER` / `E2E_PASSWORD` | 登录凭据 | `nop` / `123`（默认） |
+| 变量                        | 作用                                              | 推荐值（本地调试）                                   |
+| --------------------------- | ------------------------------------------------- | ---------------------------------------------------- |
+| `FRONTEND_DEV_MODE`         | 让下游 playwright config 自动启动 nop-chaos-next  | `true`                                               |
+| `FRONTEND_PORT`             | nop-chaos-next 前端端口                           | `4173`（默认）                                       |
+| `BASE_URL`                  | Playwright baseURL（优先级最高）                  | `http://localhost:4173`                              |
+| `SKIP_WEBSERVER`            | 跳过 playwright.config.ts 里的 webServer 自动启动 | `true`（手动启动时）                                 |
+| `PORT`                      | Java 后端端口                                     | `8080`（nop-entropy）/ `8011`（nop-app-erp）         |
+| `BACKEND_TIMEOUT`           | 后端启动超时（毫秒）                              | `120000`                                             |
+| `NOP_CHAOS_NEXT_DIR`        | nop-chaos-next 源码目录（相对路径）               | `../../../nop-chaos-next`                            |
+| `E2E_ENGINE`                | 历史引擎选择（已失效）                            | 恒为 `flux`（host 为 flux 单引擎，env 保留仅为兼容） |
+| `E2E_USER` / `E2E_PASSWORD` | 登录凭据                                          | `nop` / `123`（默认）                                |
 
 ### 优先级
 
@@ -373,10 +374,10 @@ BASE_URL (env)  >  playwright.config.ts 计算值
 
 除上面的 env var，java/mvn 命令行还可传 JVM 系统属性（非 env var）：
 
-| 参数 | 作用 | 何时需要 |
-|------|------|---------|
-| `-Dnop.web.render-mode=flux` | 让后端返回 Flux schema | **schema 页面必需**（host 只渲染 flux schema；漏掉时页面渲染 ServerErrorPage）；方式 A 自动注入，方式 B/C 必须手动加（见 §2.5） |
-| `-Dquarkus.profile=dev` | 用 H2 内存库 + 自动建表 | 本地调试总是需要（见 §2 方式 B/C） |
+| 参数                         | 作用                    | 何时需要                                                                                                                        |
+| ---------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `-Dnop.web.render-mode=flux` | 让后端返回 Flux schema  | **schema 页面必需**（host 只渲染 flux schema；漏掉时页面渲染 ServerErrorPage）；方式 A 自动注入，方式 B/C 必须手动加（见 §2.5） |
+| `-Dquarkus.profile=dev`      | 用 H2 内存库 + 自动建表 | 本地调试总是需要（见 §2 方式 B/C）                                                                                              |
 
 > ⚠️ 漏掉 `-Dnop.web.render-mode=flux` 是 Flux 模式调试最常见的失败原因：页面没有 flux schema 可渲染，直接落 ServerErrorPage。
 
@@ -418,16 +419,16 @@ curl -s -o /dev/null -w "Proxy: HTTP %{http_code}\n" http://localhost:4173/r/log
 
 **可用函数**（全部从 `@nop-chaos/e2e-shared` 导出）：
 
-| 函数 | 用途 |
-|------|------|
-| `dumpEnv(page)` | 读取 Vite 模式（dev/prod）和已知 env vars |
-| `dumpAuthState(page)` | 读取 React auth store 状态（token、user、isAuthenticated） |
-| `probeRpc(page, endpoint, payload?)` | 从浏览器上下文调用单个 RPC，返回 status/duration/body |
-| `probeProxy(page, path)` | 探测 proxy 路径可达性（GET 请求） |
-| `dumpMenuConfig(page)` | 抓取菜单配置，识别来源（mock/backend/prototype） |
-| `dumpPageStructure(page)` | 扫描页面语义结构（forms/tables/dialogs/buttons），用 name/aria-label/caption 标识 |
-| `diagnose(page, options?)` | 一键运行全套诊断，返回结构化 `DiagnosticReport` |
-| `formatReport(report)` | 把 `DiagnosticReport` 格式化成可读文本 |
+| 函数                                 | 用途                                                                              |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| `dumpEnv(page)`                      | 读取 Vite 模式（dev/prod）和已知 env vars                                         |
+| `dumpAuthState(page)`                | 读取 React auth store 状态（token、user、isAuthenticated）                        |
+| `probeRpc(page, endpoint, payload?)` | 从浏览器上下文调用单个 RPC，返回 status/duration/body                             |
+| `probeProxy(page, path)`             | 探测 proxy 路径可达性（GET 请求）                                                 |
+| `dumpMenuConfig(page)`               | 抓取菜单配置，识别来源（mock/backend/prototype）                                  |
+| `dumpPageStructure(page)`            | 扫描页面语义结构（forms/tables/dialogs/buttons），用 name/aria-label/caption 标识 |
+| `diagnose(page, options?)`           | 一键运行全套诊断，返回结构化 `DiagnosticReport`                                   |
+| `formatReport(report)`               | 把 `DiagnosticReport` 格式化成可读文本                                            |
 
 **典型用法**——在目标项目写一个临时诊断 spec：
 
@@ -441,7 +442,9 @@ test('diagnose environment', async ({ page }) => {
 
   // 单独探测某个 RPC
   const loginProbe = await probeRpc(page, 'LoginApi__login', {
-    loginType: 1, principalId: 'nop', principalSecret: '123',
+    loginType: 1,
+    principalId: 'nop',
+    principalSecret: '123',
   });
   console.log('Login RPC:', loginProbe.status, loginProbe.durationMs + 'ms');
 
@@ -466,16 +469,16 @@ test('diagnose environment', async ({ page }) => {
 
 **诊断的判断逻辑**：
 
-| 现象 | 可能原因 |
-|------|---------|
-| proxy 全部 `reachable: false` | Vite dev server 没启动或 proxy target 端口错误 |
-| proxy reachable 但 status=404 | proxy path 不匹配 vite.config.ts 配置 |
-| RPC `ok: true` 但 auth `isAuthenticated: false` | 前端 axios 客户端有问题（interceptor/token 逻辑），直接 fetch 正常 |
-| Menu source 是 `mock` | `VITE_ENABLE_MOCK=true`，前端用 mock 菜单，不会访问后端 |
-| Menu source 是 `empty` | 登录失败或 token 没设置到 React auth store |
-| Page Structure `has404: true` | 路由不存在或菜单未加载 |
-| 旧引擎 DOM 类计数 > 0 | 页面由旧渲染引擎渲染（仅可能出现在后端内置前端，非本仓库 4173 前端） |
-| fluxSlotCount > 0 | 页面用 Flux 引擎渲染 |
+| 现象                                            | 可能原因                                                             |
+| ----------------------------------------------- | -------------------------------------------------------------------- |
+| proxy 全部 `reachable: false`                   | Vite dev server 没启动或 proxy target 端口错误                       |
+| proxy reachable 但 status=404                   | proxy path 不匹配 vite.config.ts 配置                                |
+| RPC `ok: true` 但 auth `isAuthenticated: false` | 前端 axios 客户端有问题（interceptor/token 逻辑），直接 fetch 正常   |
+| Menu source 是 `mock`                           | `VITE_ENABLE_MOCK=true`，前端用 mock 菜单，不会访问后端              |
+| Menu source 是 `empty`                          | 登录失败或 token 没设置到 React auth store                           |
+| Page Structure `has404: true`                   | 路由不存在或菜单未加载                                               |
+| 旧引擎 DOM 类计数 > 0                           | 页面由旧渲染引擎渲染（仅可能出现在后端内置前端，非本仓库 4173 前端） |
+| fluxSlotCount > 0                               | 页面用 Flux 引擎渲染                                                 |
 
 ---
 
@@ -514,11 +517,11 @@ test('check network error bodies', async ({ page }) => {
 });
 ```
 
-| 错误码 | 含义 |
-|--------|------|
+| 错误码                                  | 含义                                                        |
+| --------------------------------------- | ----------------------------------------------------------- |
 | `nop.err.graphql.unknown-operation-arg` | 请求带了后端不认识的参数（flux 分页参数名与旧渲染模式不同） |
-| `nop.err.dao.sql.duplicate-key` | 重复键冲突（通常 `ensureDefaultSite` 的重复调用） |
-| `nop.err.commons.text_template` | scope 变量没解析到（如 `${id}` 找不到变量） |
+| `nop.err.dao.sql.duplicate-key`         | 重复键冲突（通常 `ensureDefaultSite` 的重复调用）           |
+| `nop.err.commons.text_template`         | scope 变量没解析到（如 `${id}` 找不到变量）                 |
 
 ### Step 1: 检查页面 schema JSON（flux 模式必做）
 
@@ -547,17 +550,17 @@ test('check page schema', async ({ page }) => {
 
 检查清单：
 
-| 检查项 | 怎么看 | 异常含义 |
-|--------|--------|----------|
-| `schema.type` | `schema.type` 的值 | 应为 `"page"`；若为旧渲染模式的类型值则后端没切 render-mode |
-| 返回值是 HTML 而非 JSON | body 以 `<!DOCTYPE` 开头 | 路由不对，返回了 index.html（前端 SPA fallback） |
-| toolbar buttons 的 onClick | `body[0].toolbar[0].onClick` | action 是否配了 `openDialog`？`args.body` 里有没有 `submitAction`？|
-| operation columns | `body[0].columns` 中 type=operation 的 buttons | 查看/编辑/删除按钮的 onClick 是什么 action？ |
-| query fields | `body[0].queryForm.body` 中字段的 `name` | 搜索表单的 filter 字段名是什么格式（`filter_userName` 还是 `userName`） |
-| 是否存在 `initAction` | form 节点下的 `initAction` 或 `loadAction` | **flux 中表单初始化用 `initAction`，不是 `loadAction`**（旧渲染模式用 `initApi`） |
-| form submit 和 closeSurface | `submitAction > onSubmitSuccess` | 提交成功后是否调用了 `closeSurface` + `refreshNearest`/`refreshSource` |
-| `submitScope: 'surface'` | form 节点上是否有此字段 | 对话框中的 form 必须标此字段，footer 按钮的 `submitForm` 才能找到它 |
-| action 按钮的 `onClick` | toolbar/operation button 节点的 `onClick` | 操作按钮（新增/编辑/删除）是 `openDialog` 还是直接 `ajax`？删除后有 `confirm` 吗？|
+| 检查项                      | 怎么看                                         | 异常含义                                                                           |
+| --------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `schema.type`               | `schema.type` 的值                             | 应为 `"page"`；若为旧渲染模式的类型值则后端没切 render-mode                        |
+| 返回值是 HTML 而非 JSON     | body 以 `<!DOCTYPE` 开头                       | 路由不对，返回了 index.html（前端 SPA fallback）                                   |
+| toolbar buttons 的 onClick  | `body[0].toolbar[0].onClick`                   | action 是否配了 `openDialog`？`args.body` 里有没有 `submitAction`？                |
+| operation columns           | `body[0].columns` 中 type=operation 的 buttons | 查看/编辑/删除按钮的 onClick 是什么 action？                                       |
+| query fields                | `body[0].queryForm.body` 中字段的 `name`       | 搜索表单的 filter 字段名是什么格式（`filter_userName` 还是 `userName`）            |
+| 是否存在 `initAction`       | form 节点下的 `initAction` 或 `loadAction`     | **flux 中表单初始化用 `initAction`，不是 `loadAction`**（旧渲染模式用 `initApi`）  |
+| form submit 和 closeSurface | `submitAction > onSubmitSuccess`               | 提交成功后是否调用了 `closeSurface` + `refreshNearest`/`refreshSource`             |
+| `submitScope: 'surface'`    | form 节点上是否有此字段                        | 对话框中的 form 必须标此字段，footer 按钮的 `submitForm` 才能找到它                |
+| action 按钮的 `onClick`     | toolbar/operation button 节点的 `onClick`      | 操作按钮（新增/编辑/删除）是 `openDialog` 还是直接 `ajax`？删除后有 `confirm` 吗？ |
 
 ### Step 2: 检查 Flux 编译开关
 
@@ -594,6 +597,7 @@ const cellContent = await page.evaluate(() => {
 当 form submit 后 CRUD 不刷新，需要确认 `onSubmitSuccess` 回调是否被调用：
 
 在 flux 中写单元测试验证：
+
 ```ts
 // 见 nop-chaos-flux 中的 surface-lifecycle-hooks 测试
 // 关键是在 openDialog args 中配 onSubmitSuccess，然后验证回调被调用
@@ -605,18 +609,18 @@ const cellContent = await page.evaluate(() => {
 
 ### 判断矩阵
 
-| 信号 | 含义 | 下一步 |
-|------|------|--------|
-| `fluxSlots > 0` 且 `nopCrud > 0` | Flux 渲染正常，选择器该能找到 | 检查测试代码本身（PO 选择器、等待时机） |
-| `fluxSlots > 0` 但 `nopCrud === 0` | Flux 渲染部分启动，CRUD 没出来 | 看 console errors（JS 错误中断了渲染链） |
-| 旧引擎分页 DOM 计数 > 0 | 后端没切 render-mode（仅后端内置前端会出现） | 检查后端 `-Dnop.web.render-mode=flux`（§2.5） |
-| `__NOP_FLUX__` 为 false | Flux 运行时未正确编译 | 检查 vite.config 的 `define` 和 flux tarball 是否正确安装 |
-| `errBoundary > 0` 或 mainHTML 含 `Error` | 渲染崩溃，error boundary 接管 | 看 innerHTML 找崩溃组件/信息 |
-| console 有 `Failed to resolve module "xxx"` | 前端依赖缺失（external 包 host 没装） | 检查 vite.config `external` 策略 + host 是否真的有该包 |
-| console 有 `Calling "require" for "react"` | flux dist 含 CJS polyfill | 见 `docs/bugs/26-flux-tarball-runtime-require-mismatch.md` |
-| `mainHTML` 显示登录页 | 登录/session 失效 | 检查 `login()` 是否真成功、token 是否设置 |
-| RPC 返回 500 + `unknown-operation-arg` | 后端不认识请求参数 | 检查参数名是否匹配（旧渲染模式的 `page` vs flux 的 `offset`/`limit`） |
-| textContent 返回空但 innerHTML 有内容 | React 延迟渲染或 data-binding 未解析 | `waitForTimeout` 加长，或检查数据流是否通畅 |
+| 信号                                        | 含义                                         | 下一步                                                                |
+| ------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
+| `fluxSlots > 0` 且 `nopCrud > 0`            | Flux 渲染正常，选择器该能找到                | 检查测试代码本身（PO 选择器、等待时机）                               |
+| `fluxSlots > 0` 但 `nopCrud === 0`          | Flux 渲染部分启动，CRUD 没出来               | 看 console errors（JS 错误中断了渲染链）                              |
+| 旧引擎分页 DOM 计数 > 0                     | 后端没切 render-mode（仅后端内置前端会出现） | 检查后端 `-Dnop.web.render-mode=flux`（§2.5）                         |
+| `__NOP_FLUX__` 为 false                     | Flux 运行时未正确编译                        | 检查 vite.config 的 `define` 和 flux tarball 是否正确安装             |
+| `errBoundary > 0` 或 mainHTML 含 `Error`    | 渲染崩溃，error boundary 接管                | 看 innerHTML 找崩溃组件/信息                                          |
+| console 有 `Failed to resolve module "xxx"` | 前端依赖缺失（external 包 host 没装）        | 检查 vite.config `external` 策略 + host 是否真的有该包                |
+| console 有 `Calling "require" for "react"`  | flux dist 含 CJS polyfill                    | 见 `docs/bugs/26-flux-tarball-runtime-require-mismatch.md`            |
+| `mainHTML` 显示登录页                       | 登录/session 失效                            | 检查 `login()` 是否真成功、token 是否设置                             |
+| RPC 返回 500 + `unknown-operation-arg`      | 后端不认识请求参数                           | 检查参数名是否匹配（旧渲染模式的 `page` vs flux 的 `offset`/`limit`） |
+| textContent 返回空但 innerHTML 有内容       | React 延迟渲染或 data-binding 未解析         | `waitForTimeout` 加长，或检查数据流是否通畅                           |
 
 ---
 
@@ -664,9 +668,9 @@ const cellContent = await page.evaluate(() => {
 
 ```typescript
 await login(page, { username: 'nop', password: '123' });
-console.log('After login:', page.url());          // → http://localhost:4173/#/... ✅
+console.log('After login:', page.url()); // → http://localhost:4173/#/... ✅
 await page.goto('#/NopAuthUser-main');
-console.log('After goto:', page.url());            // → http://localhost:8080/#/... ❌ 后端！
+console.log('After goto:', page.url()); // → http://localhost:8080/#/... ❌ 后端！
 ```
 
 **修复**：必须设置 `BASE_URL=http://localhost:4173`。仅设 `FRONTEND_DEV_MODE=true` 也可以（它会让 playwright config 把 baseURL 设为 4173），但 `BASE_URL` 更直接。
@@ -733,14 +737,14 @@ npx playwright test tests/auth-user.spec.ts -g "创建新用户" --headed --debu
 
 ## 8. 与本仓库 E2E 的区别
 
-| 维度 | nop-chaos-next（本仓库） | 下游项目（nop-entropy-e2e 等） |
-|------|------------------------|-------------------------------|
-| 后端 | 不需要（Mock 模式） | 必须启动 Java 后端 |
-| 前端 | Playwright 自动启动 Vite preview | 手动启动或 `FRONTEND_DEV_MODE=true` |
-| 默认 baseURL | `http://127.0.0.1:4175` | 4173（dev mode）或 8080（CI mode） |
-| 登录方式 | `MockAuthAdapter`（MSW） | 真实后端登录或 RPC login |
-| 引擎 | 恒 flux（host 单引擎） | nop-entropy / nop-app-erp：需 `-Dnop.web.render-mode=flux`（见 §2.5） |
-| PageObject | `CrudListPage` + `FormDialog` | 同上（共享库）+ 项目专属 PO |
+| 维度         | nop-chaos-next（本仓库）         | 下游项目（nop-entropy-e2e 等）                                        |
+| ------------ | -------------------------------- | --------------------------------------------------------------------- |
+| 后端         | 不需要（Mock 模式）              | 必须启动 Java 后端                                                    |
+| 前端         | Playwright 自动启动 Vite preview | 手动启动或 `FRONTEND_DEV_MODE=true`                                   |
+| 默认 baseURL | `http://127.0.0.1:4175`          | 4173（dev mode）或 8080（CI mode）                                    |
+| 登录方式     | `MockAuthAdapter`（MSW）         | 真实后端登录或 RPC login                                              |
+| 引擎         | 恒 flux（host 单引擎）           | nop-entropy / nop-app-erp：需 `-Dnop.web.render-mode=flux`（见 §2.5） |
+| PageObject   | `CrudListPage` + `FormDialog`    | 同上（共享库）+ 项目专属 PO                                           |
 
 **核心差异**：本仓库用 Mock，下游项目必须接真实后端。下游项目调试时务必走 nop-chaos-next 前端 + Vite proxy 的链路。
 

@@ -35,7 +35,9 @@ describe('themeCss', () => {
     expect(document.documentElement.style.getPropertyValue('--secondary')).toBe(
       'var(--host-secondary)',
     );
-    expect(document.documentElement.style.getPropertyValue('--primary')).toBe('var(--host-primary)');
+    expect(document.documentElement.style.getPropertyValue('--primary')).toBe(
+      'var(--host-primary)',
+    );
   });
 
   it('falls back to default theme when theme not registered', () => {

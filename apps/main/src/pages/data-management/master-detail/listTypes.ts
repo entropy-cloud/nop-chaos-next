@@ -23,9 +23,7 @@ export interface MasterDetailPaginationState {
 }
 
 export interface MasterDetailListState
-  extends MasterDetailFiltersState,
-    MasterDetailSortState,
-    MasterDetailPaginationState {}
+  extends MasterDetailFiltersState, MasterDetailSortState, MasterDetailPaginationState {}
 
 export interface MasterDetailListResult {
   rows: OrderRecord[];

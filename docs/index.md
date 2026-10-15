@@ -19,18 +19,18 @@ This `docs/` tree is the durable memory and routing surface for `nop-chaos-next`
 
 ## Read This First
 
-| If you need to...                                               | Read this first                                       | Then read                                                                    |
-| --------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Understand document ownership and precedence                    | `docs/source-of-truth-and-precedence.md`              | the relevant owner doc                                                       |
-| Understand the current stable project baseline                  | `docs/design/index.md`                                | the relevant file in `docs/design/`                                          |
-| Analyze dependency or bundle issues                             | `docs/skills/README.md`                               | `docs/skills/main-bundle-dependency-governance.md`, then the related scripts |
-| Start or review non-trivial execution                           | `docs/plans/00-plan-authoring-and-execution-guide.md` | the active plan and latest log entry                                         |
-| Understand mission-driven workflow                              | `docs/backlog/e2e-upgrade-roadmap.md`                 | `missions/e2e-upgrade.json`                                                   |
-| Review recent implementation history                            | `docs/logs/index.md`                                  | the latest dated log file                                                    |
-| Develop or debug an extension without host source               | `docs/design/extension-development-guide.md`          | `docs/design/extension-system.md`, `packages/extension-dev/README.md`        |
-| Look up a past subtle regression                                | `docs/bugs/00-bug-fix-note-writing-guide.md`          | the relevant file in `docs/bugs/`                                            |
-| Check build and setup workflow                                  | `docs/references/build-guide.md`                      | the relevant design/spec file                                                |
-| Record or review testing notes                                  | `docs/testing/index.md`                               | the relevant dated testing note                                              |
+| If you need to...                                 | Read this first                                       | Then read                                                                    |
+| ------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Understand document ownership and precedence      | `docs/source-of-truth-and-precedence.md`              | the relevant owner doc                                                       |
+| Understand the current stable project baseline    | `docs/design/index.md`                                | the relevant file in `docs/design/`                                          |
+| Analyze dependency or bundle issues               | `docs/skills/README.md`                               | `docs/skills/main-bundle-dependency-governance.md`, then the related scripts |
+| Start or review non-trivial execution             | `docs/plans/00-plan-authoring-and-execution-guide.md` | the active plan and latest log entry                                         |
+| Understand mission-driven workflow                | `docs/backlog/e2e-upgrade-roadmap.md`                 | `missions/e2e-upgrade.json`                                                  |
+| Review recent implementation history              | `docs/logs/index.md`                                  | the latest dated log file                                                    |
+| Develop or debug an extension without host source | `docs/design/extension-development-guide.md`          | `docs/design/extension-system.md`, `packages/extension-dev/README.md`        |
+| Look up a past subtle regression                  | `docs/bugs/00-bug-fix-note-writing-guide.md`          | the relevant file in `docs/bugs/`                                            |
+| Check build and setup workflow                    | `docs/references/build-guide.md`                      | the relevant design/spec file                                                |
+| Record or review testing notes                    | `docs/testing/index.md`                               | the relevant dated testing note                                              |
 
 ## Directory Roles
 
@@ -50,25 +50,25 @@ This `docs/` tree is the durable memory and routing surface for `nop-chaos-next`
 
 Feature and page design documents. See [`design/index.md`](./design/index.md) for directory purpose and authoring rules.
 
-| Document                                                                                        | Description                            |
-| ----------------------------------------------------------------------------------------------- | -------------------------------------- |
-| [overview.md](./design/overview.md)                                                             | 系统架构总览 — 通用壳顶层设计         |
-| [shell-profiles.md](./design/shell-profiles.md)                                                 | 多客户端形态 profile（web/mobile）    |
-| [dashboard.md](./design/dashboard.md)                                                           | Dashboard page design                  |
-| [ai-workbench.md](./design/ai-workbench.md)                                                     | AI workbench design                    |
-| [flow-editor.md](./design/flow-editor.md)                                                       | Flow editor design                     |
-| [master-detail.md](./design/master-detail.md)                                                   | Master-detail CRUD design              |
-| [layout-settings.md](./design/layout-settings.md)                                               | Layout settings design                 |
-| [extension-system.md](./design/extension-system.md)                                             | Extension system                       |
-| [backend-integration.md](./design/backend-integration.md)                                       | Backend integration guide              |
-| [icon-system.md](./design/icon-system.md)                                                       | Icon system design                     |
-| [submit-concurrency-guard.md](./design/submit-concurrency-guard.md)                             | Submit concurrency guard spec          |
-| [index.md](./design/index.md)                                                                   | Design docs purpose and rules          |
-| [main-bundle-dependency-spec.md](./design/main-bundle-dependency-spec.md)                       | Main app dependency spec               |
-| [package-exports-spec.md](./design/package-exports-spec.md)                                     | Package exports spec                   |
-| [styling-system-specification.md](./design/styling-system-specification.md)                     | Styling system specification           |
-| [e2e-frontend-mode.md](./design/e2e-frontend-mode.md)                                           | E2E 测试前端模式：Vite dev vs nop-web-site JAR |
-| [e2e-shared-infrastructure.md](./design/e2e-shared-infrastructure.md)                           | E2E 测试共享基础设施：PageObject、引擎适配器、代码分发 |
+| Document                                                                    | Description                                            |
+| --------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [overview.md](./design/overview.md)                                         | 系统架构总览 — 通用壳顶层设计                          |
+| [shell-profiles.md](./design/shell-profiles.md)                             | 多客户端形态 profile（web/mobile）                     |
+| [dashboard.md](./design/dashboard.md)                                       | Dashboard page design                                  |
+| [ai-workbench.md](./design/ai-workbench.md)                                 | AI workbench design                                    |
+| [flow-editor.md](./design/flow-editor.md)                                   | Flow editor design                                     |
+| [master-detail.md](./design/master-detail.md)                               | Master-detail CRUD design                              |
+| [layout-settings.md](./design/layout-settings.md)                           | Layout settings design                                 |
+| [extension-system.md](./design/extension-system.md)                         | Extension system                                       |
+| [backend-integration.md](./design/backend-integration.md)                   | Backend integration guide                              |
+| [icon-system.md](./design/icon-system.md)                                   | Icon system design                                     |
+| [submit-concurrency-guard.md](./design/submit-concurrency-guard.md)         | Submit concurrency guard spec                          |
+| [index.md](./design/index.md)                                               | Design docs purpose and rules                          |
+| [main-bundle-dependency-spec.md](./design/main-bundle-dependency-spec.md)   | Main app dependency spec                               |
+| [package-exports-spec.md](./design/package-exports-spec.md)                 | Package exports spec                                   |
+| [styling-system-specification.md](./design/styling-system-specification.md) | Styling system specification                           |
+| [e2e-frontend-mode.md](./design/e2e-frontend-mode.md)                       | E2E 测试前端模式：Vite dev vs nop-web-site JAR         |
+| [e2e-shared-infrastructure.md](./design/e2e-shared-infrastructure.md)       | E2E 测试共享基础设施：PageObject、引擎适配器、代码分发 |
 
 ## References (`references/`)
 
@@ -97,9 +97,9 @@ Reusable analysis and execution methods.
 
 Usage examples and how-to guides.
 
-| Document                                                    | Description              |
-| ----------------------------------------------------------- | ------------------------ |
-| [extension-generator.md](./examples/extension-generator.md) | Extension generator      |
+| Document                                                    | Description         |
+| ----------------------------------------------------------- | ------------------- |
+| [extension-generator.md](./examples/extension-generator.md) | Extension generator |
 
 ## Bugs (`bugs/`)
 
@@ -143,18 +143,18 @@ Development log entries organized by date.
 
 Execution plans with status tracking.
 
-| Document                                                                                     | Description        |
-| -------------------------------------------------------------------------------------------- | ------------------ |
-| [00-plan-authoring-and-execution-guide.md](./plans/00-plan-authoring-and-execution-guide.md) | Plan writing guide |
+| Document                                                                                                               | Description                                                             |
+| ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [00-plan-authoring-and-execution-guide.md](./plans/00-plan-authoring-and-execution-guide.md)                           | Plan writing guide                                                      |
 | [45-plugin-residue-and-runtime-fault-isolation-plan.md](./plans/45-plugin-residue-and-runtime-fault-isolation-plan.md) | 清除 plugin-bridge 残留、扩展故障隔离、bootstrap 幂等契约、顶层错误边界 |
-| [46-governance-gate-wiring-and-docs-drift-plan.md](./plans/46-governance-gate-wiring-and-docs-drift-plan.md) | 四个红门禁接入 CI 与可收敛化、分析器盲区修复、owner doc 漂移修正 |
+| [46-governance-gate-wiring-and-docs-drift-plan.md](./plans/46-governance-gate-wiring-and-docs-drift-plan.md)           | 四个红门禁接入 CI 与可收敛化、分析器盲区修复、owner doc 漂移修正        |
 
 ## Analysis (`analysis/`)
 
 Reusable audit and investigation reports.
 
-| Document                                                                                          | Description                                              |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Document                                                                                              | Description                                                   |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | [2026-10-15-deep-audit-governance/summary.md](./analysis/2026-10-15-deep-audit-governance/summary.md) | 代码 / 架构 / 样式 / 路由 / 扩展 / 测试 / 文档 七维度深度审计 |
 
 ## Input (`input/`)

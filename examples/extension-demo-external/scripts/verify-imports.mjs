@@ -54,7 +54,9 @@ for (const [pkg, expectedExports] of Object.entries(REQUIRED_EXPORTS)) {
     // Verify the tarball is installed by checking node_modules.
     const packageJsonPath = resolve(projectRoot, 'node_modules', pkg, 'package.json');
     if (existsSync(packageJsonPath)) {
-      console.log(`  ⏭ ${label} DOM-only — installed at node_modules/${pkg}/ (verified at TypeScript level only)`);
+      console.log(
+        `  ⏭ ${label} DOM-only — installed at node_modules/${pkg}/ (verified at TypeScript level only)`,
+      );
       totalChecked += 1;
     } else {
       console.error(`  ✗ ${label} not installed: ${packageJsonPath}`);
@@ -76,7 +78,9 @@ for (const [pkg, expectedExports] of Object.entries(REQUIRED_EXPORTS)) {
       console.error(`  ✗ ${label} loaded but missing exports: ${missing.join(', ')}`);
       totalErrors += 1;
     } else {
-      console.log(`  ✓ ${label} ${expectedExports.length > 0 ? `(${expectedExports.length} named exports verified)` : ''}`);
+      console.log(
+        `  ✓ ${label} ${expectedExports.length > 0 ? `(${expectedExports.length} named exports verified)` : ''}`,
+      );
       totalChecked += 1;
     }
 

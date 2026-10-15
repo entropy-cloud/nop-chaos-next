@@ -11,16 +11,14 @@ import {
   setShellRuntimeConfig,
   getShellRuntimeConfig,
   getExtensionDefaultHomePath,
-  getSystemPageComponentId
+  getSystemPageComponentId,
 } from './runtime';
 
 describe('extension-host loadExtensions', () => {
   it('loads extensions from sources', async () => {
     const extension = { id: 'test-ext' };
     const loaded = await loadExtensions({
-      sources: [
-        { id: 'test-ext', load: async () => ({ default: extension }) },
-      ],
+      sources: [{ id: 'test-ext', load: async () => ({ default: extension }) }],
       context: {
         logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
       },
@@ -33,7 +31,11 @@ describe('extension-host loadExtensions', () => {
   it('skips disabled extensions', async () => {
     const loaded = await loadExtensions({
       sources: [
-        { id: 'disabled-ext', load: async () => ({ default: { id: 'disabled-ext' } }), enabled: false },
+        {
+          id: 'disabled-ext',
+          load: async () => ({ default: { id: 'disabled-ext' } }),
+          enabled: false,
+        },
         { id: 'enabled-ext', load: async () => ({ default: { id: 'enabled-ext' } }) },
       ],
       context: {
@@ -49,7 +51,12 @@ describe('extension-host loadExtensions', () => {
     const errorSpy = vi.fn();
     const loaded = await loadExtensions({
       sources: [
-        { id: 'fail-ext', load: async () => { throw new Error('load failed'); } },
+        {
+          id: 'fail-ext',
+          load: async () => {
+            throw new Error('load failed');
+          },
+        },
         { id: 'ok-ext', load: async () => ({ default: { id: 'ok-ext' } }) },
       ],
       context: {
@@ -73,7 +80,9 @@ describe('extension-host loadExtensions', () => {
 
     expect(loaded).toHaveLength(0);
     expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining('Only relative same-origin paths are allowed: https://example.com/extension.js'),
+      expect.stringContaining(
+        'Only relative same-origin paths are allowed: https://example.com/extension.js',
+      ),
     );
   });
 
@@ -122,9 +131,7 @@ describe('extension-host loadExtensions', () => {
   it('resolves extension from mod.extension field', async () => {
     const extension: ShellExtension = { id: 'ext-field' };
     const loaded = await loadExtensions({
-      sources: [
-        { id: 'ext-field', load: async () => ({ extension }) },
-      ],
+      sources: [{ id: 'ext-field', load: async () => ({ extension }) }],
       context: {
         logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
       },
@@ -137,9 +144,7 @@ describe('extension-host loadExtensions', () => {
   it('resolves extension from mod.getExtension function', async () => {
     const extension: ShellExtension = { id: 'getter-ext' };
     const loaded = await loadExtensions({
-      sources: [
-        { id: 'getter-ext', load: async () => ({ getExtension: () => extension }) },
-      ],
+      sources: [{ id: 'getter-ext', load: async () => ({ getExtension: () => extension }) }],
       context: {
         logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
       },
@@ -152,9 +157,7 @@ describe('extension-host loadExtensions', () => {
   it('logs error when module has no valid export', async () => {
     const errorSpy = vi.fn();
     const loaded = await loadExtensions({
-      sources: [
-        { id: 'empty-mod', load: async () => ({}) },
-      ],
+      sources: [{ id: 'empty-mod', load: async () => ({}) }],
       context: {
         logger: { info: vi.fn(), warn: vi.fn(), error: errorSpy },
       },
@@ -167,9 +170,7 @@ describe('extension-host loadExtensions', () => {
   it('calls extension.setup with context', async () => {
     const setup = vi.fn(async () => {});
     const loaded = await loadExtensions({
-      sources: [
-        { id: 'setup-ext', load: async () => ({ default: { id: 'setup-ext', setup } }) },
-      ],
+      sources: [{ id: 'setup-ext', load: async () => ({ default: { id: 'setup-ext', setup } }) }],
       context: {
         logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
       },
@@ -199,7 +200,12 @@ describe('extension-host loadExtensions', () => {
     const errorSpy = vi.fn();
     const loaded = await loadExtensions({
       sources: [
-        { id: 'string-error', load: async () => { throw 'string error'; } },
+        {
+          id: 'string-error',
+          load: async () => {
+            throw 'string error';
+          },
+        },
       ],
       context: {
         logger: { info: vi.fn(), warn: vi.fn(), error: errorSpy },
@@ -213,16 +219,16 @@ describe('extension-host loadExtensions', () => {
   it('normalizes extension that exports object without id', async () => {
     const errorSpy = vi.fn();
     const loaded = await loadExtensions({
-      sources: [
-        { id: 'no-id', load: async () => ({ default: { name: 'missing id' } } as any) },
-      ],
+      sources: [{ id: 'no-id', load: async () => ({ default: { name: 'missing id' } }) as any }],
       context: {
         logger: { info: vi.fn(), warn: vi.fn(), error: errorSpy },
       },
     });
 
     expect(loaded).toHaveLength(0);
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('must export a valid ShellExtension contract'));
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('must export a valid ShellExtension contract'),
+    );
   });
 
   it('resolves extension from async getExtension', async () => {
@@ -266,7 +272,14 @@ describe('extension-host loadExtensions', () => {
   it('rejects invalid supportedLanguages contract', async () => {
     const errorSpy = vi.fn();
     const loaded = await loadExtensions({
-      sources: [{ id: 'bad-languages', load: async () => ({ default: { id: 'bad-languages', supportedLanguages: [{}] } as never }) }],
+      sources: [
+        {
+          id: 'bad-languages',
+          load: async () => ({
+            default: { id: 'bad-languages', supportedLanguages: [{}] } as never,
+          }),
+        },
+      ],
       context: {
         logger: { info: vi.fn(), warn: vi.fn(), error: errorSpy },
       },
@@ -293,7 +306,10 @@ describe('extension-host loadExtensions', () => {
       const errorSpy = vi.fn();
       const loaded = await loadExtensions({
         sources: [
-          { id: 'bad-ext', load: async () => ({ default: { id: 'bad-ext', ...malformed } as never }) },
+          {
+            id: 'bad-ext',
+            load: async () => ({ default: { id: 'bad-ext', ...malformed } as never }),
+          },
           { id: 'ok-ext', load: async () => ({ default: { id: 'ok-ext' } }) },
         ],
         context: {
@@ -403,7 +419,10 @@ describe('extension-host runtime', () => {
       },
     ]);
 
-    const result = mergeExtensionMenus({ home: '/', items: [makeMenuItem({ id: 'home', path: '/home', title: 'Home' })] });
+    const result = mergeExtensionMenus({
+      home: '/',
+      items: [makeMenuItem({ id: 'home', path: '/home', title: 'Home' })],
+    });
     expect(result.items).toHaveLength(1);
     expect(result.items[0].id).toBe('home');
     expect(hasMenuOverride()).toBe(false);
@@ -421,7 +440,10 @@ describe('extension-host runtime', () => {
       },
     ]);
 
-    const result = mergeExtensionMenus({ home: '/', items: [makeMenuItem({ id: 'home', path: '/home', title: 'Home' })] });
+    const result = mergeExtensionMenus({
+      home: '/',
+      items: [makeMenuItem({ id: 'home', path: '/home', title: 'Home' })],
+    });
     expect(result.items).toHaveLength(1);
     expect(result.items[0].id).toBe('home');
     expect(hasMenuOverride()).toBe(false);
@@ -433,7 +455,12 @@ describe('extension-host runtime', () => {
         source: makeSource('legacy'),
         extension: {
           id: 'legacy',
-          app: { name: 'Legacy App', shortName: 'Legacy', logoUrl: '/logo.png', defaultHomePath: '/legacy-home' },
+          app: {
+            name: 'Legacy App',
+            shortName: 'Legacy',
+            logoUrl: '/logo.png',
+            defaultHomePath: '/legacy-home',
+          },
         },
       },
     ];
@@ -680,7 +707,9 @@ describe('extension-host runtime', () => {
         extension: {
           id: 'second',
           order: 10,
-          userMenuItems: [{ id: 'theme', title: 'Visual Theme', override: 'replace', href: '/docs/theme' }],
+          userMenuItems: [
+            { id: 'theme', title: 'Visual Theme', override: 'replace', href: '/docs/theme' },
+          ],
         },
       },
     ]);

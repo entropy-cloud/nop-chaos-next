@@ -10,13 +10,16 @@
 - `C:\can\nop\nop-chaos-next\docs\design\extension-system.md`
 
 补充说明：
+
 - 已检查 React Query 全局配置：`C:\can\nop\nop-chaos-next\apps\main\src\main.tsx`
 - 已检查 401 刷新核心实现：`C:\can\nop\nop-chaos-next\packages\shared\src\http\client.ts`
 - 结论是：核心 client 里有 401 刷新去重，但部分关键调用绕过了这条路径
 
 ### [维度06-01] 会话恢复请求绕过自动 401 刷新，过期 access token 会被直接当成登录失效
+
 - **文件**: `C:\can\nop\nop-chaos-next\apps\main\src\services\authApi.ts:86-95`
 - **证据片段**:
+
 ```ts
 86:   const payload = await ajaxQuery<LegacyUserInfoResponse>(
 87:     '@query:LoginApi__getLoginUserInfo/username:userName,realname:nickName,roles:roleInfos{value:roleId,roleName}',
@@ -29,6 +32,7 @@
 94:     },
 95:   );
 ```
+
 - **严重程度**: P1
 - **问题类别**: 竞态
 - **异步操作**: 启动期 `fetchCurrentUser()` 恢复登录态
@@ -39,11 +43,13 @@
 - **复核状态**: `未复核`
 
 ### [维度06-02] 菜单查询同样绕过 401 刷新去重，关键首屏请求缺少并发恢复能力
+
 - **文件**: `C:\can\nop\nop-chaos-next\apps\main\src\services\menuApi.ts:14-24`
 - **证据片段**:
+
 ```ts
 14:   const token = useAuthStore.getState().token;
-15: 
+15:
 16:   const payload = await ajaxFetch<LegacySiteMapResponse>('/r/SiteMapApi__getSiteMap', {
 17:     method: 'POST',
 18:     withAuth: false,
@@ -54,6 +60,7 @@
 23:         }
 24:       : undefined,
 ```
+
 - **严重程度**: P2
 - **问题类别**: 竞态
 - **异步操作**: React Query 菜单加载 `fetchMenuConfig()`
@@ -64,17 +71,19 @@
 - **复核状态**: `未复核`
 
 ### [维度06-03] useAuthBootstrap 缺少过期结果保护，旧请求可回写覆盖更新后的登录态
+
 - **文件**: `C:\can\nop\nop-chaos-next\apps\main\src\hooks\useAuth.ts:34-49`
 - **证据片段**:
+
 ```ts
 34:     const bootstrap = async () => {
 35:       const state = useAuthStore.getState();
-36: 
+36:
 37:       if (!state.token) {
 38:         state.setBootstrapStatus('anonymous');
 39:         return;
 40:       }
-41: 
+41:
 42:       try {
 43:         state.setBootstrapStatus('pending');
 44:         const currentUser = await fetchCurrentUser(state.token);
@@ -84,6 +93,7 @@
 48:           tokens: state.tokens,
 49:         });
 ```
+
 - **严重程度**: P1
 - **问题类别**: 竞态
 - **异步操作**: 启动期用户信息拉取
@@ -94,8 +104,10 @@
 - **复核状态**: `未复核`
 
 ### [维度06-04] 变更成功后的 refetch 被 fire-and-forget，刷新失败会被成功提示掩盖
+
 - **文件**: `C:\can\nop\nop-chaos-next\apps\main\src\pages\flow-editor\index.tsx:43-50`
 - **证据片段**:
+
 ```ts
 43:   const actionMutation = useMutation({
 44:     mutationFn: async (fn: () => Promise<void>) => fn(),
@@ -106,6 +118,7 @@
 49:       toast.error(error instanceof Error ? error.message : t('flowEditor.actionFailed'));
 50:     },
 ```
+
 - **严重程度**: P2
 - **问题类别**: 异常吞掉
 - **异步操作**: 删除/复制/启停后列表刷新
@@ -116,21 +129,24 @@
 - **复核状态**: `未复核`
 
 ### [维度06-05] extension 加载/setup 无超时与取消保护，单个挂死源可无限阻塞宿主启动
+
 - **文件**: `C:\can\nop\nop-chaos-next\packages\extension-host\src\loadExtensions.ts:56-66`
 - **证据片段**:
+
 ```ts
 56:   for (const source of sources.filter((item) => item.enabled !== false)) {
 57:     try {
 58:       const mod = await loadExtensionModule(source)
 59:       const raw = await resolveExtensionExport(mod)
 60:       const extension = normalizeExtension(raw, source)
-61: 
+61:
 62:       await extension.setup?.(context)
 63:       loaded.push({ source, extension })
 64:     } catch (error) {
 65:       const message = error instanceof Error ? error.message : 'Unknown extension load error'
 66:       context.logger.error(`Failed to load extension '${source.id}': ${message}`)
 ```
+
 - **严重程度**: P1
 - **问题类别**: 取消安全
 - **异步操作**: extension `import()` / `load()` / `setup()`
@@ -141,8 +157,10 @@
 - **复核状态**: `未复核`
 
 ### [维度06-06] bootstrapExtensions 的并发去重只在进行中有效，成功后会被重置，重复调用会整套重跑
+
 - **文件**: `C:\can\nop\nop-chaos-next\apps\main\src\extensions\bootstrap.ts:150-186`
 - **证据片段**:
+
 ```ts
 150: export async function bootstrapExtensions(): Promise<LoadedExtension[]> {
 151:   if (bootstrapPromise) {
@@ -152,9 +170,10 @@
 182:   })().finally(() => {
 183:     bootstrapPromise = null
 184:   })
-185: 
+185:
 186:   return bootstrapPromise
 ```
+
 - **严重程度**: P2
 - **问题类别**: 竞态
 - **异步操作**: extension bootstrap 总流程
@@ -165,6 +184,7 @@
 - **复核状态**: `未复核`
 
 ## 检查范围
+
 - `C:\can\nop\nop-chaos-next\apps\main\src\services\**`
 - `C:\can\nop\nop-chaos-next\apps\main\src\**\*.{ts,tsx}` 中的 `async/useQuery/useMutation/fetch/catch`
 - `C:\can\nop\nop-chaos-next\packages\shared\src\http\**`
@@ -173,6 +193,7 @@
 - `C:\can\nop\nop-chaos-next\packages\extension-host\**`
 
 ## 首轮未单列为问题的点
+
 - `C:\can\nop\nop-chaos-next\packages\shared\src\http\client.ts` 已实现并发 401 refresh promise 去重
 - `C:\can\nop\nop-chaos-next\packages\core\src\components\PluginSlot.tsx` 已有插件加载错误态和 10s 超时展示
 - `C:\can\nop\nop-chaos-next\apps\main\src\flux\FluxRouteRenderer.tsx`、`...useFlowEditorState.ts` 已对部分手写异步加载补了 AbortController
@@ -180,8 +201,10 @@
 ## 深挖第 2 轮追加
 
 ### [维度06-07] 主从列表删除后的 refetch 仍是 fire-and-forget，刷新失败会被成功提示掩盖
+
 - **文件**: `apps/main/src/pages/data-management/master-detail/index.tsx:55-63,170-173`
 - **证据片段**:
+
 ```ts
 55:   const deleteMutation = useMutation({
 56:     mutationFn: async (ids: string[]) => {
@@ -193,6 +216,7 @@
 62:       toast.success(t('masterDetail.batchDeleteSuccess'));
 63:     },
 ```
+
 - **严重程度**: P2
 - **问题类别**: 异常吞掉
 - **异步操作**: 批量删除/单行删除后的列表刷新
@@ -203,8 +227,10 @@
 - **复核状态**: `未复核`
 
 ### [维度06-08] 主从详情保存缺少请求归属校验，旧详情页保存结果可在切换到新 id 后回写覆盖
+
 - **文件**: `apps/main/src/pages/data-management/master-detail/[id]/index.tsx:37-41,149-157`
 - **证据片段**:
+
 ```ts
 37:   const { id = '' } = useParams();
 38:   const detailQuery = useQuery({
@@ -212,6 +238,7 @@
 40:     queryFn: () => fetchOrderDetail(id),
 41:   });
 ```
+
 ```ts
 149:   const saveMutation = useMutation({
 150:     mutationFn: saveOrderDetail,
@@ -220,6 +247,7 @@
 153:       setDraft(normalizeOrder(saved));
 154:       setDirtySections({ items: false, addresses: false, logistics: false });
 ```
+
 - **严重程度**: P1
 - **问题类别**: 竞态
 - **异步操作**: 详情页保存 `saveOrderDetail()`
@@ -230,8 +258,10 @@
 - **复核状态**: `未复核`
 
 ### [维度06-09] 流程编辑器保存缺少取消与快照校验，旧流程保存结果可在切换流程后回写污染当前编辑态
+
 - **文件**: `apps/main/src/pages/flow-editor/[id]/useFlowPersistence.ts:18-40`
 - **证据片段**:
+
 ```ts
 18:   const saveSnapshot = useCallback(async () => {
 19:     if (!flowDocument) {
@@ -245,6 +275,7 @@
 39:       setSavedSnapshot(JSON.stringify({ nodes, edges }));
 40:       toast.success(t('flowEditor.editor.saveSuccess'));
 ```
+
 - **严重程度**: P1
 - **问题类别**: 竞态
 - **异步操作**: 编辑页保存快照
@@ -257,8 +288,10 @@
 ## 深挖第 3 轮追加
 
 ### [维度06-10] 主从详情页切换 `id` 时未清空旧草稿，新的详情返回前仍展示并可编辑上一条记录
+
 - **文件**: `apps/main/src/pages/data-management/master-detail/[id]/index.tsx:63-77`
 - **证据片段**:
+
 ```ts
 useEffect(() => {
   if (!detailQuery.data) {
@@ -272,6 +305,7 @@ useEffect(() => {
     if (current && savedSnapshot && hasOrderChanged(current, savedSnapshot)) {
       return current;
 ```
+
 - **严重程度**: P1
 - **问题类别**: 竞态
 - **异步操作**: 路由参数变化后的 `fetchOrderDetail(id)` 详情加载
@@ -282,8 +316,10 @@ useEffect(() => {
 - **复核状态**: `未复核`
 
 ### [维度06-11] 流程编辑页切换 `id` 时未重置旧画布，新流程加载完成前仍可操作上一流程
+
 - **文件**: `apps/main/src/pages/flow-editor/[id]/useFlowEditorState.ts:109-118`
 - **证据片段**:
+
 ```ts
 useEffect(() => {
   const controller = new AbortController();
@@ -295,6 +331,7 @@ useEffect(() => {
         data: node.data as FlowNodeData,
       })) as FlowNode[];
 ```
+
 - **严重程度**: P1
 - **问题类别**: 竞态
 - **异步操作**: 路由参数变化后的 `fetchFlowDetail(id)` 编辑器文档加载
@@ -305,8 +342,10 @@ useEffect(() => {
 - **复核状态**: `未复核`
 
 ### [维度06-12] AI 工作台允许并发流式回复，共享取消引用会导致多次生成互相踩踏
+
 - **文件**: `apps/main/src/pages/ai-workbench/index.tsx:44-47,241-243,301,325`
 - **证据片段**:
+
 ```ts
 const stopStreamRef = useRef(false);
 const streamTimerRef = useRef<number | null>(null);
@@ -316,6 +355,7 @@ const streamAssistantReply = async (sessionId: string, prompt: string) => {
   clearPendingStreamDelay();
   stopStreamRef.current = false;
 ```
+
 - **严重程度**: P1
 - **问题类别**: 取消安全
 - **异步操作**: AI 回复逐字流式生成与停止/重生成控制

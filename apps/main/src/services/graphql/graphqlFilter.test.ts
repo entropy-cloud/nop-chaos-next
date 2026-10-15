@@ -188,7 +188,10 @@ describe('toFilter', () => {
   });
 
   it('ignores non-object options.filter', () => {
-    const result = toFilter({ filter_name: 'test' }, { url: '', filter: 'invalid' as unknown as Record<string, unknown> });
+    const result = toFilter(
+      { filter_name: 'test' },
+      { url: '', filter: 'invalid' as unknown as Record<string, unknown> },
+    );
     expect(result?.$body).toHaveLength(1);
   });
 

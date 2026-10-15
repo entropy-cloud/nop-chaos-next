@@ -78,7 +78,11 @@ describe('resolveIcon', () => {
 
 describe('ant-design icon name mapping', () => {
   it('maps ant-design home variants to a lucide svg', () => {
-    for (const name of ['ant-design:home-outlined', 'ant-design:home-filled', 'ant-design:home-twotone']) {
+    for (const name of [
+      'ant-design:home-outlined',
+      'ant-design:home-filled',
+      'ant-design:home-twotone',
+    ]) {
       const markup = renderToStaticMarkup(renderIcon(name));
 
       expect(markup).toContain('<svg');

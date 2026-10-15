@@ -29,12 +29,12 @@ Target audience:
 
 ## Relationship with NOP Chaos Flux
 
-| Dimension     | NOP Chaos Flux                      | NOP Chaos Next               |
-| ------------- | ----------------------------------- | ---------------------------- |
-| **Purpose**   | Low-code runtime and rendering framework | Frontend application framework and scaffold |
-| **Core**      | Runtime built on seven primitives   | Extension system + Plugin system |
-| **Rendering** | Custom renderer architecture        | Based on the Flux rendering engine |
-| **Use case**  | Platform teams building low-code infrastructure | Business teams building enterprise apps |
+| Dimension     | NOP Chaos Flux                                  | NOP Chaos Next                              |
+| ------------- | ----------------------------------------------- | ------------------------------------------- |
+| **Purpose**   | Low-code runtime and rendering framework        | Frontend application framework and scaffold |
+| **Core**      | Runtime built on seven primitives               | Extension system + Plugin system            |
+| **Rendering** | Custom renderer architecture                    | Based on the Flux rendering engine          |
+| **Use case**  | Platform teams building low-code infrastructure | Business teams building enterprise apps     |
 
 - **Flux** = "How to generate UI from JSON" (low-level runtime)
 - **Next** = "How to build extensible business applications" (application framework)
@@ -107,14 +107,14 @@ Plugins are suited for business pages, workbenches, and admin interfaces that re
 
 The project provides complete business page templates:
 
-| Page             | Description            | Docs                                          |
-| ---------------- | ---------------------- | --------------------------------------------- |
-| Dashboard        | Data overview and stat cards | [Dashboard](docs/01-dashboard.md)             |
-| AI Workbench     | AI-assisted workbench  | [AI Workbench](docs/02-ai-workbench.md)       |
-| Flow Editor      | Flow editor            | [Flow Editor](docs/03-flow-editor.md)         |
-| Master-Detail    | Master-detail CRUD     | [Master-Detail](docs/04-master-detail.md)     |
-| Plugin Management | Plugin management page | [Plugin System](docs/05-plugin-system.md)     |
-| Layout Settings  | Layout settings        | [Layout Settings](docs/06-layout-settings.md) |
+| Page              | Description                  | Docs                                          |
+| ----------------- | ---------------------------- | --------------------------------------------- |
+| Dashboard         | Data overview and stat cards | [Dashboard](docs/01-dashboard.md)             |
+| AI Workbench      | AI-assisted workbench        | [AI Workbench](docs/02-ai-workbench.md)       |
+| Flow Editor       | Flow editor                  | [Flow Editor](docs/03-flow-editor.md)         |
+| Master-Detail     | Master-detail CRUD           | [Master-Detail](docs/04-master-detail.md)     |
+| Plugin Management | Plugin management page       | [Plugin System](docs/05-plugin-system.md)     |
+| Layout Settings   | Layout settings              | [Layout Settings](docs/06-layout-settings.md) |
 
 ## Quick Start
 
@@ -160,8 +160,8 @@ git clone https://gitee.com/canonical-entropy/nop-chaos-flux.git
 git clone <this-repo-url>
 ```
 
-| Scenario | Command |
-| -------- | -------- |
+| Scenario                  | Command                   |
+| ------------------------- | ------------------------- |
 | Update Flux (most common) | `pnpm rebuild:flux:build` |
 
 `pnpm rebuild:flux:build` does it all in one shot: pack upstream → copy `tgz` to `libs/` → sync `ui/theme-tokens/tailwind-preset` source baseline → refresh `file` dependency cache → full `build`.

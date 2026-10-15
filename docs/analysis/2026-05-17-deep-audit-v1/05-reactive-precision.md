@@ -6,11 +6,13 @@
 
 - **文件**: `apps/main/src/App.tsx:20`
 - **证据片段**:
+
 ```typescript
 19:   const themeConfig = useThemeStore((state) => state.themeConfig);
 20:   const plugins = usePluginStore((state) => state.plugins);
 21:   const user = useAuthStore((state) => state.user);
 ```
+
 - **严重程度**: 非问题（selector 已精确到单字段）
 - **订阅位置**: `App()` 组件第 19-21 行
 - **订阅范围**: 分别订阅 `themeConfig`、`plugins`、`user` 三个独立的 store slice
@@ -26,6 +28,7 @@
 
 - **文件**: `apps/main/src/App.tsx:75-113`
 - **证据片段**:
+
 ```typescript
 75:   const pluginBridge = useMemo(
 76:     () => ({
@@ -42,6 +45,7 @@
 108:     [bridgeSnapshot, bridgeStores, location.pathname, navigate, pluginThemeConfig],
 109:   );
 ```
+
 - **严重程度**: P1
 - **订阅位置**: `App()` 组件第 75-113 行
 - **订阅范围**: `pluginBridge` 的 useMemo 依赖了 `location.pathname`
@@ -57,6 +61,7 @@
 
 - **文件**: `apps/main/src/App.tsx:65-73`
 - **证据片段**:
+
 ```typescript
 65:   const bridgeSnapshot = useMemo(
 66:     () => ({
@@ -68,6 +73,7 @@
 72:     [pluginThemeConfig, plugins, user],
 73:   );
 ```
+
 - **严重程度**: P2
 - **订阅位置**: `App()` 组件第 65-73 行
 - **订阅范围**: 整个 `plugins` 数组作为值包含
@@ -83,6 +89,7 @@
 
 - **文件**: `packages/plugin-bridge/src/index.ts:71-79`
 - **证据片段**:
+
 ```typescript
 71: export function usePluginNotifications(): PluginBridgeNotifications {
 72:   return (
@@ -94,6 +101,7 @@
 78:   );
 79: }
 ```
+
 - **严重程度**: P1
 - **订阅位置**: `usePluginNotifications()` hook 定义
 - **订阅范围**: 完全没有订阅，直接同步读取 globalThis 上的 bridge
@@ -109,6 +117,7 @@
 
 - **文件**: `packages/plugin-bridge/src/index.ts:58-65`
 - **证据片段**:
+
 ```typescript
 58: export function usePluginManifest(pluginId: string): PluginManifest | undefined {
 59:   const snapshot = useSyncExternalStore(
@@ -119,6 +128,7 @@
 64:   return snapshot.plugins.find((plugin) => plugin.id === pluginId);
 65: }
 ```
+
 - **严重程度**: P2
 - **订阅位置**: `usePluginManifest` hook
 - **订阅范围**: 订阅整个 bridge store，然后 `.find()` 特定 plugin
@@ -134,6 +144,7 @@
 
 - **文件**: `apps/main/src/pages/flow-editor/[id]/useFlowEditorActions.ts:125-138`
 - **证据片段**:
+
 ```typescript
 125:   const editorActions = useMemo<FlowEditorActions>(
 126:     () => ({
@@ -151,6 +162,7 @@
 138:     [duplicateNode, hoveredEdgeId, hoveredNodeId, openEdgeEditor, openNodeEditor, requestDelete, setSelectedEdgeId, setSelectedNodeId, state],
 139:   );
 ```
+
 - **严重程度**: P2
 - **订阅位置**: FlowEditorPageInner Provider
 - **订阅范围**: Context value 包含 `hoveredNodeId` 和 `hoveredEdgeId`
@@ -181,6 +193,7 @@
 
 - **文件**: `apps/main/src/pages/flow-editor/[id]/useFlowEditorState.ts:181-220`
 - **证据片段**:
+
 ```typescript
 181:   return {
 182:     flowDocument,
@@ -189,6 +202,7 @@
 ...
 220:   };
 ```
+
 - **严重程度**: P2
 - **订阅位置**: `useFlowEditorState()` hook 返回值
 - **订阅范围**: 包含 30+ 字段的对象字面量，每次新引用
@@ -204,10 +218,12 @@
 
 - **文件**: `apps/main/src/pages/flow-editor/[id]/useFlowEditorState.ts:78-79`
 - **证据片段**:
+
 ```typescript
 78:   const dirty =
 79:     initialized && JSON.stringify({ nodes, edges }) !== savedSnapshot;
 ```
+
 - **严重程度**: P2
 - **订阅位置**: `useFlowEditorState()` 第 78-79 行
 - **订阅范围**: 每次渲染都计算的派生值
@@ -258,6 +274,7 @@
 
 - **文件**: `packages/core/src/components/PluginSlot.tsx:31-51`
 - **证据片段**:
+
 ```typescript
 31:   useEffect(() => {
 32:     let active = true;
@@ -268,6 +285,7 @@
 ...
 51:   }, [beforeLoad, url]);
 ```
+
 - **严重程度**: P2
 - **订阅位置**: `PluginSlot` 组件第 31-51 行
 - **建议**: 使用 ref 模式稳定 beforeLoad 引用，effect 只依赖 url
@@ -280,6 +298,7 @@
 
 - **文件**: `packages/core/src/components/TabsBar.tsx:169-199`
 - **证据片段**:
+
 ```typescript
 169:   useEffect(() => {
 ...
@@ -293,6 +312,7 @@
 198:     };
 199:   }, [tabs]);
 ```
+
 - **严重程度**: P2
 - **订阅位置**: `TabsBar` 第 169-199 行
 - **建议**: 事件监听器只在 mount/unmount 设置，tabs 变化只调用 `updateScrollState()`

@@ -26,15 +26,17 @@ vi.mock('react-router-dom', async () => {
 });
 
 vi.mock('../store/tabStore', () => ({
-  useTabStore: (selector: (state: {
-    tabs: typeof tabStoreState.tabs;
-    activePath: string;
-    openTab: typeof mockOpenTab;
-    setActivePath: typeof mockSetActivePath;
-    closeTab: typeof mockCloseTab;
-    closeOtherTabs: typeof mockCloseOtherTabs;
-    closeAllTabs: typeof mockCloseAllTabs;
-  }) => unknown) =>
+  useTabStore: (
+    selector: (state: {
+      tabs: typeof tabStoreState.tabs;
+      activePath: string;
+      openTab: typeof mockOpenTab;
+      setActivePath: typeof mockSetActivePath;
+      closeTab: typeof mockCloseTab;
+      closeOtherTabs: typeof mockCloseOtherTabs;
+      closeAllTabs: typeof mockCloseAllTabs;
+    }) => unknown,
+  ) =>
     selector({
       ...tabStoreState,
       openTab: mockOpenTab,
@@ -81,9 +83,8 @@ describe('useTabManagement', () => {
     setCurrentHomePath('/plugins');
     const hookRef: { current?: ReturnType<typeof useTabManagement> } = {};
 
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      createElement(MemoryRouter, null, children)
-    );
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(MemoryRouter, null, children);
 
     function TestHarness() {
       const value = useTabManagement();

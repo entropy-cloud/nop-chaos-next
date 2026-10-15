@@ -87,13 +87,7 @@ describe('AppShell tab/URL sync', () => {
     initialIndex: number,
     ...children: ReactNode[]
   ) {
-    root.render(
-      createElement(
-        MemoryRouter,
-        { initialEntries, initialIndex },
-        ...children,
-      ),
-    );
+    root.render(createElement(MemoryRouter, { initialEntries, initialIndex }, ...children));
   }
 
   it('syncs activePath to initial location on mount', () => {

@@ -57,19 +57,19 @@ const SHARED_MODULE_NAMES = parseSharedModuleNames();
 
 /** @type {Record<string, string>} */
 const FILE_NAMES = {
-  'react': 'react.mjs',
+  react: 'react.mjs',
   'react-dom': 'react-dom.mjs',
   'react/jsx-dev-runtime': 'react-jsx-dev-runtime.mjs',
   'react/jsx-runtime': 'react-jsx-runtime.mjs',
   'react-router-dom': 'react-router-dom.mjs',
-  'zustand': 'zustand.mjs',
+  zustand: 'zustand.mjs',
   '@tanstack/react-query': 'tanstack-react-query.mjs',
   '@nop-chaos/shared': 'shared.mjs',
   '@nop-chaos/ui': 'ui.mjs',
-  'i18next': 'i18next.mjs',
+  i18next: 'i18next.mjs',
   'react-i18next': 'react-i18next.mjs',
   'lucide-react': 'lucide-react.mjs',
-  'sonner': 'sonner.mjs',
+  sonner: 'sonner.mjs',
   '@nop-chaos/flux': 'flux.mjs',
 };
 
@@ -154,7 +154,7 @@ async function enumerateViaEsbuildProbe(name) {
         continue;
       }
       const asMatch = item.match(/(?:^|\s)as\s+([\w$]+|"[^"]+")$/);
-      const exported = asMatch ? asMatch[1] : item.split(/\s+/).pop() ?? '';
+      const exported = asMatch ? asMatch[1] : (item.split(/\s+/).pop() ?? '');
       const clean = exported.replace(/^"|"$/g, '');
       if (clean && clean !== 'default') {
         names.add(clean);
@@ -208,7 +208,11 @@ async function enumerateExports(name) {
       return Object.keys(mod ?? {});
     } catch (error) {
       const code = /** @type {NodeJS.ErrnoException} */ (error).code;
-      if (code !== 'ERR_REQUIRE_ASYNC_MODULE' && code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED' && code !== 'MODULE_NOT_FOUND') {
+      if (
+        code !== 'ERR_REQUIRE_ASYNC_MODULE' &&
+        code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED' &&
+        code !== 'MODULE_NOT_FOUND'
+      ) {
         throw error;
       }
       // ESM-only entry: resolve the file and import it.

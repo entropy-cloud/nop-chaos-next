@@ -45,10 +45,7 @@ export class LoginPage {
       .first();
     await this.usernameInput.fill(credentials.username);
     await this.passwordInput.fill(credentials.password);
-    await form
-      .locator('button[type="submit"], button:has-text("登录")')
-      .first()
-      .click();
+    await form.locator('button[type="submit"], button:has-text("登录")').first().click();
   }
 
   /** 断言已进入应用（离开登录路由）。 */

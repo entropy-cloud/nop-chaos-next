@@ -68,7 +68,8 @@ describe('tokenManager', () => {
   });
 
   it('refreshAccessToken calls fetcher and stores new tokens', async () => {
-    const { setTokens, setRefreshTokenFetcher, refreshAccessToken, getAccessToken } = await import('./tokenManager');
+    const { setTokens, setRefreshTokenFetcher, refreshAccessToken, getAccessToken } =
+      await import('./tokenManager');
 
     setTokens('old-access', 'refresh-1', 3600, 86400);
 
@@ -157,14 +158,17 @@ describe('tokenManager', () => {
   describe('createTokenStorage - web storage', () => {
     it('creates sessionStorage-based storage', async () => {
       mockConfig.tokenStorage = 'sessionStorage';
-      const { setTokens, getAccessToken, clearTokens, getRefreshToken } = await import('./tokenManager');
+      const { setTokens, getAccessToken, clearTokens, getRefreshToken } =
+        await import('./tokenManager');
 
       const store = new Map<string, string>();
       const mockStorage = {
         getItem: (key: string) => store.get(key) ?? null,
         setItem: (key: string, value: string) => store.set(key, value),
         removeItem: (key: string) => store.delete(key),
-        get length() { return store.size; },
+        get length() {
+          return store.size;
+        },
         clear: () => store.clear(),
         key: () => null,
       };
@@ -187,7 +191,9 @@ describe('tokenManager', () => {
         getItem: (key: string) => store.get(key) ?? null,
         setItem: (key: string, value: string) => store.set(key, value),
         removeItem: (key: string) => store.delete(key),
-        get length() { return store.size; },
+        get length() {
+          return store.size;
+        },
         clear: () => store.clear(),
         key: () => null,
       };
@@ -222,7 +228,9 @@ describe('tokenManager', () => {
         getItem: (key: string) => store.get(key) ?? null,
         setItem: (key: string, value: string) => store.set(key, value),
         removeItem: (key: string) => store.delete(key),
-        get length() { return store.size; },
+        get length() {
+          return store.size;
+        },
         clear: () => store.clear(),
         key: () => null,
       };

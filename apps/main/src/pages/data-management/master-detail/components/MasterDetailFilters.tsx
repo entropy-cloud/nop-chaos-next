@@ -1,5 +1,13 @@
 import { Search } from 'lucide-react';
-import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@nop-chaos/ui';
+import {
+  Button,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@nop-chaos/ui';
 import { useTranslation } from 'react-i18next';
 import type { MasterDetailFiltersState, StatusFilter } from '../listTypes';
 

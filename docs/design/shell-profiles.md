@@ -10,11 +10,11 @@
 
 业务团队可能基于同一套壳能力构建多种客户端形态：
 
-| 形态 | 特征 |
-| --- | --- |
-| **web** | 完整 shell（侧栏 + 标签页 + 内容区），多级菜单导航 |
-| **mobile** | 无 shell chrome，整个页面由单个 JSON schema 全屏渲染 |
-| **kiosk / pos** | 可能只有顶栏 + 单页面，或自定义 chrome 组合 |
+| 形态            | 特征                                                 |
+| --------------- | ---------------------------------------------------- |
+| **web**         | 完整 shell（侧栏 + 标签页 + 内容区），多级菜单导航   |
+| **mobile**      | 无 shell chrome，整个页面由单个 JSON schema 全屏渲染 |
+| **kiosk / pos** | 可能只有顶栏 + 单页面，或自定义 chrome 组合          |
 
 这些形态共享同一份壳代码、同一套渲染引擎、同一个构建产物，只是**加载的菜单配置不同**、**shell 外壳的显示形态不同**。
 
@@ -43,10 +43,10 @@ profile = "web" | "mobile" | "pos" | 任意业务自定义字符串
 
 profile 的影响可拆解为两个独立维度：
 
-| 维度 | 含义 | 控制点 |
-| --- | --- | --- |
-| **配置维度** | 从后端加载哪份菜单 / schema | 传给 `SiteMapApi__getSiteMap` 的 `siteId` |
-| **形态维度** | shell 是否渲染侧栏 / 标签页 / 顶栏 | chrome 模式（`full` / `chromeless`） |
+| 维度         | 含义                               | 控制点                                    |
+| ------------ | ---------------------------------- | ----------------------------------------- |
+| **配置维度** | 从后端加载哪份菜单 / schema        | 传给 `SiteMapApi__getSiteMap` 的 `siteId` |
+| **形态维度** | shell 是否渲染侧栏 / 标签页 / 顶栏 | chrome 模式（`full` / `chromeless`）      |
 
 两者可以独立组合。例如一个 profile 可以是"完整 chrome + mobile 专属菜单"，也可以是"无 chrome + web 菜单"。
 
@@ -58,11 +58,11 @@ profile 的影响可拆解为两个独立维度：
 
 从高到低：
 
-| 优先级 | 来源 | 适用场景 | 说明 |
-| --- | --- | --- | --- |
-| 1 | URL 查询参数 `?profile=mobile` | 开发调试、临时切换 | 最灵活，便于在同一部署上验证不同形态 |
-| 2 | `window.__NOP_SHELL_PROFILE__` | 生产部署 | 由服务端在 HTML 注入，最稳定 |
-| 3 | 默认值 `web` | 兜底 | 不传任何参数时的行为 |
+| 优先级 | 来源                           | 适用场景           | 说明                                 |
+| ------ | ------------------------------ | ------------------ | ------------------------------------ |
+| 1      | URL 查询参数 `?profile=mobile` | 开发调试、临时切换 | 最灵活，便于在同一部署上验证不同形态 |
+| 2      | `window.__NOP_SHELL_PROFILE__` | 生产部署           | 由服务端在 HTML 注入，最稳定         |
+| 3      | 默认值 `web`                   | 兜底               | 不传任何参数时的行为                 |
 
 **优先级设计理由**：
 
@@ -99,11 +99,11 @@ type ShellChromeMode = 'full' | 'chromeless';
 
 默认推导规则：
 
-| ShellProfile 字段 | 默认值 |
-| --- | --- |
-| `name` | 解析得到的 profile 字符串 |
-| `siteId` | 默认等于 `name`（如 profile=`mobile` → siteId=`mobile`） |
-| `chromeMode` | `name === 'web'` 时为 `full`，其余默认 `chromeless` |
+| ShellProfile 字段 | 默认值                                                   |
+| ----------------- | -------------------------------------------------------- |
+| `name`            | 解析得到的 profile 字符串                                |
+| `siteId`          | 默认等于 `name`（如 profile=`mobile` → siteId=`mobile`） |
+| `chromeMode`      | `name === 'web'` 时为 `full`，其余默认 `chromeless`      |
 
 > 默认规则覆盖最常见场景：web 用完整壳，非 web 形态默认无 chrome。如果业务需要"非 web 但保留完整 chrome"，或"web 但无 chrome"，通过 extension 覆盖（见 §5）。
 
@@ -113,10 +113,10 @@ type ShellChromeMode = 'full' | 'chromeless';
 
 ### 4.1 两种模式
 
-| 模式 | 渲染内容 | 适用场景 |
-| --- | --- | --- |
-| `full` | Sidebar + TabsBar + TopBar + 内容区（当前行为） | web 后台、需要多级导航的工作台 |
-| `chromeless` | 仅内容区，全屏渲染 | mobile（整个页面是一个 JSON schema）、kiosk、嵌入式 |
+| 模式         | 渲染内容                                        | 适用场景                                            |
+| ------------ | ----------------------------------------------- | --------------------------------------------------- |
+| `full`       | Sidebar + TabsBar + TopBar + 内容区（当前行为） | web 后台、需要多级导航的工作台                      |
+| `chromeless` | 仅内容区，全屏渲染                              | mobile（整个页面是一个 JSON schema）、kiosk、嵌入式 |
 
 ### 4.2 chromeless 模式的语义
 
@@ -182,7 +182,7 @@ const extension: ShellExtension = {
 ```typescript
 const extension: ShellExtension = {
   id: 'mobile-only-extension',
-  profiles: ['mobile'],  // 只在 mobile profile 下加载
+  profiles: ['mobile'], // 只在 mobile profile 下加载
   // ...
 };
 ```
@@ -210,10 +210,14 @@ profile 解析必须在 extension 加载**之前**完成（因为 extension 自�
 
 ```typescript
 // 改动前
-data: { siteId: 'main' }
+data: {
+  siteId: 'main';
+}
 
 // 改动后
-data: { siteId: getShellProfile().siteId }
+data: {
+  siteId: getShellProfile().siteId;
+}
 ```
 
 后端 `SiteMapApi__getSiteMap` 已支持 `siteId` 参数，只需后端为每个 siteId 准备对应的菜单配置即可。这是本设计能成立的关键前提——**无需后端改动接口契约，只需后端准备不同 siteId 的配置数据**。
@@ -275,11 +279,11 @@ data: { siteId: getShellProfile().siteId }
 
 ### 8.1 为什么用 profile 字符串而非多个 HTML 入口
 
-| 方案 | 评价 |
-| --- | --- |
-| **多 HTML 入口（mobile.html / web.html）** | ❌ 严格来说不是"同一构建产物单入口"；增加构建配置复杂度；Vite 多入口需要额外配置 |
-| **URL hash 路由区分（`/#/mobile/...`）** | ❌ 与现有 HashRouter 路由冲突，profile 不应占用路由命名空间 |
-| **Profile 字符串 + URL 参数 / HTML 注入（本方案）** | ✅ 单入口、可服务端注入、可运行时调试、与现有 extension 注入机制一致 |
+| 方案                                                | 评价                                                                             |
+| --------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **多 HTML 入口（mobile.html / web.html）**          | ❌ 严格来说不是"同一构建产物单入口"；增加构建配置复杂度；Vite 多入口需要额外配置 |
+| **URL hash 路由区分（`/#/mobile/...`）**            | ❌ 与现有 HashRouter 路由冲突，profile 不应占用路由命名空间                      |
+| **Profile 字符串 + URL 参数 / HTML 注入（本方案）** | ✅ 单入口、可服务端注入、可运行时调试、与现有 extension 注入机制一致             |
 
 ### 8.2 为什么 siteId 默认等于 profile name
 
@@ -320,12 +324,12 @@ profile 在 bootstrap 解析后不可变。用户不能在运行时从 web 切�
 
 ### 9.3 与 workspaceFullscreen 的区别
 
-| 特性 | workspaceFullscreen | chromeMode: chromeless |
-| --- | --- | --- |
-| 触发方式 | 用户主动按 F11 / 点击按钮 | bootstrap 时由 profile 决定 |
-| 侧栏是否可恢复 | 是（再按 F11 恢复） | 否（该形态天生无侧栏） |
-| TabsBar 是否保留 | 隐藏 | 隐藏 |
-| 持久化 | 是（layoutStore） | 否（profile 不可变） |
+| 特性             | workspaceFullscreen       | chromeMode: chromeless      |
+| ---------------- | ------------------------- | --------------------------- |
+| 触发方式         | 用户主动按 F11 / 点击按钮 | bootstrap 时由 profile 决定 |
+| 侧栏是否可恢复   | 是（再按 F11 恢复）       | 否（该形态天生无侧栏）      |
+| TabsBar 是否保留 | 隐藏                      | 隐藏                        |
+| 持久化           | 是（layoutStore）         | 否（profile 不可变）        |
 
 两者独立工作，互不干扰。
 
@@ -337,15 +341,15 @@ profile 在 bootstrap 解析后不可变。用户不能在运行时从 web 切�
 
 ## 10. 相关文件
 
-| 文件 | 角色 |
-| --- | --- |
-| `apps/main/src/config/profile.ts`（新增） | profile 解析与缓存 |
-| `apps/main/src/main.tsx` | bootstrap 早期调用 `resolveShellProfile()` |
-| `apps/main/src/services/menuApi.ts` | `siteId` 改为从 profile 读取 |
-| `apps/main/src/router/AppShell.tsx` | 按 `chromeMode` 决定 shell 外壳渲染 |
-| `apps/main/index.html` | 可选：增加 `<!--NOP_SHELL_PROFILE_INJECT-->` 占位 |
-| `packages/shared/src/types/extension.ts` | `ExtensionShellConfig.profiles` 与 `ShellExtension.profiles` 类型 |
-| `apps/main/src/extensions/bootstrap.ts` | extension 按 profile 过滤 |
+| 文件                                      | 角色                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------- |
+| `apps/main/src/config/profile.ts`（新增） | profile 解析与缓存                                                |
+| `apps/main/src/main.tsx`                  | bootstrap 早期调用 `resolveShellProfile()`                        |
+| `apps/main/src/services/menuApi.ts`       | `siteId` 改为从 profile 读取                                      |
+| `apps/main/src/router/AppShell.tsx`       | 按 `chromeMode` 决定 shell 外壳渲染                               |
+| `apps/main/index.html`                    | 可选：增加 `<!--NOP_SHELL_PROFILE_INJECT-->` 占位                 |
+| `packages/shared/src/types/extension.ts`  | `ExtensionShellConfig.profiles` 与 `ShellExtension.profiles` 类型 |
+| `apps/main/src/extensions/bootstrap.ts`   | extension 按 profile 过滤                                         |
 
 ---
 

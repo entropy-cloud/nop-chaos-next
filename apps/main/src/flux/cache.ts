@@ -29,10 +29,9 @@ function trimPageCache() {
   }
 }
 
-export function readPageCache<T>(key: string):
-  | { kind: 'resolved'; value: T }
-  | { kind: 'pending'; promise: Promise<T> }
-  | { kind: 'miss' } {
+export function readPageCache<T>(
+  key: string,
+): { kind: 'resolved'; value: T } | { kind: 'pending'; promise: Promise<T> } | { kind: 'miss' } {
   const entry = pageStore.get(key);
   if (!entry) return { kind: 'miss' };
   pageStore.delete(key);

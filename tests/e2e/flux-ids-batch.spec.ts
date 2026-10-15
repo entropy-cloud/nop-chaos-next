@@ -35,9 +35,7 @@ test('batch delete button sends selected row ids (not empty string)', async ({ p
   await batchButton.click();
 
   // 批量删除请求应携带选中行键 ids=[1,2]（修复前是 ids=['']）
-  await expect
-    .poll(() => requests.length, { timeout: 10_000 })
-    .toBeGreaterThan(0);
+  await expect.poll(() => requests.length, { timeout: 10_000 }).toBeGreaterThan(0);
   const captured = requests[0];
   const allText = `${captured.url} ${captured.body ?? ''}`;
   expect(allText).toContain('1');

@@ -45,11 +45,10 @@ describe('extension-demo production build pipeline', () => {
     // Shell out to a clean build into a scratch directory so the test does
     // not disturb the working tree and does not race with Vitest's own
     // transform pipeline.
-    execFileSync(
-      'pnpm',
-      ['--filter', PROJECT_NAME, 'build', '--outDir', join(workdir, 'dist')],
-      { cwd: PROJECT_ROOT, stdio: 'pipe' },
-    );
+    execFileSync('pnpm', ['--filter', PROJECT_NAME, 'build', '--outDir', join(workdir, 'dist')], {
+      cwd: PROJECT_ROOT,
+      stdio: 'pipe',
+    });
     distRoot = join(workdir, 'dist');
   }, 120_000);
 

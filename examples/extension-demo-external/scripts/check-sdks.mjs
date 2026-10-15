@@ -42,4 +42,6 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-console.log(`[extension-demo-external] All ${requiredTarballs.length} SDK tarballs present in sdks/`);
+console.log(
+  `[extension-demo-external] All ${requiredTarballs.length} SDK tarballs present in sdks/`,
+);

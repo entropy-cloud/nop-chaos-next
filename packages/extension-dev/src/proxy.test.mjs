@@ -118,7 +118,11 @@ describe('startDevInHostProxy', () => {
       startDevInHostProxy({ backend: 'http://127.0.0.1:1', extensions: [], port: 0 }),
     ).rejects.toThrow();
     await expect(
-      startDevInHostProxy({ backend: 'ftp://x', extensions: [{ id: 'x', url: 'http://x' }], port: 0 }),
+      startDevInHostProxy({
+        backend: 'ftp://x',
+        extensions: [{ id: 'x', url: 'http://x' }],
+        port: 0,
+      }),
     ).rejects.toThrow(/backend must be an absolute http\(s\) URL/);
   });
 });

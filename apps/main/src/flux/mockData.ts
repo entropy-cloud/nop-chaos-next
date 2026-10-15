@@ -47,7 +47,11 @@ const STATUS_LABELS: Record<number, string> = { 1: '启用', 0: '禁用' };
 
 // 行形态与后端 NopAuthDept__findList 一致（value:id,label:deptName 映射键）。
 // 必须先于 mockUsers 声明：种子数据的 label 回填要按部门 id 查名称。
-const MOCK_DEPTS: Array<{ id: string; deptName: string; children?: Array<{ id: string; deptName: string; children?: unknown[] }> }> = [
+const MOCK_DEPTS: Array<{
+  id: string;
+  deptName: string;
+  children?: Array<{ id: string; deptName: string; children?: unknown[] }>;
+}> = [
   {
     id: '1',
     deptName: '总公司',
@@ -73,64 +77,169 @@ function applyRowLabels(row: MockUserRow): MockUserRow {
 let userSeq = 100;
 const mockUsers: MockUserRow[] = [
   {
-    id: '1', userId: '1', userName: 'alice', nickName: 'Alice',
-    dept: { deptName: '研发部' }, deptId: '10',
-    gender: 1, gender_label: '男', phone: '13800000001',
-    userType: 1, userType_label: '普通用户', status: 1, status_label: '启用',
-    email: 'alice@example.com', openId: 'open-alice', expireAt: null,
-    changePwdAtLogin: 0, tenantId: '0', tenantId_label: '默认租户',
-    idType: '身份证', idNbr: '110101199001010011', birthday: '1990-01-01',
-    workNo: 'W0001', position: { name: '工程师' }, positionId: 'p1',
-    telephone: '', remark: '标准 CRUD 实测数据', createdBy: 'nop',
-    createTime: '2026-01-01 08:00:00', updatedBy: 'nop', updateTime: '2026-01-02 09:00:00',
+    id: '1',
+    userId: '1',
+    userName: 'alice',
+    nickName: 'Alice',
+    dept: { deptName: '研发部' },
+    deptId: '10',
+    gender: 1,
+    gender_label: '男',
+    phone: '13800000001',
+    userType: 1,
+    userType_label: '普通用户',
+    status: 1,
+    status_label: '启用',
+    email: 'alice@example.com',
+    openId: 'open-alice',
+    expireAt: null,
+    changePwdAtLogin: 0,
+    tenantId: '0',
+    tenantId_label: '默认租户',
+    idType: '身份证',
+    idNbr: '110101199001010011',
+    birthday: '1990-01-01',
+    workNo: 'W0001',
+    position: { name: '工程师' },
+    positionId: 'p1',
+    telephone: '',
+    remark: '标准 CRUD 实测数据',
+    createdBy: 'nop',
+    createTime: '2026-01-01 08:00:00',
+    updatedBy: 'nop',
+    updateTime: '2026-01-02 09:00:00',
   },
   {
-    id: '2', userId: '2', userName: 'bob', nickName: 'Bob',
-    dept: { deptName: '研发部' }, deptId: '10',
-    gender: 2, gender_label: '女', phone: '13800000002',
-    userType: 2, userType_label: '管理员', status: 0, status_label: '禁用',
-    email: 'bob@example.com', openId: 'open-bob', expireAt: null,
-    changePwdAtLogin: 1, tenantId: '0', tenantId_label: '默认租户',
-    idType: '身份证', idNbr: '110101199202020022', birthday: '1992-02-02',
-    workNo: 'W0002', position: { name: '测试' }, positionId: 'p3',
-    telephone: '021-66000002', remark: '', createdBy: 'nop',
-    createTime: '2026-01-03 10:00:00', updatedBy: 'nop', updateTime: '2026-01-04 11:00:00',
+    id: '2',
+    userId: '2',
+    userName: 'bob',
+    nickName: 'Bob',
+    dept: { deptName: '研发部' },
+    deptId: '10',
+    gender: 2,
+    gender_label: '女',
+    phone: '13800000002',
+    userType: 2,
+    userType_label: '管理员',
+    status: 0,
+    status_label: '禁用',
+    email: 'bob@example.com',
+    openId: 'open-bob',
+    expireAt: null,
+    changePwdAtLogin: 1,
+    tenantId: '0',
+    tenantId_label: '默认租户',
+    idType: '身份证',
+    idNbr: '110101199202020022',
+    birthday: '1992-02-02',
+    workNo: 'W0002',
+    position: { name: '测试' },
+    positionId: 'p3',
+    telephone: '021-66000002',
+    remark: '',
+    createdBy: 'nop',
+    createTime: '2026-01-03 10:00:00',
+    updatedBy: 'nop',
+    updateTime: '2026-01-04 11:00:00',
   },
   {
-    id: '3', userId: '3', userName: 'carol', nickName: 'Carol',
-    dept: { deptName: '产品部' }, deptId: '20',
-    gender: 2, gender_label: '女', phone: '13800000003',
-    userType: 1, userType_label: '普通用户', status: 1, status_label: '启用',
-    email: 'carol@example.com', openId: 'open-carol', expireAt: '2027-12-31 23:59:59',
-    changePwdAtLogin: 0, tenantId: '0', tenantId_label: '默认租户',
-    idType: '护照', idNbr: 'E12345678', birthday: '1994-03-03',
-    workNo: 'W0003', position: { name: '产品经理' }, positionId: 'p2',
-    telephone: '', remark: '', createdBy: 'nop',
-    createTime: '2026-01-05 14:00:00', updatedBy: 'nop', updateTime: '2026-01-05 18:00:00',
+    id: '3',
+    userId: '3',
+    userName: 'carol',
+    nickName: 'Carol',
+    dept: { deptName: '产品部' },
+    deptId: '20',
+    gender: 2,
+    gender_label: '女',
+    phone: '13800000003',
+    userType: 1,
+    userType_label: '普通用户',
+    status: 1,
+    status_label: '启用',
+    email: 'carol@example.com',
+    openId: 'open-carol',
+    expireAt: '2027-12-31 23:59:59',
+    changePwdAtLogin: 0,
+    tenantId: '0',
+    tenantId_label: '默认租户',
+    idType: '护照',
+    idNbr: 'E12345678',
+    birthday: '1994-03-03',
+    workNo: 'W0003',
+    position: { name: '产品经理' },
+    positionId: 'p2',
+    telephone: '',
+    remark: '',
+    createdBy: 'nop',
+    createTime: '2026-01-05 14:00:00',
+    updatedBy: 'nop',
+    updateTime: '2026-01-05 18:00:00',
   },
   {
-    id: '4', userId: '4', userName: 'david', nickName: 'David',
-    dept: { deptName: '研发部' }, deptId: '10',
-    gender: 1, gender_label: '男', phone: '13800000004',
-    userType: 1, userType_label: '普通用户', status: 1, status_label: '启用',
-    email: 'david@example.com', openId: 'open-david', expireAt: null,
-    changePwdAtLogin: 0, tenantId: '0', tenantId_label: '默认租户',
-    idType: '', idNbr: '', birthday: null,
-    workNo: 'W0004', position: { name: '工程师' }, positionId: 'p1',
-    telephone: '', remark: '', createdBy: 'nop',
-    createTime: '2026-01-06 09:30:00', updatedBy: 'nop', updateTime: '2026-01-06 09:30:00',
+    id: '4',
+    userId: '4',
+    userName: 'david',
+    nickName: 'David',
+    dept: { deptName: '研发部' },
+    deptId: '10',
+    gender: 1,
+    gender_label: '男',
+    phone: '13800000004',
+    userType: 1,
+    userType_label: '普通用户',
+    status: 1,
+    status_label: '启用',
+    email: 'david@example.com',
+    openId: 'open-david',
+    expireAt: null,
+    changePwdAtLogin: 0,
+    tenantId: '0',
+    tenantId_label: '默认租户',
+    idType: '',
+    idNbr: '',
+    birthday: null,
+    workNo: 'W0004',
+    position: { name: '工程师' },
+    positionId: 'p1',
+    telephone: '',
+    remark: '',
+    createdBy: 'nop',
+    createTime: '2026-01-06 09:30:00',
+    updatedBy: 'nop',
+    updateTime: '2026-01-06 09:30:00',
   },
   {
-    id: '5', userId: '5', userName: 'erin', nickName: 'Erin',
-    dept: { deptName: '产品部' }, deptId: '20',
-    gender: 2, gender_label: '女', phone: '13800000005',
-    userType: 2, userType_label: '管理员', status: 1, status_label: '启用',
-    email: 'erin@example.com', openId: 'open-erin', expireAt: null,
-    changePwdAtLogin: 0, tenantId: '0', tenantId_label: '默认租户',
-    idType: '', idNbr: '', birthday: null,
-    workNo: 'W0005', position: null, positionId: null,
-    telephone: '', remark: '', createdBy: 'nop',
-    createTime: '2026-01-07 16:00:00', updatedBy: 'nop', updateTime: '2026-01-07 16:00:00',
+    id: '5',
+    userId: '5',
+    userName: 'erin',
+    nickName: 'Erin',
+    dept: { deptName: '产品部' },
+    deptId: '20',
+    gender: 2,
+    gender_label: '女',
+    phone: '13800000005',
+    userType: 2,
+    userType_label: '管理员',
+    status: 1,
+    status_label: '启用',
+    email: 'erin@example.com',
+    openId: 'open-erin',
+    expireAt: null,
+    changePwdAtLogin: 0,
+    tenantId: '0',
+    tenantId_label: '默认租户',
+    idType: '',
+    idNbr: '',
+    birthday: null,
+    workNo: 'W0005',
+    position: null,
+    positionId: null,
+    telephone: '',
+    remark: '',
+    createdBy: 'nop',
+    createTime: '2026-01-07 16:00:00',
+    updatedBy: 'nop',
+    updateTime: '2026-01-07 16:00:00',
   },
 ].map((row) => row as MockUserRow);
 
@@ -165,10 +274,13 @@ function ok(data: unknown): ApiResponse<unknown> {
 }
 
 function readPath(row: Record<string, unknown>, path: string): unknown {
-  return path.split('.').reduce<unknown>(
-    (acc, key) => (acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[key] : undefined),
-    row,
-  );
+  return path
+    .split('.')
+    .reduce<unknown>(
+      (acc, key) =>
+        acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[key] : undefined,
+      row,
+    );
 }
 
 interface FilterNode {
@@ -206,7 +318,9 @@ function evalFilter(node: FilterNode | undefined, row: Record<string, unknown>):
 
 function mockFindPage(query: Record<string, unknown> | undefined): ApiResponse<unknown> {
   const filter = query?.filter as FilterNode | undefined;
-  const matched = mockUsers.filter((row) => evalFilter(filter, row as unknown as Record<string, unknown>));
+  const matched = mockUsers.filter((row) =>
+    evalFilter(filter, row as unknown as Record<string, unknown>),
+  );
   const orderBy = query?.orderBy as Array<{ name?: string; desc?: boolean }> | undefined;
   const sorted = orderBy?.length
     ? [...matched].sort((a, b) => {
@@ -249,7 +363,9 @@ function tryMockUserRpc(path: string, body: Record<string, unknown>): ApiRespons
       return mockFindPage(body.query as Record<string, unknown> | undefined);
     case '/r/NopAuthUser__get': {
       const user = findUser(body.id);
-      return user ? ok(user) : { status: -1, msg: '用户不存在', data: null, headers: {} } as ApiResponse<unknown>;
+      return user
+        ? ok(user)
+        : ({ status: -1, msg: '用户不存在', data: null, headers: {} } as ApiResponse<unknown>);
     }
     case '/r/NopAuthUser__save': {
       const data = (body.data ?? {}) as Record<string, unknown>;
@@ -311,7 +427,9 @@ function tryMockUserRpc(path: string, body: Record<string, unknown>): ApiRespons
     case '/r/NopAuthUser__resetUserPassword':
       return ok(null);
     case '/r/NopAuthUser__disableUser': {
-      const user = mockUsers.find((row) => row.userId === String(body.userId) || row.id === String(body.userId));
+      const user = mockUsers.find(
+        (row) => row.userId === String(body.userId) || row.id === String(body.userId),
+      );
       if (user) {
         user.status = 0;
         applyRowLabels(user);
@@ -319,7 +437,9 @@ function tryMockUserRpc(path: string, body: Record<string, unknown>): ApiRespons
       return ok(null);
     }
     case '/r/NopAuthUser__enableUser': {
-      const user = mockUsers.find((row) => row.userId === String(body.userId) || row.id === String(body.userId));
+      const user = mockUsers.find(
+        (row) => row.userId === String(body.userId) || row.id === String(body.userId),
+      );
       if (user) {
         user.status = 1;
         applyRowLabels(user);
@@ -333,7 +453,10 @@ function tryMockUserRpc(path: string, body: Record<string, unknown>): ApiRespons
 
 // 解析 @query:/ /r/: 形式的 flux RPC 并在命中 mock 端点时返回内存数据；
 // 未命中（或非 mock 模式）返回 null，由调用方继续走真实链路。
-export async function tryMockNopRpc(url: string, data?: unknown): Promise<ApiResponse<unknown> | null> {
+export async function tryMockNopRpc(
+  url: string,
+  data?: unknown,
+): Promise<ApiResponse<unknown> | null> {
   if (!isMockEnabled()) return null;
   const resolution = resolveNopRpcUrl(url, data ?? null);
   if (!resolution) return null;
@@ -352,7 +475,9 @@ export async function tryMockNopRpc(url: string, data?: unknown): Promise<ApiRes
   }
 }
 
-export function getMockFluxDict(dictName: string): { name: string; options: Array<{ label: string; value: unknown }> } | null {
+export function getMockFluxDict(
+  dictName: string,
+): { name: string; options: Array<{ label: string; value: unknown }> } | null {
   if (!isMockEnabled()) return null;
   const options = MOCK_FLUX_DICTS[dictName];
   return options ? { name: dictName, options } : null;

@@ -31,7 +31,9 @@ describe('url helpers', () => {
       location: { origin: 'https://example.com' },
     });
 
-    expect(resolveSameOriginPath('/plugins/demo.js').href).toBe('https://example.com/plugins/demo.js');
+    expect(resolveSameOriginPath('/plugins/demo.js').href).toBe(
+      'https://example.com/plugins/demo.js',
+    );
     expect(resolveSameOriginPath('./actions.js', 'https://example.com/schema/page.json').href).toBe(
       'https://example.com/schema/actions.js',
     );

@@ -174,9 +174,7 @@ export async function buildExtension({
     cpSync(publicDir, outAbs, { recursive: true });
   }
 
-  const manifest = JSON.parse(
-    readFileSync(resolve(outAbs, 'extension.json'), 'utf8'),
-  );
+  const manifest = JSON.parse(readFileSync(resolve(outAbs, 'extension.json'), 'utf8'));
 
   return { outDir: outAbs, entryFile: resolve(outAbs, 'assets/index.js'), manifest };
 }

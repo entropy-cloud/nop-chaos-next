@@ -5,12 +5,14 @@
 ## Audit Method
 
 Read through the project's:
+
 1. **Design docs** (`docs/design/`) — What is the intended architecture?
 2. **Recent logs** (`docs/logs/`) — What has been worked on recently?
 3. **Active plans** (`docs/plans/`) — What is currently in progress?
 4. **Source code** — What does the code actually do?
 
 Then ask:
+
 - What is the most likely thing to break in the next release?
 - What assumption, if wrong, would cause the most damage?
 - What technical debt is accumulating silently?

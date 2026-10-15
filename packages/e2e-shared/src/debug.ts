@@ -157,10 +157,7 @@ export async function dumpEnv(page: Page): Promise<EnvDump> {
       'script[type="module"][src*="/src/"], script[type="module"][src*="/@fs/"]',
     );
 
-    const globalEnv =
-      (window as any).__VITE_ENV__ ??
-      (window as any).__ENV__ ??
-      {};
+    const globalEnv = (window as any).__VITE_ENV__ ?? (window as any).__ENV__ ?? {};
 
     const htmlDataset = document.documentElement.dataset;
     const mockFromDom = htmlDataset.mockMode ?? htmlDataset.viteEnableMock;
@@ -170,7 +167,11 @@ export async function dumpEnv(page: Page): Promise<EnvDump> {
 
     return {
       viteEnv,
-      mode: hasBuiltAssets ? 'production' : hasViteClient || hasDevModuleScripts ? 'development' : 'unknown',
+      mode: hasBuiltAssets
+        ? 'production'
+        : hasViteClient || hasDevModuleScripts
+          ? 'development'
+          : 'unknown',
       dev: (hasViteClient || hasDevModuleScripts) && !hasBuiltAssets,
       prod: hasBuiltAssets,
       baseUrl: window.location.origin,
@@ -275,31 +276,28 @@ export async function probeRpc(
  * Use to verify the Vite proxy is forwarding correctly.
  */
 export async function probeProxy(page: Page, path: string): Promise<ProxyProbe> {
-  const result = await page.evaluate(
-    async (path) => {
-      const start = performance.now();
-      try {
-        const resp = await fetch(path, { method: 'GET' });
-        const text = await resp.text();
-        return {
-          path,
-          reachable: true,
-          status: resp.status,
-          durationMs: Math.round(performance.now() - start),
-          bodyPreview: text.slice(0, 200),
-        };
-      } catch (err: any) {
-        return {
-          path,
-          reachable: false,
-          status: 0,
-          durationMs: Math.round(performance.now() - start),
-          bodyPreview: err?.message ?? String(err),
-        };
-      }
-    },
-    path,
-  );
+  const result = await page.evaluate(async (path) => {
+    const start = performance.now();
+    try {
+      const resp = await fetch(path, { method: 'GET' });
+      const text = await resp.text();
+      return {
+        path,
+        reachable: true,
+        status: resp.status,
+        durationMs: Math.round(performance.now() - start),
+        bodyPreview: text.slice(0, 200),
+      };
+    } catch (err: any) {
+      return {
+        path,
+        reachable: false,
+        status: 0,
+        durationMs: Math.round(performance.now() - start),
+        bodyPreview: err?.message ?? String(err),
+      };
+    }
+  }, path);
   return result;
 }
 
@@ -400,9 +398,9 @@ export async function dumpPageStructure(page: Page): Promise<PageStructureDump> 
         table.getAttribute('aria-label') ||
         table.getAttribute('data-entity') ||
         '(unlabeled table)';
-      const headers = Array.from(table.querySelectorAll('thead th, thead [role="columnheader"]')).map(
-        (th) => th.textContent?.trim() ?? '',
-      );
+      const headers = Array.from(
+        table.querySelectorAll('thead th, thead [role="columnheader"]'),
+      ).map((th) => th.textContent?.trim() ?? '');
       const rowCount = table.querySelectorAll('tbody tr').length;
       return {
         identifiedBy: `caption:${caption}`,
@@ -421,13 +419,12 @@ export async function dumpPageStructure(page: Page): Promise<PageStructureDump> 
     const seenDialogs = new Set<Element>();
     const dialogs: PageDialogInfo[] = [];
     for (const sel of dialogSelectors) {
-    for (const el of Array.from(document.querySelectorAll(sel))) {
+      for (const el of Array.from(document.querySelectorAll(sel))) {
         if (seenDialogs.has(el)) continue;
         seenDialogs.add(el);
         const title =
           el.getAttribute('aria-label') ||
-          el.querySelector('[role="title"], [data-slot="dialog-title"]')
-            ?.textContent?.trim() ||
+          el.querySelector('[role="title"], [data-slot="dialog-title"]')?.textContent?.trim() ||
           undefined;
         dialogs.push({
           identifiedBy: title ? `title:${title}` : `selector:${sel}`,
@@ -513,7 +510,8 @@ export async function diagnose(
 
   const menu = await dumpMenuConfig(page);
 
-  const pageStructure = options.includePageStructure === false ? undefined : await dumpPageStructure(page);
+  const pageStructure =
+    options.includePageStructure === false ? undefined : await dumpPageStructure(page);
 
   return {
     timestamp: new Date().toISOString(),
@@ -545,9 +543,13 @@ export function formatReport(report: DiagnosticReport): string {
 
   lines.push('\n--- Auth ---');
   lines.push(`authenticated: ${report.auth.isAuthenticated}`);
-  lines.push(`user: ${report.auth.user?.username ?? '(null)'} (${report.auth.user?.nickname ?? '-'})`);
+  lines.push(
+    `user: ${report.auth.user?.username ?? '(null)'} (${report.auth.user?.nickname ?? '-'})`,
+  );
   lines.push(`token: ${report.auth.tokenPreview}`);
-  lines.push(`storage: LS=[${report.auth.localStorageKeys.join(',')}] SS=[${report.auth.sessionStorageKeys.join(',')}]`);
+  lines.push(
+    `storage: LS=[${report.auth.localStorageKeys.join(',')}] SS=[${report.auth.sessionStorageKeys.join(',')}]`,
+  );
 
   lines.push('\n--- Proxy ---');
   for (const p of report.proxy) {
@@ -558,9 +560,7 @@ export function formatReport(report: DiagnosticReport): string {
 
   lines.push('\n--- RPC ---');
   for (const r of report.rpc) {
-    lines.push(
-      `  ${r.endpoint}: ${r.ok ? '✓' : '✗'} status=${r.status} ${r.durationMs}ms`,
-    );
+    lines.push(`  ${r.endpoint}: ${r.ok ? '✓' : '✗'} status=${r.status} ${r.durationMs}ms`);
     if (r.error) lines.push(`    error: ${r.error}`);
     if (r.dataPreview) lines.push(`    data: ${r.dataPreview.slice(0, 120)}`);
   }
@@ -579,7 +579,9 @@ export function formatReport(report: DiagnosticReport): string {
     lines.push(`data-slot count: ${ps.fluxSlotCount}`);
     lines.push(`forms: ${ps.forms.length}`);
     for (const f of ps.forms) {
-      lines.push(`  form name=${f.name ?? '(none)'} fields=${f.fields.map((x) => x.name).join(',')}`);
+      lines.push(
+        `  form name=${f.name ?? '(none)'} fields=${f.fields.map((x) => x.name).join(',')}`,
+      );
     }
     lines.push(`tables: ${ps.tables.length}`);
     for (const t of ps.tables) {
@@ -679,9 +681,12 @@ export async function dumpFluxDebug(page: Page): Promise<FluxDebugDump> {
       entryCount: entries.length,
       entries,
       errors: entries.filter(
-        (e: FluxDebugEntryDump) => e.phase === 'error' || (e.phase === 'notify' && e.level === 'error'),
+        (e: FluxDebugEntryDump) =>
+          e.phase === 'error' || (e.phase === 'notify' && e.level === 'error'),
       ),
-      requests: entries.filter((e: FluxDebugEntryDump) => e.phase === 'request' || e.phase === 'response'),
+      requests: entries.filter(
+        (e: FluxDebugEntryDump) => e.phase === 'request' || e.phase === 'response',
+      ),
     };
   });
 }
@@ -689,10 +694,7 @@ export async function dumpFluxDebug(page: Page): Promise<FluxDebugDump> {
 /**
  * 按 URL 片段过滤 flux 调试记录（如 'NopAuthResource__update'）。
  */
-export async function dumpFluxDebugFor(
-  page: Page,
-  urlFragment: string,
-): Promise<FluxDebugDump> {
+export async function dumpFluxDebugFor(page: Page, urlFragment: string): Promise<FluxDebugDump> {
   const dump = await dumpFluxDebug(page);
   return {
     ...dump,

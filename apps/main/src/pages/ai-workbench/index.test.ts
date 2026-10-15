@@ -89,7 +89,13 @@ vi.mock('./components/ContextPanel', () => ({
 }));
 
 vi.mock('./components/SessionSidebar', () => ({
-  SessionSidebar: ({ filteredSessions, setActiveSessionId }: { filteredSessions: Array<{ id: string; title: string; messages: Array<{ content: string }> }>; setActiveSessionId: (sessionId: string) => void }) =>
+  SessionSidebar: ({
+    filteredSessions,
+    setActiveSessionId,
+  }: {
+    filteredSessions: Array<{ id: string; title: string; messages: Array<{ content: string }> }>;
+    setActiveSessionId: (sessionId: string) => void;
+  }) =>
     h(
       'div',
       null,
@@ -106,7 +112,11 @@ vi.mock('./components/SessionSidebar', () => ({
             },
             session.title,
           ),
-          h('span', { 'data-testid': `session-last-${session.id}` }, session.messages.at(-1)?.content ?? ''),
+          h(
+            'span',
+            { 'data-testid': `session-last-${session.id}` },
+            session.messages.at(-1)?.content ?? '',
+          ),
         ),
       ),
     ),
@@ -137,7 +147,9 @@ vi.mock('./components/ConversationPanel', () => ({
       h(
         'div',
         { 'data-testid': 'active-session-messages' },
-        (activeSession?.messages ?? []).map((message) => `${message.role}:${message.content}`).join('|'),
+        (activeSession?.messages ?? [])
+          .map((message) => `${message.role}:${message.content}`)
+          .join('|'),
       ),
       h('div', { 'data-testid': 'streaming-state' }, String(streaming)),
       h('textarea', {
@@ -206,7 +218,9 @@ describe('AIWorkbenchPage lifecycle', () => {
       root.render(h(AIWorkbenchPage));
     });
 
-    const draftInput = container.querySelector('[data-testid="draft-input"]') as HTMLTextAreaElement;
+    const draftInput = container.querySelector(
+      '[data-testid="draft-input"]',
+    ) as HTMLTextAreaElement;
     const sendButton = container.querySelector('[data-testid="send-message"]') as HTMLButtonElement;
 
     await act(async () => {
@@ -219,7 +233,9 @@ describe('AIWorkbenchPage lifecycle', () => {
       await vi.advanceTimersByTimeAsync(24);
     });
 
-    const streamedBeforeSwitch = container.querySelector('[data-testid="session-last-session-1"]')?.textContent;
+    const streamedBeforeSwitch = container.querySelector(
+      '[data-testid="session-last-session-1"]',
+    )?.textContent;
 
     await act(async () => {
       container
@@ -227,7 +243,9 @@ describe('AIWorkbenchPage lifecycle', () => {
         ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
-    expect(container.querySelector('[data-testid="active-session-id"]')?.textContent).toBe('session-2');
+    expect(container.querySelector('[data-testid="active-session-id"]')?.textContent).toBe(
+      'session-2',
+    );
     expect(container.querySelector('[data-testid="streaming-state"]')?.textContent).toBe('false');
 
     await act(async () => {
@@ -245,7 +263,9 @@ describe('AIWorkbenchPage lifecycle', () => {
       root.render(h(AIWorkbenchPage));
     });
 
-    const draftInput = container.querySelector('[data-testid="draft-input"]') as HTMLTextAreaElement;
+    const draftInput = container.querySelector(
+      '[data-testid="draft-input"]',
+    ) as HTMLTextAreaElement;
 
     await act(async () => {
       draftInput.value = 'Stop midway';
@@ -259,7 +279,9 @@ describe('AIWorkbenchPage lifecycle', () => {
       await vi.advanceTimersByTimeAsync(12);
     });
 
-    const streamedBeforeStop = container.querySelector('[data-testid="session-last-session-1"]')?.textContent;
+    const streamedBeforeStop = container.querySelector(
+      '[data-testid="session-last-session-1"]',
+    )?.textContent;
 
     await act(async () => {
       container
@@ -285,7 +307,9 @@ describe('AIWorkbenchPage lifecycle', () => {
       root.render(h(AIWorkbenchPage));
     });
 
-    const draftInput = container.querySelector('[data-testid="draft-input"]') as HTMLTextAreaElement;
+    const draftInput = container.querySelector(
+      '[data-testid="draft-input"]',
+    ) as HTMLTextAreaElement;
 
     await act(async () => {
       container
