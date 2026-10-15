@@ -265,7 +265,7 @@ Exit Criteria:
 
 ## Closure
 
-Status Note: Phase 1-5 于 2026-10-16 全部落地。四个恒红门禁（knip / jscpd / i18n-singleton / oversized）已可收敛并接入 CI（新增 `Governance Gates` job + `pnpm audit:governance` 聚合脚本），另新增文件级循环检测门禁。`format:check` 在 HEAD 的 293 文件红状态通过一次隔离的归一化提交（`6da1e81`）恢复为绿。五个 Phase 的 Exit Criteria 与 Closure Gates 已逐条勾选，并由独立子 agent 完成 closure audit（先于标记 completed）。
+Status Note: Phase 1-5 于 2026-10-16 全部落地。四个恒红门禁（knip / jscpd / i18n-singleton / oversized）已可收敛并接入 CI（新增 `Governance Gates` job + `pnpm audit:governance` 聚合脚本），另新增文件级循环检测门禁。`format:check` 在 HEAD 的 293 文件红状态通过一次隔离的归一化提交（`6da1e81`）恢复为绿。五个 Phase 的 Exit Criteria 与 Closure Gates 已逐条勾选，并由独立子 agent 完成 closure audit（先于标记 completed）。Phase 1 非归一化部分及 Phase 2-5 提交为 `1d4ada4`。
 
 Closure Audit Evidence:
 
