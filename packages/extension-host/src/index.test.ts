@@ -275,6 +275,77 @@ describe('extension-host loadExtensions', () => {
     expect(loaded).toHaveLength(0);
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('valid ShellExtension contract'));
   });
+
+  it.each([
+    ['styles', { styles: {} }],
+    ['builtinPages', { builtinPages: {} }],
+    ['pageTransformers', { pageTransformers: {} }],
+    ['i18nResources', { i18nResources: {} }],
+    ['userMenuItems', { userMenuItems: {} }],
+    ['profiles', { profiles: 'mobile' }],
+    ['order', { order: 'first' }],
+    ['themes', { themes: {} }],
+    ['languages', { languages: {} }],
+    ['i18n', { i18n: { baseUrl: 42 } }],
+  ])(
+    'rejects malformed %s config at load time so bootstrap cannot crash later',
+    async (_field, malformed) => {
+      const errorSpy = vi.fn();
+      const loaded = await loadExtensions({
+        sources: [
+          { id: 'bad-ext', load: async () => ({ default: { id: 'bad-ext', ...malformed } as never }) },
+          { id: 'ok-ext', load: async () => ({ default: { id: 'ok-ext' } }) },
+        ],
+        context: {
+          logger: { info: vi.fn(), warn: vi.fn(), error: errorSpy },
+        },
+      });
+
+      expect(loaded.map((item) => item.extension.id)).toEqual(['ok-ext']);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("Failed to load extension 'bad-ext'"),
+      );
+    },
+  );
+
+  it('skips an extension whose setup() throws without dropping later extensions', async () => {
+    const errorSpy = vi.fn();
+    const loaded = await loadExtensions({
+      sources: [
+        {
+          id: 'boom',
+          load: async () => ({
+            default: {
+              id: 'boom',
+              setup: () => {
+                throw new Error('setup boom');
+              },
+            },
+          }),
+        },
+        { id: 'ok-ext', load: async () => ({ default: { id: 'ok-ext' } }) },
+      ],
+      context: {
+        logger: { info: vi.fn(), warn: vi.fn(), error: errorSpy },
+      },
+    });
+
+    expect(loaded.map((item) => item.extension.id)).toEqual(['ok-ext']);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('setup boom'));
+  });
+
+  it('logs when a module exposes no resolvable extension export', async () => {
+    const errorSpy = vi.fn();
+    const loaded = await loadExtensions({
+      sources: [{ id: 'empty', load: async () => ({}) }],
+      context: {
+        logger: { info: vi.fn(), warn: vi.fn(), error: errorSpy },
+      },
+    });
+
+    expect(loaded).toHaveLength(0);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('valid ShellExtension contract'));
+  });
 });
 
 function makeSource(id: string): ExtensionSource {
@@ -419,6 +490,26 @@ describe('extension-host runtime', () => {
     expect(config.shell.aboutUrl).toBe('/about');
     expect(config.shell.sidebarWidthRem).toBe(15);
     expect(config.shell.sidebarCollapsedWidthRem).toBe(4.5);
+  });
+
+  it('does not leak the extension-source profile-override field into the resolved shell config', () => {
+    const loaded: LoadedExtension[] = [
+      {
+        source: makeSource('profiles-ext'),
+        extension: {
+          id: 'profiles-ext',
+          profiles: ['web'],
+          shell: {
+            defaultHomePath: '/dashboard',
+            profiles: { web: { siteId: 'web', chromeMode: 'full' } },
+          },
+        },
+      },
+    ];
+
+    const config = resolveShellRuntimeConfig(loaded);
+    expect(config.shell).toEqual({ defaultHomePath: '/dashboard' });
+    expect('profiles' in config.shell).toBe(false);
   });
 
   it('resolves shell runtime config with systemPages', () => {

@@ -220,7 +220,6 @@ export default tseslint.config(
       'packages/core/src/**/*.{ts,tsx}',
       'packages/shared/src/**/*.{ts,tsx}',
       'apps/main/src/**/*.{ts,tsx}',
-      'examples/plugin-demo/src/**/*.{ts,tsx}',
       'examples/extension-demo/src/**/*.{ts,tsx}',
     ],
     ignores: ['**/*.test.{ts,tsx}', '**/__tests__/**', '**/*.spec.{ts,tsx}'],

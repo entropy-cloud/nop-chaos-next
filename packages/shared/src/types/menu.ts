@@ -6,9 +6,8 @@ export interface MenuItem {
   icon?: string;
   children?: MenuItem[];
   badge?: string;
-  pageType: 'builtin' | 'plugin' | 'flux' | 'iframe' | 'external';
+  pageType: 'builtin' | 'flux' | 'iframe' | 'external';
   componentId?: string;
-  pluginUrl?: string;
   schemaPath?: string;
   frameSrc?: string;
   externalUrl?: string;

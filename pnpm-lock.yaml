@@ -375,9 +375,6 @@ importers:
       '@nop-chaos/flux':
         specifier: file:./sdks/nop-chaos-flux-0.1.0.tgz
         version: file:examples/extension-demo-external/sdks/nop-chaos-flux-0.1.0.tgz(@nop-chaos/ui@file:examples/extension-demo-external/sdks/nop-chaos-ui-0.1.0.tgz(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@4.4.0)(lucide-react@1.27.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(recharts@3.10.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react-is@19.2.8)(react@19.3.0)(redux@5.0.1))(sonner@2.0.7(react-dom@19.3.0(react@19.3.0))(react@19.3.0)))(i18next@26.0.5(typescript@6.0.3))(lucide-react@1.27.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react-i18next@17.0.4(i18next@26.0.5(typescript@6.0.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(react@19.3.0)(recharts@3.10.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react-is@19.2.8)(react@19.3.0)(redux@5.0.1))(zustand@5.0.14(@types/react@19.3.0)(immer@11.1.15)(react@19.3.0)(use-sync-external-store@1.6.0(react@19.3.0)))
-      '@nop-chaos/plugin-bridge':
-        specifier: file:./sdks/nop-chaos-plugin-bridge-0.1.0.tgz
-        version: file:examples/extension-demo-external/sdks/nop-chaos-plugin-bridge-0.1.0.tgz(@nop-chaos/shared@file:examples/extension-demo-external/sdks/nop-chaos-shared-0.1.0.tgz)(i18next@26.0.5(typescript@6.0.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sonner@2.0.7(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(zustand@5.0.14(@types/react@19.3.0)(immer@11.1.15)(react@19.3.0)(use-sync-external-store@1.6.0(react@19.3.0)))
       '@nop-chaos/shared':
         specifier: file:./sdks/nop-chaos-shared-0.1.0.tgz
         version: file:examples/extension-demo-external/sdks/nop-chaos-shared-0.1.0.tgz
@@ -1075,17 +1072,6 @@ packages:
       react-dom: ^19.0.0
       react-i18next: ^17.0.0
       recharts: ^3.8.0
-      zustand: ^5.0.12
-
-  '@nop-chaos/plugin-bridge@file:examples/extension-demo-external/sdks/nop-chaos-plugin-bridge-0.1.0.tgz':
-    resolution: {integrity: sha512-l6j2c0w0TuZAOs+i8CJ/BJbFNWwrboM2JoDwMR6pEFgkK9EGNhoBMLiCTCWTLxjrATacez73UeiAChUQfCOmUQ==, tarball: file:examples/extension-demo-external/sdks/nop-chaos-plugin-bridge-0.1.0.tgz}
-    version: 0.1.0
-    peerDependencies:
-      '@nop-chaos/shared': ^0.1.0
-      i18next: 26.0.5
-      react: ^19.0.0
-      react-dom: ^19.0.0
-      sonner: ^2.0.7
       zustand: ^5.0.12
 
   '@nop-chaos/shared@file:examples/extension-demo-external/sdks/nop-chaos-shared-0.1.0.tgz':
@@ -5221,15 +5207,6 @@ snapshots:
       react-dom: 19.3.0(react@19.3.0)
       react-i18next: 17.0.4(i18next@26.0.5(typescript@6.0.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
       recharts: 3.10.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react-is@19.2.8)(react@19.3.0)(redux@5.0.1)
-      zustand: 5.0.14(@types/react@19.3.0)(immer@11.1.15)(react@19.3.0)(use-sync-external-store@1.6.0(react@19.3.0))
-
-  '@nop-chaos/plugin-bridge@file:examples/extension-demo-external/sdks/nop-chaos-plugin-bridge-0.1.0.tgz(@nop-chaos/shared@file:examples/extension-demo-external/sdks/nop-chaos-shared-0.1.0.tgz)(i18next@26.0.5(typescript@6.0.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sonner@2.0.7(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(zustand@5.0.14(@types/react@19.3.0)(immer@11.1.15)(react@19.3.0)(use-sync-external-store@1.6.0(react@19.3.0)))':
-    dependencies:
-      '@nop-chaos/shared': file:examples/extension-demo-external/sdks/nop-chaos-shared-0.1.0.tgz
-      i18next: 26.0.5(typescript@6.0.3)
-      react: 19.3.0
-      react-dom: 19.3.0(react@19.3.0)
-      sonner: 2.0.7(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       zustand: 5.0.14(@types/react@19.3.0)(immer@11.1.15)(react@19.3.0)(use-sync-external-store@1.6.0(react@19.3.0))
 
   '@nop-chaos/shared@file:examples/extension-demo-external/sdks/nop-chaos-shared-0.1.0.tgz': {}

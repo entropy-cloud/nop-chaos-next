@@ -3,7 +3,7 @@
  * Pack the extension SDK packages into distributable tarballs.
  *
  * Output: `<repo>/dist/sdks/<name>-<version>.tgz` for:
- *   @nop-chaos/shared, @nop-chaos/plugin-bridge, @nop-chaos/theme-tokens,
+ *   @nop-chaos/shared, @nop-chaos/theme-tokens,
  *   @nop-chaos/tailwind-preset, @nop-chaos/ui, @nop-chaos/extension-dev
  *
  * How it works
@@ -63,24 +63,6 @@ const SDKS = [
     patch: (m) => ({
       ...m,
       sideEffects: false,
-    }),
-  },
-  {
-    name: '@nop-chaos/plugin-bridge',
-    dir: 'packages/plugin-bridge',
-    build: 'build-lib',
-    buildLibExternal: ['@nop-chaos/shared'],
-    patch: (m) => ({
-      ...m,
-      sideEffects: false,
-      peerDependencies: {
-        '@nop-chaos/shared': `^${SDK_VERSION}`,
-        i18next: '26.0.5',
-        react: '^19.0.0',
-        'react-dom': '^19.0.0',
-        sonner: '^2.0.7',
-        zustand: '^5.0.12',
-      },
     }),
   },
   {

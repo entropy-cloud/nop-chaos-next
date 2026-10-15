@@ -180,14 +180,22 @@ export function resolveShellRuntimeConfig(extensions: LoadedExtension[]): ShellR
       resolved.loginUi = {
         ...resolved.loginUi,
         ...extension.loginUi,
+        // `loginUi` is a single coherent page config: all of its fields (hero/
+        // card copy, demo hint) use last-wins semantics. `features` follows the
+        // same rule — a later extension that declares `features` replaces the
+        // list wholesale rather than appending, keeping the block internally
+        // consistent. See docs/design/extension-system.md §3.3.
         features: extension.loginUi.features ? [...extension.loginUi.features] : resolved.loginUi.features
       }
     }
 
     if (extension.shell || legacyApp.defaultHomePath) {
+      // `profiles` is an extension-source routing field consumed during loading,
+      // not part of the resolved runtime shell config; exclude it from the spread.
+      const { profiles: _profiles, ...shellWithoutProfiles } = extension.shell ?? {}
       resolved.shell = {
         ...resolved.shell,
-        ...extension.shell,
+        ...shellWithoutProfiles,
         defaultHomePath: extension.shell?.defaultHomePath ?? legacyApp.defaultHomePath ?? resolved.shell.defaultHomePath
       }
     }

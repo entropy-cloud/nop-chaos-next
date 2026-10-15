@@ -15,12 +15,13 @@ import { I18nextProvider } from 'react-i18next';
 // flux-spacing.css 会注入到 theme-tokens 之前，整块 token 对齐被上游 :root 默认值压掉
 // （实测 --table-row-height / --table-header-bg / --space-form-item-gap 全部失效）。
 import './styles/tailwind.css';
-import '../../../packages/theme-tokens/src/styles.css';
+import '@nop-chaos/theme-tokens/styles.css';
 import './styles/flux-host-token-extension.css';
 import '@nop-chaos/ui/styles.css';
 import './styles/index.css';
 import App from './App';
 import { ConfirmDialogHost } from './components/common/ConfirmDialogHost';
+import { RootErrorBoundary } from './components/common/RootErrorBoundary';
 import i18n from './config/i18n';
 import { resolveShellProfile } from './config/profile';
 import { bootstrapExtensions } from './extensions/bootstrap';
@@ -47,7 +48,9 @@ function renderApp() {
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <HashRouter>
-          <App />
+          <RootErrorBoundary>
+            <App />
+          </RootErrorBoundary>
           <ConfirmDialogHost />
           <Toaster richColors position="top-right" />
         </HashRouter>

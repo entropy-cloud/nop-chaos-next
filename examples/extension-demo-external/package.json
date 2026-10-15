@@ -18,7 +18,6 @@
   "dependencies": {
     "@nop-chaos/extension-dev": "file:./sdks/nop-chaos-extension-dev-0.1.0.tgz",
     "@nop-chaos/flux": "file:./sdks/nop-chaos-flux-0.1.0.tgz",
-    "@nop-chaos/plugin-bridge": "file:./sdks/nop-chaos-plugin-bridge-0.1.0.tgz",
     "@nop-chaos/shared": "file:./sdks/nop-chaos-shared-0.1.0.tgz",
     "@nop-chaos/tailwind-preset": "file:./sdks/nop-chaos-tailwind-preset-0.1.0.tgz",
     "@nop-chaos/theme-tokens": "file:./sdks/nop-chaos-theme-tokens-0.1.0.tgz",
@@ -27,7 +26,6 @@
     "react-dom": "^19.3.0"
   },
   "peerDependencies": {
-    "@nop-chaos/plugin-bridge": "*",
     "@nop-chaos/shared": "*",
     "@nop-chaos/ui": "*",
     "react": "^19.0.0",

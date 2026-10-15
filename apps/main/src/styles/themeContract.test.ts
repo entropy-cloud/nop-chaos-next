@@ -19,9 +19,10 @@ describe('theme and styling contracts', () => {
 
     expect(tailwindEntry).toContain("@config '../../tailwind.config.ts';");
     expect(tailwindEntry).not.toContain("@config '../../../../tailwind.config.ts';");
-    expect(mainEntry).toContain("import '../../../packages/theme-tokens/src/styles.css';");
+    expect(mainEntry).toContain("import '@nop-chaos/theme-tokens/styles.css';");
+    expect(mainEntry).not.toContain('../../../packages/theme-tokens/src/styles.css');
     expect(mainEntry).toContain("import './styles/flux-host-token-extension.css';");
-    expect(mainEntry.indexOf('../../../packages/theme-tokens/src/styles.css')).toBeLessThan(
+    expect(mainEntry.indexOf('@nop-chaos/theme-tokens/styles.css')).toBeLessThan(
       mainEntry.indexOf('./styles/flux-host-token-extension.css'),
     );
   });

@@ -28,31 +28,6 @@ export const demoRoutesMenuResponse = {
           },
         ],
       },
-      {
-        id: 'plugins',
-        displayName: 'Plugins',
-        routePath: '/plugins',
-        component: 'plugins',
-        hidden: false,
-        meta: { sort: 2 },
-        children: [
-          {
-            id: 'plugins-management',
-            displayName: 'Plugin management',
-            routePath: '/plugins/management',
-            component: 'plugins/management',
-            hidden: false,
-          },
-          {
-            id: 'plugins-demo',
-            displayName: 'Plugin Demo',
-            routePath: '/plugins/demo',
-            component: 'plugin',
-            hidden: false,
-            url: '/plugins/plugin-demo.system.js',
-          },
-        ],
-      },
     ],
   },
 };

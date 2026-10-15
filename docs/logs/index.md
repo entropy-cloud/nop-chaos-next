@@ -73,7 +73,14 @@ When adding a new log entry for today:
 
 ### 2026-10
 
+- [10-16](2026/10-16.md) — 治理护栏七维度深度审计；plan 45 Phase 1：清除 plugin-bridge 删除残留，恢复 `generate:extension` / `pack:sdk`，移除 `'plugin'` pageType 与 `pluginUrl` 契约
+- [10-14](2026/10-14.md) — （见文件）
+- [10-13](2026/10-13.md) — （见文件）
 - [10-11](2026/10-11.md) — Rendering-engine convergence plan executed and closed (flux-only host); prototype E2E suite activated and green; repo-wide legacy-engine trace purge
+
+### 2026-09
+
+- [09-09](2026/09-09.md) — （见文件）
 
 ### 2026-08
 

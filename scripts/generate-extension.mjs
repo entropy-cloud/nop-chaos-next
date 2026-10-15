@@ -122,7 +122,6 @@ function createPackageJson(packageName) {
       test: 'vitest run --passWithNoTests',
     },
     devDependencies: {
-      '@nop-chaos/plugin-bridge': 'workspace:*',
       '@nop-chaos/shared': 'workspace:*',
       '@nop-chaos/tailwind-preset': 'workspace:*',
       '@nop-chaos/theme-tokens': 'workspace:*',
@@ -135,7 +134,6 @@ function createPackageJson(packageName) {
       vite: '^8.0.0',
     },
     peerDependencies: {
-      '@nop-chaos/plugin-bridge': 'workspace:*',
       '@nop-chaos/shared': 'workspace:*',
       '@nop-chaos/ui': 'workspace:*',
       react: '^19.0.0',

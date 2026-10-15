@@ -19,8 +19,6 @@
     "paths": {
       "@nop-chaos/shared": ["./packages/shared/src/index.ts"],
       "@nop-chaos/shared/*": ["./packages/shared/src/*"],
-      "@nop-chaos/plugin-bridge": ["./packages/plugin-bridge/src/index.ts"],
-      "@nop-chaos/plugin-bridge/*": ["./packages/plugin-bridge/src/*"],
       "@nop-chaos/theme-tokens": ["./packages/theme-tokens/src/index.ts"],
       "@nop-chaos/theme-tokens/*": ["./packages/theme-tokens/src/*"],
       "@nop-chaos/tailwind-preset": ["./packages/tailwind-preset/src/index.ts"],

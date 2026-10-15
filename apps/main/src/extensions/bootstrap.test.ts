@@ -132,4 +132,66 @@ describe('bootstrapExtensions extension contract', () => {
     );
     expect(reInjected).toHaveLength(0);
   });
+
+  it('isolates a failing extension so later extensions still apply', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    registerThemesMock.mockImplementationOnce(() => {
+      throw new Error('theme registration failed');
+    });
+
+    const { loadExtensions } = await import('@nop-chaos/extension-host');
+    vi.mocked(loadExtensions).mockResolvedValue([
+      {
+        source: { id: 'broken', load: async () => ({}) },
+        extension: {
+          id: 'broken',
+          themes: [{ id: 'broken-theme', labelKey: 'theme.broken' }],
+        },
+      },
+      {
+        source: { id: 'healthy', load: async () => ({}) },
+        extension: {
+          id: 'healthy',
+          supportedLanguages: [{ code: 'fr-FR', labelKey: 'settings.languageOptions.frFR' }],
+        },
+      },
+    ]);
+
+    const { bootstrapExtensions } = await import('./bootstrap');
+
+    // A single extension failing to apply must not reject host startup.
+    await expect(bootstrapExtensions()).resolves.toBeDefined();
+
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("Failed to apply extension 'broken'"));
+    expect(registerLanguagesMock).toHaveBeenCalledWith([
+      { code: 'fr-FR', labelKey: 'settings.languageOptions.frFR' },
+    ]);
+    expect(setLoadedExtensionsMock).toHaveBeenCalled();
+
+    errorSpy.mockRestore();
+  });
+
+  it('reuses the completed bootstrap result on subsequent calls', async () => {
+    const { loadExtensions } = await import('@nop-chaos/extension-host');
+    vi.mocked(loadExtensions).mockResolvedValue([
+      {
+        source: { id: 'one', load: async () => ({}) },
+        extension: {
+          id: 'one',
+          supportedLanguages: [{ code: 'fr-FR', labelKey: 'settings.languageOptions.frFR' }],
+        },
+      },
+    ]);
+
+    const { bootstrapExtensions } = await import('./bootstrap');
+
+    await bootstrapExtensions();
+    await bootstrapExtensions();
+
+    // A successful bootstrap is memoized: the second call must not re-run the
+    // pipeline (which would re-register languages / pages / transformers).
+    expect(loadExtensions).toHaveBeenCalledTimes(1);
+    expect(resetLanguagesMock).toHaveBeenCalledTimes(1);
+    expect(registerLanguagesMock).toHaveBeenCalledTimes(1);
+  });
 });

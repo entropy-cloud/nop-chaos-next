@@ -21,7 +21,7 @@ describe('url helpers', () => {
 
   it('accepts only relative or root paths', () => {
     expect(isRelativeOrRootPath('./demo/index.ts')).toBe(true);
-    expect(isRelativeOrRootPath('/plugins/plugin-demo.system.js')).toBe(true);
+    expect(isRelativeOrRootPath('/assets/app.js')).toBe(true);
     expect(isRelativeOrRootPath('https://example.com/demo.js')).toBe(false);
     expect(isRelativeOrRootPath('//example.com/demo.js')).toBe(false);
   });

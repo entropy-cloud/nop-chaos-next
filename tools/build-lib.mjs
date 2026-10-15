@@ -2,7 +2,7 @@
 /**
  * Library build helper for SDK packages.
  *
- * For each TypeScript-based SDK package (`shared`, `plugin-bridge`,
+ * For each TypeScript-based SDK package (`shared`,
  * `theme-tokens`, `tailwind-preset`, `flux-lib/ui`), this script emits:
  *   - `dist/index.js`     — ESM bundle (rollup + esbuild for TS/TSX + CJS interop)
  *   - `dist/index.d.ts`   — declaration only (tsc --emitDeclarationOnly)

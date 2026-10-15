@@ -63,7 +63,6 @@ function assertOptionalStringArray(value: unknown, fieldPath: string): string[] 
 function assertPageType(value: unknown, fieldPath: string): MenuItem['pageType'] {
   if (
     value === 'builtin' ||
-    value === 'plugin' ||
     value === 'flux' ||
     value === 'iframe' ||
     value === 'external'
@@ -72,7 +71,7 @@ function assertPageType(value: unknown, fieldPath: string): MenuItem['pageType']
   }
 
   throw new Error(
-    `Invalid menu config: '${fieldPath}' must be 'builtin', 'plugin', 'flux', 'iframe', or 'external'`,
+    `Invalid menu config: '${fieldPath}' must be 'builtin', 'flux', 'iframe', or 'external'`,
   );
 }
 
@@ -87,7 +86,6 @@ function validateMenuItem(value: unknown, fieldPath: string): MenuItem {
   const path = assertString(value.path, `${fieldPath}.path`);
   const pageType = assertPageType(value.pageType, `${fieldPath}.pageType`);
   const componentId = assertOptionalString(value.componentId, `${fieldPath}.componentId`);
-  const pluginUrl = assertOptionalString(value.pluginUrl, `${fieldPath}.pluginUrl`);
   const schemaPath = assertOptionalString(value.schemaPath, `${fieldPath}.schemaPath`);
   const frameSrc = assertOptionalString(value.frameSrc, `${fieldPath}.frameSrc`);
   const externalUrl = assertOptionalString(value.externalUrl, `${fieldPath}.externalUrl`);
@@ -100,10 +98,6 @@ function validateMenuItem(value: unknown, fieldPath: string): MenuItem {
 
   if (!title && !titleKey) {
     throw new Error(`Invalid menu config: '${fieldPath}' must define 'title' or 'titleKey'`);
-  }
-
-  if (pageType === 'plugin' && !pluginUrl) {
-    throw new Error(`Invalid menu config: '${fieldPath}.pluginUrl' is required for plugin pages`);
   }
 
   if (pageType === 'builtin' && !componentId) {
@@ -141,7 +135,6 @@ function validateMenuItem(value: unknown, fieldPath: string): MenuItem {
     badge,
     pageType,
     componentId,
-    pluginUrl,
     schemaPath,
     frameSrc,
     externalUrl,

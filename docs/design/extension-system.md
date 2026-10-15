@@ -15,13 +15,7 @@ Extension 是宿主应用的扩展机制，用于注入：
 - 语言和 i18n 资源
 - 左下角用户菜单扩展
 - 内置页面注册
-- 插件清单声明
 - 认证配置
-
-与页面级插件的区别：
-
-- **Extension**：声明配置和资源，启动时加载一次
-- **Plugin Page**：通过 SystemJS 远程加载，负责页面渲染
 
 ---
 
@@ -165,13 +159,14 @@ Extension 模块本身仍支持三种导出方式：
 4. 执行 `setup()` 钩子
 5. 归并 shell runtime config
 6. 注册语言、主题、样式、内置页面
-7. 合并菜单和插件清单
+7. 合并用户菜单项（`userMenuItems`）
 
 当前 live bootstrap 还有两条语义约束：
 
 - `bootstrapExtensions()` 在宿主首次渲染前完成，且 `initializeI18n()` 会在 extension 定义落地后才执行；因此 extension 的 auth config、default language、supported languages、theme 和 builtin page 注册不会再晚于首次 i18n 初始化或首次页面渲染。
 - 语言注册优先使用 `supportedLanguages`；`languages` 仅保留为兼容旧 manifest 的 deprecated alias。bootstrap 会先 `resetLanguages()` 回到 host 默认语言表，再按 extension 顺序执行 `registerLanguages(...)`，因此多个 extension 会叠加语言能力，而不是由最后一个 extension 覆盖前面的注册结果。
 - plugin 机制已整体移除（plan 33，commit `7ca43ae`）：`plugins` 字段与 `pluginStore` 合并逻辑不再存在，extension 契约不包含 plugin 概念。
+- 菜单系统的 `'plugin'` pageType 与 `pluginUrl` 字段已完全移除（plan 45）：`MenuItem.pageType` 现为 `'builtin' | 'flux' | 'iframe' | 'external'`。后端 `SiteMapApi__getSiteMap` 经 `menuMapper.toPageType()` 归一化，从不产出 `'plugin'`；`menuConfig.assertPageType` 会对未知 pageType 抛错。宿主 mock/测试数据中残留的 plugins 菜单组（指向已删除的 `plugins-overview` / `plugins-management` 页面与 `/plugins/plugin-demo.system.js` 产物）已一并清除。
 - 主导航菜单现在完全以后端 `SiteMapApi__getSiteMap` / mock menu response 为准。extension 不再通过 `menus` / `overrideMenus` 合并或替换左侧主导航；这些字段仅保留为 deprecated 兼容输入。extension 如需暴露入口，应注册 `builtinPages` / `systemPages` 保证路由存在，再通过 `userMenuItems` 定制左下角用户弹出菜单。
 - `systemPages.login` 和 `systemPages.notFound` 现在都会被 `apps/main/src/router/AppRoutes.tsx` 消费；extension 可以在不改动宿主 URL 结构的前提下覆盖登录页和 shell fallback 页面。
 
@@ -226,6 +221,9 @@ getSystemPageComponentId(page: keyof ExtensionSystemPagesConfig): string | undef
 - 启动期重复调用会复用同一条 bootstrap promise
 - 失败时会重置 promise，允许后续重试
 - 成功后保留已完成结果，避免重复应用语言、主题、样式和 builtin page 注册
+- page transformer 以 `id` 为唯一键：重复注册（例如二次 bootstrap）替换同名注册而非累积，因此不会重复执行（`registerPageTransformer` 幂等）
+- 单个 extension 在 apply 阶段失败（`applyExtensionDefinitions` / `applyExtensionI18nResources`）会被捕获并记 error 日志，不影响其余 extension 与宿主启动
+- `applyExtensionDefinitions` 遍历的每个数组/对象字段（`styles` / `builtinPages` / `pageTransformers` / `i18nResources` / `userMenuItems` / `supportedLanguages` / `languages` / `themes` / `profiles` / `i18n` / `order`）都在加载期由 `isShellExtension` 做结构校验；畸形 extension 在 `loadExtensions` 阶段被拒绝并跳过，不会拖垮 bootstrap
 
 ---
 
@@ -238,6 +236,8 @@ getSystemPageComponentId(page: keyof ExtensionSystemPagesConfig): string | undef
 | 标量字段（name, logoUrl 等） | 后者覆盖            |
 | i18n 资源                    | 按语言合并          |
 | builtinPages                 | 按 componentId 覆盖 |
+| loginUi 块                   | 后者覆盖（含 `features`） |
+| shell                        | 后者覆盖（不含内部的 `profiles` 路由字段） |
 
 `userMenuItems` 使用类似 Nop Delta 的同名节点合并语义：
 
@@ -314,7 +314,6 @@ systemPages: {
 - 主题和样式资源
 - 语言与 i18n 资源
 - 左下角用户菜单扩展
-- 插件清单声明
 - 默认首页路径
 - Help / About / Support 外链
 - 系统页替换
@@ -541,8 +540,17 @@ Java `IndexHtmlProvider` 当前 `appendExtensionHtml()` 实现（截至 2026-08-
 ### 8.3 Contract Guard
 
 - `ShellExtension` 不再以“非空 `id`”作为唯一通过条件。
-- 当前 runtime guard 还会校验 `setup` 必须是函数、`supportedLanguages` 条目必须具备合法 `code` 与 `labelKey`、`themes` 条目必须具备合法 `id` / `labelKey`，以及可选 `descriptionKey` / `cssHref` 的类型正确。
-- 不满足这些最小 public contract 的扩展会被按加载失败处理，并输出带 source id 的错误信息。
+- 当前 runtime guard（`isShellExtension`）还会校验：
+  - `setup` 必须是函数；`order` 必须是有限数；`minHostApiVersion` 必须是字符串；`profiles` 必须是字符串数组
+  - `supportedLanguages` / `languages` 条目必须具备合法 `code` 与 `labelKey`
+  - `themes` 条目必须具备合法 `id` / `labelKey`，以及可选 `descriptionKey` / `cssHref` 的类型正确
+  - `styles` 条目必须具备 `id` / `href`，可选 `scope` 为 `'shell' | 'plugin'`
+  - `builtinPages` 条目必须具备 `componentId` 与可渲染的 `component`
+  - `pageTransformers` 条目必须具备 `id` 与函数 `transform`，可选 `order` 为有限数
+  - `i18nResources` 条目必须具备 `lng` 与对象 `resource`，可选 `ns` 为字符串
+  - `i18n` 必须具备字符串 `baseUrl` 与字符串数组 `languages`
+  - `userMenuItems` 条目必须具备字符串 `id`
+- 不满足这些最小 public contract 的扩展会在 `loadExtensions` 阶段被拒绝（按 source 隔离），并输出带 source id 的错误信息；宿主启动不受影响。
 
 ---
 

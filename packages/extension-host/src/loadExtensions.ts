@@ -13,8 +13,47 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
+function isExtensionLanguageArray(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) => isRecord(item) && typeof item.code === 'string' && typeof item.labelKey === 'string',
+    )
+  )
+}
+
+/**
+ * Structural validation for the `ShellExtension` contract.
+ *
+ * Every array/object-typed field that `applyExtensionDefinitions` (and the i18n
+ * loaders) iterate is validated here so a malformed extension is rejected at load
+ * time — logged and skipped per-source by `loadExtensions` — instead of throwing a
+ * `TypeError` during bootstrap, which would abort the whole host startup.
+ */
 function isShellExtension(value: unknown): value is ShellExtension {
   if (!isRecord(value) || typeof value.id !== 'string' || value.id.length === 0) {
+    return false
+  }
+
+  if ('order' in value && value.order !== undefined) {
+    if (typeof value.order !== 'number' || !Number.isFinite(value.order)) {
+      return false
+    }
+  }
+
+  if (
+    'minHostApiVersion' in value &&
+    value.minHostApiVersion !== undefined &&
+    typeof value.minHostApiVersion !== 'string'
+  ) {
+    return false
+  }
+
+  if ('profiles' in value && value.profiles !== undefined && !isStringArray(value.profiles)) {
     return false
   }
 
@@ -22,34 +61,118 @@ function isShellExtension(value: unknown): value is ShellExtension {
     return false
   }
 
-  if ('supportedLanguages' in value && value.supportedLanguages !== undefined) {
-    if (!Array.isArray(value.supportedLanguages)) {
-      return false
-    }
+  if (
+    'supportedLanguages' in value &&
+    value.supportedLanguages !== undefined &&
+    !isExtensionLanguageArray(value.supportedLanguages)
+  ) {
+    return false
+  }
 
+  if (
+    'languages' in value &&
+    value.languages !== undefined &&
+    !isExtensionLanguageArray(value.languages)
+  ) {
+    return false
+  }
+
+  if ('themes' in value && value.themes !== undefined) {
     if (
-      value.supportedLanguages.some(
-        (item) => !isRecord(item) || typeof item.code !== 'string' || typeof item.labelKey !== 'string',
+      !Array.isArray(value.themes) ||
+      value.themes.some(
+        (item) =>
+          !isRecord(item) ||
+          typeof item.id !== 'string' ||
+          typeof item.labelKey !== 'string' ||
+          ('descriptionKey' in item &&
+            item.descriptionKey !== undefined &&
+            typeof item.descriptionKey !== 'string') ||
+          ('cssHref' in item && item.cssHref !== undefined && typeof item.cssHref !== 'string'),
       )
     ) {
       return false
     }
   }
 
-  if ('themes' in value && value.themes !== undefined) {
-    if (!Array.isArray(value.themes)) {
-      return false
-    }
-
+  if ('styles' in value && value.styles !== undefined) {
     if (
-      value.themes.some(
+      !Array.isArray(value.styles) ||
+      value.styles.some(
         (item) =>
           !isRecord(item) ||
           typeof item.id !== 'string' ||
-          typeof item.labelKey !== 'string' ||
-          ('descriptionKey' in item && item.descriptionKey !== undefined && typeof item.descriptionKey !== 'string') ||
-          ('cssHref' in item && item.cssHref !== undefined && typeof item.cssHref !== 'string'),
+          typeof item.href !== 'string' ||
+          ('scope' in item &&
+            item.scope !== undefined &&
+            item.scope !== 'shell' &&
+            item.scope !== 'plugin'),
       )
+    ) {
+      return false
+    }
+  }
+
+  if ('builtinPages' in value && value.builtinPages !== undefined) {
+    if (
+      !Array.isArray(value.builtinPages) ||
+      value.builtinPages.some(
+        (item) =>
+          !isRecord(item) ||
+          typeof item.componentId !== 'string' ||
+          (typeof item.component !== 'function' && !isRecord(item.component)),
+      )
+    ) {
+      return false
+    }
+  }
+
+  if ('pageTransformers' in value && value.pageTransformers !== undefined) {
+    if (
+      !Array.isArray(value.pageTransformers) ||
+      value.pageTransformers.some(
+        (item) =>
+          !isRecord(item) ||
+          typeof item.id !== 'string' ||
+          typeof item.transform !== 'function' ||
+          ('order' in item &&
+            item.order !== undefined &&
+            (typeof item.order !== 'number' || !Number.isFinite(item.order))),
+      )
+    ) {
+      return false
+    }
+  }
+
+  if ('i18nResources' in value && value.i18nResources !== undefined) {
+    if (
+      !Array.isArray(value.i18nResources) ||
+      value.i18nResources.some(
+        (item) =>
+          !isRecord(item) ||
+          typeof item.lng !== 'string' ||
+          !isRecord(item.resource) ||
+          ('ns' in item && item.ns !== undefined && typeof item.ns !== 'string'),
+      )
+    ) {
+      return false
+    }
+  }
+
+  if ('i18n' in value && value.i18n !== undefined) {
+    if (
+      !isRecord(value.i18n) ||
+      typeof value.i18n.baseUrl !== 'string' ||
+      !isStringArray(value.i18n.languages)
+    ) {
+      return false
+    }
+  }
+
+  if ('userMenuItems' in value && value.userMenuItems !== undefined) {
+    if (
+      !Array.isArray(value.userMenuItems) ||
+      value.userMenuItems.some((item) => !isRecord(item) || typeof item.id !== 'string')
     ) {
       return false
     }

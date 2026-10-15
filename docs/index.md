@@ -146,6 +146,16 @@ Execution plans with status tracking.
 | Document                                                                                     | Description        |
 | -------------------------------------------------------------------------------------------- | ------------------ |
 | [00-plan-authoring-and-execution-guide.md](./plans/00-plan-authoring-and-execution-guide.md) | Plan writing guide |
+| [45-plugin-residue-and-runtime-fault-isolation-plan.md](./plans/45-plugin-residue-and-runtime-fault-isolation-plan.md) | 清除 plugin-bridge 残留、扩展故障隔离、bootstrap 幂等契约、顶层错误边界 |
+| [46-governance-gate-wiring-and-docs-drift-plan.md](./plans/46-governance-gate-wiring-and-docs-drift-plan.md) | 四个红门禁接入 CI 与可收敛化、分析器盲区修复、owner doc 漂移修正 |
+
+## Analysis (`analysis/`)
+
+Reusable audit and investigation reports.
+
+| Document                                                                                          | Description                                              |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| [2026-10-15-deep-audit-governance/summary.md](./analysis/2026-10-15-deep-audit-governance/summary.md) | 代码 / 架构 / 样式 / 路由 / 扩展 / 测试 / 文档 七维度深度审计 |
 
 ## Input (`input/`)
 

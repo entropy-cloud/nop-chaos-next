@@ -20,7 +20,6 @@ const sdksDir = resolve(projectRoot, 'sdks');
 
 const requiredTarballs = [
   'nop-chaos-shared-0.1.0.tgz',
-  'nop-chaos-plugin-bridge-0.1.0.tgz',
   'nop-chaos-theme-tokens-0.1.0.tgz',
   'nop-chaos-tailwind-preset-0.1.0.tgz',
   'nop-chaos-ui-0.1.0.tgz',

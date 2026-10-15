@@ -116,7 +116,6 @@ export interface ExtensionUserMenuItem {
   externalUrl?: string;
   pageType?: MenuItem['pageType'];
   componentId?: string;
-  pluginUrl?: string;
   schemaPath?: string;
   frameSrc?: string;
   roles?: string[];

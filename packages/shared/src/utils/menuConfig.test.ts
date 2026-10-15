@@ -122,27 +122,14 @@ describe('validateMenuResponse', () => {
     expect(result.items[0]?.title).toBeUndefined();
   });
 
-  it('throws when pageType is plugin without pluginUrl', () => {
+  it('rejects the removed "plugin" pageType', () => {
+    // Regression guard: plugin support was removed (plan 33); the "plugin"
+    // pageType must no longer be accepted by menu validation.
     expect(() =>
       validateMenuResponse({
         items: [{ id: 'a', title: 'A', path: '/a', pageType: 'plugin' }],
       }),
-    ).toThrow("'items[0].pluginUrl' is required for plugin pages");
-  });
-
-  it('accepts plugin page with pluginUrl', () => {
-    const result = validateMenuResponse({
-      items: [
-        {
-          id: 'a',
-          title: 'A',
-          path: '/a',
-          pageType: 'plugin',
-          pluginUrl: 'http://cdn/plugin.js',
-        },
-      ],
-    });
-    expect(result.items[0]?.pageType).toBe('plugin');
+    ).toThrow("'items[0].pageType' must be 'builtin', 'flux', 'iframe', or 'external'");
   });
 
   it('throws when pageType is builtin without componentId', () => {

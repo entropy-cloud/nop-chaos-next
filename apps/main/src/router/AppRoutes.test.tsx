@@ -32,6 +32,7 @@ const menuResponse: MenuResponse = {
       icon: 'layout-dashboard',
       pageType: 'builtin',
       componentId: 'dashboard',
+      sort: 1,
     },
     {
       id: 'plugins',
@@ -40,6 +41,7 @@ const menuResponse: MenuResponse = {
       icon: 'puzzle',
       pageType: 'builtin',
       componentId: 'plugins-overview',
+      sort: 5,
       children: [
         {
           id: 'plugins-management',

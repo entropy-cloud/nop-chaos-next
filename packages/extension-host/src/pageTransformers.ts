@@ -3,6 +3,19 @@ import type { PageTransformerRegistration, PageTransformerContext } from '@nop-c
 const registry: PageTransformerRegistration[] = []
 
 export function registerPageTransformer(registration: PageTransformerRegistration): void {
+  const existingIndex = registry.findIndex((r) => r.id === registration.id)
+
+  if (existingIndex !== -1) {
+    // Idempotency guard: a transformer id is unique. A later registration with the
+    // same id replaces the earlier one in place, so a repeated bootstrap (which
+    // re-applies all extension transformers) does not accumulate duplicates or
+    // apply the same transformer twice.
+    console.warn(
+      `[pageTransformer] transformer "${registration.id}" re-registered; replacing previous registration`,
+    )
+    registry.splice(existingIndex, 1)
+  }
+
   const order = registration.order ?? 100
   let insertIndex = registry.length
 

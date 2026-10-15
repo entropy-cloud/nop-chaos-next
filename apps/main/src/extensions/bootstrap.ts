@@ -23,10 +23,14 @@ const logger: ExtensionLogger = {
 let bootstrapPromise: Promise<LoadedExtension[]> | null = null
 
 function ensureStylesheet(id: string, href: string) {
-  const selector = `link[data-extension-style='${id}']`
+  // Never interpolate `id` into a CSS selector: an id containing a quote would
+  // produce an invalid selector and make `querySelector` throw, aborting bootstrap.
+  const existingLinks = document.querySelectorAll('link[data-extension-style]')
 
-  if (document.querySelector(selector)) {
-    return
+  for (const node of Array.from(existingLinks)) {
+    if ((node as HTMLElement).dataset?.extensionStyle === id) {
+      return
+    }
   }
 
   const link = document.createElement('link')
@@ -113,77 +117,119 @@ function verifyExtensionApiVersion(extension: { id: string; minHostApiVersion?: 
   }
 }
 
+function applyExtensionDefinition(source: LoadedExtension['source'], extension: LoadedExtension['extension']) {
+  verifyExtensionApiVersion(extension)
+
+  if (extension.auth) {
+    setAuthConfig(extension.auth)
+    resetTokenStorage()
+  }
+
+  if (extension.app?.defaultLanguage) {
+    setDefaultLanguage(extension.app.defaultLanguage)
+  }
+
+  if (extension.supportedLanguages) {
+    registerLanguages(extension.supportedLanguages)
+  } else if (extension.languages) {
+    registerLanguages(extension.languages)
+  }
+
+  if (extension.themes) {
+    registerThemes(
+      extension.themes.map((theme) => ({
+        id: theme.id,
+        labelKey: theme.labelKey,
+        descriptionKey: theme.descriptionKey
+      }))
+    )
+
+    for (const theme of extension.themes) {
+      if (theme.cssHref) {
+        ensureStylesheet(`theme:${theme.id}`, theme.cssHref)
+      }
+    }
+  }
+
+  const preInjectedStyleHrefs = collectPreInjectedStyleHrefs(source)
+
+  for (const style of extension.styles ?? []) {
+    if (style.scope === 'plugin') {
+      logger.info(`Skip global injection for plugin-scoped style '${style.id}' from extension '${extension.id}'`)
+      continue
+    }
+
+    if (preInjectedStyleHrefs.has(normalizeStylesheetHref(style.href))) {
+      logger.info(`Skip re-injecting pre-rendered stylesheet '${style.href}' for extension '${extension.id}'`)
+      continue
+    }
+
+    ensureStylesheet(`style:${style.id}`, style.href)
+  }
+
+  if (extension.builtinPages) {
+    registerBuiltinPages(extension.builtinPages)
+  }
+
+  if (extension.pageTransformers) {
+    for (const registration of extension.pageTransformers) {
+      registerPageTransformer(registration)
+    }
+  }
+}
+
 function applyExtensionDefinitions(loaded: LoadedExtension[]) {
   resetLanguages()
 
   for (const { source, extension } of loaded) {
-    verifyExtensionApiVersion(extension)
-
-    if (extension.auth) {
-      setAuthConfig(extension.auth)
-      resetTokenStorage()
-    }
-
-    if (extension.app?.defaultLanguage) {
-      setDefaultLanguage(extension.app.defaultLanguage)
-    }
-
-    if (extension.supportedLanguages) {
-      registerLanguages(extension.supportedLanguages)
-    } else if (extension.languages) {
-      registerLanguages(extension.languages)
-    }
-
-    if (extension.themes) {
-      registerThemes(
-        extension.themes.map((theme) => ({
-          id: theme.id,
-          labelKey: theme.labelKey,
-          descriptionKey: theme.descriptionKey
-        }))
-      )
-
-      for (const theme of extension.themes) {
-        if (theme.cssHref) {
-          ensureStylesheet(`theme:${theme.id}`, theme.cssHref)
-        }
-      }
-    }
-
-    const preInjectedStyleHrefs = collectPreInjectedStyleHrefs(source)
-
-    for (const style of extension.styles ?? []) {
-      if (style.scope === 'plugin') {
-        logger.info(`Skip global injection for plugin-scoped style '${style.id}' from extension '${extension.id}'`)
-        continue
-      }
-
-      if (preInjectedStyleHrefs.has(normalizeStylesheetHref(style.href))) {
-        logger.info(`Skip re-injecting pre-rendered stylesheet '${style.href}' for extension '${extension.id}'`)
-        continue
-      }
-
-      ensureStylesheet(`style:${style.id}`, style.href)
-    }
-
-    if (extension.builtinPages) {
-      registerBuiltinPages(extension.builtinPages)
-    }
-
-    if (extension.pageTransformers) {
-      for (const registration of extension.pageTransformers) {
-        registerPageTransformer(registration)
-      }
+    // Fault isolation: one extension failing to apply must not abort host startup
+    // or block the remaining extensions (see docs/design/extension-system.md §3.4).
+    try {
+      applyExtensionDefinition(source, extension)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error'
+      logger.error(`Failed to apply extension '${extension.id}': ${message}`)
     }
   }
 }
 
 function applyExtensionI18nResources(loaded: LoadedExtension[]) {
   for (const { extension } of loaded) {
-    for (const resource of extension.i18nResources ?? []) {
-      i18n.addResourceBundle(resource.lng, resource.ns ?? 'translation', resource.resource, true, true)
+    try {
+      for (const resource of extension.i18nResources ?? []) {
+        i18n.addResourceBundle(resource.lng, resource.ns ?? 'translation', resource.resource, true, true)
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error'
+      logger.warn(`Failed to apply i18n resources for extension '${extension.id}': ${message}`)
     }
   }
+}
+
+/**
+ * Resolve an extension i18n base URL, enforcing same-origin (like the `entry`
+ * contract) and normalizing any trailing slash so the `${base}/{lng}/...` join
+ * never produces a double slash.
+ */
+function resolveSameOriginI18nBaseUrl(baseUrl: string): string {
+  const normalized = baseUrl.replace(/\/+$/, '')
+  const currentLocation = typeof location === 'undefined' ? undefined : location
+
+  if (
+    !currentLocation ||
+    typeof currentLocation.origin !== 'string' ||
+    typeof currentLocation.href !== 'string'
+  ) {
+    return normalized
+  }
+
+  const resolved = new URL(normalized, currentLocation.href)
+
+  if (resolved.origin !== currentLocation.origin) {
+    throw new Error(`Only same-origin i18n base URLs are allowed: ${baseUrl}`)
+  }
+
+  return resolved.href.replace(/\/+$/, '')
 }
 
 export async function loadExtensionI18nFromBaseUrl(loaded: LoadedExtension[]) {
@@ -194,10 +240,19 @@ export async function loadExtensionI18nFromBaseUrl(loaded: LoadedExtension[]) {
 
     const { baseUrl, languages } = extension.i18n
 
+    let resolvedBaseUrl: string
+    try {
+      resolvedBaseUrl = resolveSameOriginI18nBaseUrl(baseUrl)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error'
+      logger.warn(`Skipping i18n for extension '${extension.id}': ${message}`)
+      continue
+    }
+
     await Promise.all(
       languages.map(async (lng) => {
         try {
-          const url = `${baseUrl}/${lng}/translation.json`
+          const url = `${resolvedBaseUrl}/${lng}/translation.json`
           const response = await mainHttpClient.request<Record<string, unknown>>({
             url,
             withAuth: false
@@ -205,6 +260,11 @@ export async function loadExtensionI18nFromBaseUrl(loaded: LoadedExtension[]) {
 
           if (response.status < 200 || response.status >= 300) {
             logger.warn(`Failed to load i18n for ${extension.id} language ${lng}: ${response.status}`)
+            return
+          }
+
+          if (typeof response.data !== 'object' || response.data === null || Array.isArray(response.data)) {
+            logger.warn(`Invalid i18n payload for ${extension.id} language ${lng}`)
             return
           }
 
@@ -218,12 +278,20 @@ export async function loadExtensionI18nFromBaseUrl(loaded: LoadedExtension[]) {
   }
 }
 
+/**
+ * Test / HMR support: clears the memoized bootstrap result so a later
+ * `bootstrapExtensions()` call re-runs the full pipeline. The production startup
+ * path calls `bootstrapExtensions()` exactly once, so this is not used at runtime.
+ */
+export function resetExtensionBootstrap(): void {
+  bootstrapPromise = null
+}
+
 export async function bootstrapExtensions(): Promise<LoadedExtension[]> {
   if (bootstrapPromise) {
     return bootstrapPromise
   }
-
-  bootstrapPromise = (async () => {
+  const promise = (async () => {
   registerBaseSharedModules()
   exposeHostApiVersion()
 
@@ -254,9 +322,19 @@ export async function bootstrapExtensions(): Promise<LoadedExtension[]> {
   applyExtensionI18nResources(loaded)
 
   return loaded
-  })().finally(() => {
-    bootstrapPromise = null
+  })()
+
+  bootstrapPromise = promise
+
+  // Contract (docs/design/extension-system.md §3.4): a *successful* bootstrap is
+  // memoized so repeated calls reuse the completed result instead of re-applying
+  // languages / themes / styles / builtin pages / page transformers. Only a failed
+  // bootstrap is reset so a later call can retry it.
+  promise.catch(() => {
+    if (bootstrapPromise === promise) {
+      bootstrapPromise = null
+    }
   })
 
-  return bootstrapPromise
+  return promise
 }

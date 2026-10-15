@@ -30,7 +30,6 @@ const REQUIRED_EXPORTS = {
   // Core SDK packages
   '@nop-chaos/shared': ['SHARED_MODULE_NAMES', 'HOST_API_VERSION'],
   '@nop-chaos/ui': ['Button', 'Card'],
-  '@nop-chaos/plugin-bridge': ['getPluginBridge'],
   '@nop-chaos/theme-tokens': [],
   '@nop-chaos/tailwind-preset': ['nopTailwindPreset'],
   '@nop-chaos/extension-dev': ['buildExtension'],

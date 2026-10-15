@@ -17,25 +17,6 @@ export const routeOnlySystemMenuItems: MenuItem[] = [
     sort: 1,
   },
   {
-    id: 'plugins',
-    titleKey: 'menu.plugins',
-    path: '/plugins',
-    icon: 'puzzle',
-    pageType: 'builtin',
-    componentId: 'plugins-overview',
-    sort: 5,
-    children: [
-      {
-        id: 'plugins-management',
-        titleKey: 'menu.pluginsManagement',
-        path: '/plugins/management',
-        icon: 'plug-zap',
-        pageType: 'builtin',
-        componentId: 'plugins-management',
-      },
-    ],
-  },
-  {
     id: 'settings',
     titleKey: 'menu.settings',
     path: '/settings',
@@ -113,7 +94,6 @@ function userMenuItemToRouteItems(item: SidebarUserRouteMenuItem): MenuItem[] {
     icon: item.icon,
     pageType: item.pageType,
     componentId: item.componentId,
-    pluginUrl: item.pluginUrl,
     schemaPath: item.schemaPath,
     frameSrc: item.frameSrc,
     externalUrl: item.externalUrl,

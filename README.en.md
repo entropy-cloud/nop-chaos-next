@@ -60,14 +60,12 @@ nop-chaos-next/
 ├── packages/
 │   ├── core/               # Core utilities and types
 │   ├── shared/             # Shared type definitions
-│   ├── plugin-bridge/      # Plugin communication bridge
 │   ├── theme-tokens/       # Theme tokens (synced from nop-chaos-flux)
 │   ├── tailwind-preset/    # Tailwind preset (synced from nop-chaos-flux)
 │   └── ui/                 # Shared UI components (synced from nop-chaos-flux)
 ├── flux-lib/
 │   └── ui/                 # @nop-chaos/ui workspace package (synced from nop-chaos-flux)
 ├── examples/
-│   ├── plugin-demo/        # Plugin example
 │   └── extension-demo/     # Extension example
 ├── tests/e2e/              # E2E tests
 ├── scripts/                # Build, analysis, and sync scripts
@@ -207,7 +205,7 @@ The project includes a complete plugin example:
 pnpm dev:extensions
 ```
 
-Example location: `examples/plugin-demo/`
+Example location: `examples/extension-demo/`
 
 ## Documentation Index
 

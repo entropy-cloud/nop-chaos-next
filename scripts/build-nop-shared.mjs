@@ -64,7 +64,6 @@ const FILE_NAMES = {
   'react-router-dom': 'react-router-dom.mjs',
   'zustand': 'zustand.mjs',
   '@tanstack/react-query': 'tanstack-react-query.mjs',
-  '@nop-chaos/plugin-bridge': 'plugin-bridge.mjs',
   '@nop-chaos/shared': 'shared.mjs',
   '@nop-chaos/ui': 'ui.mjs',
   'i18next': 'i18next.mjs',
@@ -76,7 +75,6 @@ const FILE_NAMES = {
 
 /** Workspace packages (TS sources): esbuild-bundle to enumerate exports. */
 const WORKSPACE_ENTRIES = {
-  '@nop-chaos/plugin-bridge': resolve(repoRoot, 'packages/plugin-bridge/src/index.ts'),
   '@nop-chaos/shared': resolve(repoRoot, 'packages/shared/src/index.ts'),
   '@nop-chaos/ui': resolve(repoRoot, 'flux-lib/ui/src/index.ts'),
 };

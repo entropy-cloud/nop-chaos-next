@@ -182,7 +182,6 @@ async function initProject(options, manifest, sdkPaths) {
     peerDependencies: {
       '@nop-chaos/shared': '*',
       '@nop-chaos/ui': '*',
-      '@nop-chaos/plugin-bridge': '*',
       react: deps.react || '^19.0.0',
       'react-dom': deps['react-dom'] || '^19.0.0',
     },
@@ -386,7 +385,6 @@ function addDeps(options, manifest, sdkPaths) {
   pkg.peerDependencies = pkg.peerDependencies || {};
   pkg.peerDependencies['@nop-chaos/shared'] = '*';
   pkg.peerDependencies['@nop-chaos/ui'] = '*';
-  pkg.peerDependencies['@nop-chaos/plugin-bridge'] = '*';
   if (deps.react) {
     pkg.peerDependencies.react = deps.react;
   }

@@ -43,7 +43,7 @@ vi.mock('../plugins/sharedModules', () => {
   }
 })
 
-const { bootstrapExtensions } = await import('./bootstrap')
+const { bootstrapExtensions, resetExtensionBootstrap } = await import('./bootstrap')
 
 function setRuntimeExtensionSources(sources?: ExtensionSource[]) {
   const host = globalThis as typeof globalThis & {
@@ -357,6 +357,7 @@ describe('loadExtensions', () => {
 
 describe('bootstrapExtensions', () => {
   afterEach(() => {
+    resetExtensionBootstrap()
     setRuntimeExtensionSources()
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()

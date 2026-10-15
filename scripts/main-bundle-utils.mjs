@@ -410,10 +410,6 @@ function getMainPathBasedPackageChunkName(filePath) {
     return 'pkg-core';
   }
 
-  if (includesAny(normalizedFilePath, ['/packages/plugin-bridge/', '/node_modules/@nop-chaos/plugin-bridge/'])) {
-    return 'pkg-plugin-bridge';
-  }
-
   return undefined;
 }
 
@@ -548,10 +544,6 @@ export function getWorkspaceChunkName(packageName) {
 
   if (packageName === '@nop-chaos/shared') {
     return 'pkg-shared';
-  }
-
-  if (packageName === '@nop-chaos/plugin-bridge') {
-    return 'pkg-plugin-bridge';
   }
 
   return toChunkName('pkg', packageName);

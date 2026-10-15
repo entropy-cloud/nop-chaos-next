@@ -38,6 +38,37 @@ describe('registerPageTransformer', () => {
     const ids = getPageTransformers().map((r) => r.id)
     expect(ids).toEqual(['low', 'default', 'high'])
   })
+
+  it('replaces an existing transformer when the same id is re-registered', () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const first = vi.fn(() => undefined)
+    const second = vi.fn(() => undefined)
+
+    registerPageTransformer({ id: 'dup', order: 1, transform: first })
+    registerPageTransformer({ id: 'dup', order: 1, transform: second })
+
+    const registrations = getPageTransformers()
+    expect(registrations).toHaveLength(1)
+    expect(registrations[0].transform).toBe(second)
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('re-registered'))
+
+    warnSpy.mockRestore()
+  })
+
+  it('does not double-apply a transformer after repeated registration (idempotent bootstrap)', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const transform = vi.fn((s: Record<string, unknown>) => ({ ...s, applied: true }))
+
+    // Simulates a second bootstrap pass re-applying the same extension transformer.
+    registerPageTransformer({ id: 'stable', order: 1, transform })
+    registerPageTransformer({ id: 'stable', order: 1, transform })
+
+    await applyPageTransformers({}, { schemaPath: '/test', pageType: 'flux' })
+
+    expect(transform).toHaveBeenCalledTimes(1)
+
+    warnSpy.mockRestore()
+  })
 })
 
 describe('unregisterPageTransformer', () => {
