@@ -249,6 +249,28 @@ describe('http', () => {
     expect(resp.data).toBeNull();
   });
 
+  it('resolved RPC keeps POST even when the page says method: get (GET would drop the body)', async () => {
+    const { mainHttpClient, nopRpcRequest } = await import('./http');
+    const requestSpy = vi.fn().mockResolvedValue({
+      status: 200,
+      data: { status: 0, data: 'ok' },
+      headers: {},
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (mainHttpClient as any).request = requestSpy;
+
+    await nopRpcRequest({
+      url: '@query:ReportDemo__renderHtml',
+      method: 'get',
+      data: { reportName: '/base/01.xpt.xlsx' },
+    });
+
+    const call = requestSpy.mock.calls[0][0];
+    expect(call.url).toBe('/r/ReportDemo__renderHtml');
+    expect(call.method).toBe('POST');
+    expect(call.data).toEqual({ reportName: '/base/01.xpt.xlsx' });
+  });
+
   it('passthrough without responseType keeps legacy envelope behavior', async () => {
     const { mainHttpClient, nopRpcRequest } = await import('./http');
     const requestSpy = vi.fn().mockResolvedValue({

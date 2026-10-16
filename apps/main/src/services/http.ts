@@ -204,7 +204,10 @@ export async function nopRpcRequest<T>(options: NopRpcRequestOptions): Promise<N
     try {
       const response = await mainHttpClient.request<T>({
         url: resolution.url,
-        method: options.method ?? resolution.method ?? 'POST',
+        // 解析为 RPC 时以 resolver 的决定为准：@query:/@mutation:/r/ 一律 POST。
+        // 若允许页面上的 method:get 覆盖它，请求体会被丢弃（GET 不带 body），
+        // 后端收到空参数（实测 ReportDemo__renderHtml 报 field-null-arg）。
+        method: resolution.method ?? options.method ?? 'POST',
         data: resolution.data,
         headers: options.headers,
         signal: options.signal,
