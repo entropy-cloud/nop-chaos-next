@@ -21,7 +21,9 @@ const extension: ShellExtension = {
     logoUrl: harborMarkHref,
     markUrl: harborMarkHref,
     documentTitle: 'Harbor Operations Suite',
-    faviconUrl: '/favicon.ico',
+    // 指向扩展自带的 mark：宿主把它直接写到 <link rel="icon">，指到一个不存在的
+    // /favicon.ico 会让浏览器每次都打 404
+    faviconUrl: harborMarkHref,
   },
   loginUi: {
     heroTitleKey: 'extensionDemo.login.heroTitle',
