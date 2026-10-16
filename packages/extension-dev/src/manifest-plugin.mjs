@@ -17,8 +17,10 @@
  * pre-injection contract in `extension.json`).
  */
 
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
+
+import { compileCssAsset } from './css-assets.mjs';
 
 /**
  * @typedef {Object} ExtensionManifestOptions
@@ -151,19 +153,28 @@ export function extensionManifestPlugin(options) {
     /**
      * After bundling, copy collected assets into outDir/assets with both the
      * original name (runtime `new URL` references) and a hashed name (stable
-     * Java pre-injection contract).
+     * Java pre-injection contract). Stylesheets are compiled (Tailwind
+     * directives stripped) on the way out — they ship as plain `<link>`
+     * targets, see `css-assets.mjs`.
      */
-    closeBundle() {
+    async closeBundle() {
       const targetDir = resolveOutDir();
       const assetsDir = resolve(targetDir, 'assets');
       mkdirSync(assetsDir, { recursive: true });
 
       for (const abs of collectedAssets) {
         const base = basename(abs);
+        const isCss = base.endsWith('.css');
+        const compiledCss = isCss ? await compileCssAsset(abs, readFileSync(abs, 'utf8')) : '';
 
         for (const fileName of [base, assetHashedName(abs)]) {
           const dest = resolve(assetsDir, fileName);
-          if (!existsSync(dest)) {
+          if (existsSync(dest)) {
+            continue;
+          }
+          if (isCss) {
+            writeFileSync(dest, compiledCss);
+          } else {
             copyFileSync(abs, dest);
           }
         }

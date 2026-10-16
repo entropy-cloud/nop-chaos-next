@@ -104,4 +104,47 @@ describe('extension-demo production build pipeline', () => {
       expect(match, `expected asset containing "${token}" in ${assetsDir}`).toBeTruthy();
     }
   });
+
+  it('resolves every runtime asset URL relative to the entry chunk', () => {
+    // The entry chunk lives at assets/index.js, so every `new URL(literal,
+    // import.meta.url)` in it must resolve to an existing file under
+    // dist/assets — a `./assets/<name>` literal would land on
+    // assets/assets/<name> (404 at runtime).
+    const entrySource = readFileSync(join(distRoot, 'assets/index.js'), 'utf-8');
+    const literals = [
+      ...entrySource.matchAll(/new URL\(\s*[`'"]([^`'"]+)[`'"]\s*,\s*import\.meta\.url\s*\)/g),
+    ].map((match) => match[1]);
+
+    expect(literals.length).toBeGreaterThan(0);
+    for (const literal of literals) {
+      expect(literal, `asset URL must be bundler-relative: ${literal}`).not.toContain(
+        'assets/assets/',
+      );
+      const resolved = join(distRoot, 'assets', literal.replace(/^\.\//, ''));
+      expect(existsSync(resolved), `runtime asset URL is not emitted: ${literal}`).toBe(true);
+    }
+  });
+
+  it('ships only plain CSS (no unresolved Tailwind directives)', () => {
+    // Shipped stylesheets are copied verbatim and injected as plain <link>
+    // tags, so a surviving `@import 'tailwindcss'` makes the browser fetch
+    // /extensions/<id>/assets/tailwindcss (404) and `@apply` declarations are
+    // dropped. Author the file with host theme variables instead.
+    const cssFiles = readdirSync(join(distRoot, 'assets')).filter((f) => f.endsWith('.css'));
+
+    expect(cssFiles.length).toBeGreaterThan(0);
+    for (const file of cssFiles) {
+      // comments may legitimately mention the directives (they explain why
+      // they are not used), so match on the comment-free source
+      const source = readFileSync(join(distRoot, 'assets', file), 'utf-8').replace(
+        /\/\*[\s\S]*?\*\//g,
+        '',
+      );
+      expect(source, `${file} must not import tailwindcss`).not.toMatch(
+        /@import\s+['"]tailwindcss['"]/,
+      );
+      expect(source, `${file} must not use @apply`).not.toMatch(/@apply\b/);
+      expect(source, `${file} must not use @config`).not.toMatch(/@config\b/);
+    }
+  });
 });

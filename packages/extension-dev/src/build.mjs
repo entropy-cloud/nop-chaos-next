@@ -25,6 +25,7 @@ import { dirname, resolve } from 'node:path';
 import { rolldown } from 'rolldown';
 
 import { assetHashedName, extensionManifestPlugin } from './manifest-plugin.mjs';
+import { compileCssAsset } from './css-assets.mjs';
 import { SHARED_MODULE_NAMES } from './contract.mjs';
 
 /**
@@ -100,10 +101,11 @@ export async function buildExtension({
         if (!existsSync(id)) {
           throw new Error(`buildExtension: css file not found: ${id}`);
         }
-        const content = readFileSync(id, 'utf8');
-        const hashed = assetHashedName(id);
-        this.emitFile({ type: 'asset', fileName: `assets/${hashed}`, source: content });
-        return '';
+        return compileCssAsset(id, readFileSync(id, 'utf8')).then((css) => {
+          const hashed = assetHashedName(id);
+          this.emitFile({ type: 'asset', fileName: `assets/${hashed}`, source: css });
+          return '';
+        });
       }
       if (assetImportPattern.test(id)) {
         if (!existsSync(id)) {
@@ -117,7 +119,10 @@ export async function buildExtension({
         });
         // Runtime URL relative to the bundle (import.meta.url is provided by
         // SystemJS and matches the deployed extensions/<id>/ location).
-        return `export default new URL("./assets/${hashed}", import.meta.url).href;`;
+        // The referencing chunk is emitted at `assets/index.js` and the asset
+        // at `assets/<name>`, so the path is `./<name>` — a `./assets/<name>`
+        // literal resolves to `assets/assets/<name>` at runtime.
+        return `export default new URL("./${hashed}", import.meta.url).href;`;
       }
       return null;
     },

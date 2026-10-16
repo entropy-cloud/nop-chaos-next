@@ -33,6 +33,14 @@ nop-extension-dev build --id my-ext --name "My Ext" --version 0.1.0 --out dist
   single React/UI instances — plain ESM, one instance, no duplicate React.
 - Handles `new URL('./x', import.meta.url)` literals, static `import './x.css'`,
   static `import url from './x.svg'` and `public/` (e.g. `locales/`).
+- Stylesheets are compiled on the way out: a CSS asset that carries Tailwind
+  directives (`@import 'tailwindcss'`, `@apply`, `@config`, `@source`) is run
+  through Tailwind's PostCSS plugin, so `dist/` only ever contains plain CSS.
+  Shipped stylesheets are injected as plain `<link>` targets — an uncompiled
+  `@import 'tailwindcss'` would make the browser fetch
+  `/extensions/<id>/assets/tailwindcss` (404) and `@apply` would be dropped.
+  The Tailwind toolchain (`postcss` + `@tailwindcss/postcss`) is imported
+  lazily from the project, so extensions that ship plain CSS need neither.
 
 ### `dev-in-host` — debug against the real host
 

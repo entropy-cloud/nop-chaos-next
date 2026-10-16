@@ -1,4 +1,20 @@
-@import 'tailwindcss';
+/*
+ * Tailwind entry for the extension's own styles.
+ *
+ * `nop-extension-dev build` compiles this file (through Tailwind's PostCSS
+ * plugin, see `assetImportPlugin` in `packages/extension-dev/src/build.mjs`)
+ * and the compiled result is what ships in `dist/assets/`. The shipped CSS is
+ * a plain stylesheet — Tailwind directives must never survive into `dist/`,
+ * because the file is injected as a plain `<link>` and the browser would fetch
+ * `/extensions/<id>/assets/tailwindcss` (404) and drop the `@apply`
+ * declarations.
+ *
+ * Theme + utilities only: the host already ships Tailwind's preflight and base
+ * styles, so the extension emits its own used utilities (including the
+ * arbitrary values its components use) while reusing the host tokens.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
 @config '../tailwind.config.ts';
 
 @layer components {

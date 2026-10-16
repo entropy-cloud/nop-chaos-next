@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { hostShellPlugin } from '../../tools/extension-host-shell-plugin.mjs';
 
 // Single-command dev: serves the built host (apps/main/dist) and injects
@@ -12,7 +13,7 @@ import { hostShellPlugin } from '../../tools/extension-host-shell-plugin.mjs';
 export default defineConfig({
   base: './',
   resolve: { tsconfigPaths: true },
-  plugins: [react(), ...hostShellPlugin({ entry: '/src/index.ts' })],
+  plugins: [react(), tailwindcss(), ...hostShellPlugin({ entry: '/src/index.ts' })],
   server: { cors: true, port: 4180, strictPort: false },
   preview: { port: 4180 },
 });
