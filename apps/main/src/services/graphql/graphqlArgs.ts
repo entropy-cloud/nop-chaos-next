@@ -309,12 +309,25 @@ export const operationRegistry: Record<string, OperationDefinition> = {
 };
 
 export function getOperationName(action: string) {
-  // 两段式切分：先按业务分隔符 __ 取方法名（BizObj__method），再按 _ 取首段。
-  // findPage_symbols 这类自定义方法名自带下划线，lastIndexOf('_') 会误切成
-  // 'symbols'。首段不在注册表时返回完整方法名（保持未知操作语义）。
+  // 业务方法名可能给标准操作名加自定义前后缀，两段式切分后按 `_` 分隔段识别：
+  //   deleted_findPage / active_findPage —— CrudBizModel/生成物里的 findPage 家族（平台自身约定）
+  //   findPage_ext / findPage_self       —— 文档里给出的自定义变体写法
+  // 规则：精确命中 > 尾段命中 > 首段命中；中段不参与，避免 batch_get_x 之类把 get 误判。
   // 与 apps/main/src/services/nopRpcResolver.ts 的 getStdOpName 保持同步。
   const method = action.includes('__') ? action.slice(action.indexOf('__') + 2) : action;
-  const idx = method.indexOf('_');
-  const head = idx > 0 ? method.slice(0, idx) : method;
-  return operationRegistry[head] ? head : method;
+  if (operationRegistry[method]) return method;
+
+  const lastSep = method.lastIndexOf('_');
+  if (lastSep > 0) {
+    const tail = method.slice(lastSep + 1);
+    if (operationRegistry[tail]) return tail;
+  }
+
+  const firstSep = method.indexOf('_');
+  if (firstSep > 0) {
+    const head = method.slice(0, firstSep);
+    if (operationRegistry[head]) return head;
+  }
+
+  return method;
 }

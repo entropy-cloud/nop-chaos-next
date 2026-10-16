@@ -50,14 +50,26 @@ function removeSpecialKeysAtLevel(data: unknown, isTopLevel: boolean): unknown {
 // ── 标准操作名提取 ──
 
 function getStdOpName(full: string): string {
-  // 两段式切分：先按业务分隔符 __ 取方法名（BizObj__method），再按 _ 取首段。
-  // findPage_symbols 这类自定义方法名自带下划线，lastIndexOf('_') 会把它误切成
-  // 'symbols' 导致注册表不中、请求体原样透传（后端报 unknown-operation-arg）。
-  // 精确命中优先于前缀命中；首段不在注册表时返回完整方法名（保持透传语义）。
+  // 业务方法名可能给标准操作名加自定义前后缀，两段式切分后要按 `_` 分隔段识别：
+  //   deleted_findPage —— CrudBizModel 的 deleted_findPage(query)，就是 findPage 家族
+  //   findPage_symbols —— findPage 的变体，方法名自带下划线
+  // 规则：精确命中 > 尾段命中 > 首段命中；中段不参与，避免 batch_get_x 之类把 get 误判。
   const method = full.includes('__') ? full.slice(full.indexOf('__') + 2) : full;
-  const idx = method.indexOf('_');
-  const head = idx > 0 ? method.slice(0, idx) : method;
-  return operationRegistry[head] ? head : method;
+  if (operationRegistry[method]) return method;
+
+  const lastSep = method.lastIndexOf('_');
+  if (lastSep > 0) {
+    const tail = method.slice(lastSep + 1);
+    if (operationRegistry[tail]) return tail;
+  }
+
+  const firstSep = method.indexOf('_');
+  if (firstSep > 0) {
+    const head = method.slice(0, firstSep);
+    if (operationRegistry[head]) return head;
+  }
+
+  return method;
 }
 
 // ── Builder ──
@@ -362,19 +374,12 @@ export function resolveNopRpcUrl(
     const cleaned = removeSpecialKeys(data as Record<string, unknown>);
 
     if (isQueryOrMutation) {
-      if (operationRegistry[getStdOpName(operationName)]) {
-        // 注册的标准 CRUD 操作：按 operationRegistry 整形，只提交声明参数
-        data = buildRpcParams(cleaned as Record<string, unknown>, operationName);
-      } else if (prefix === '@mutation') {
-        // @mutation 未注册操作：回退到 { data: ... }
+      // 注册的标准 CRUD 操作（含 deleted_findPage 这类 findPage 家族）：按
+      // operationRegistry 只提交声明参数，crud 运行时信封随之被消化
+      data = buildRpcParams(cleaned as Record<string, unknown>, operationName);
+      // @mutation 未注册操作：回退到 { data: ... }
+      if (prefix === '@mutation' && !operationRegistry[getStdOpName(operationName)]) {
         data = { data: cleaned };
-      } else {
-        // @query: 未注册的自定义方法（如 NopAuthUser__deleted_findPage）：按名透传。
-        // flux crud loadAction 塞进请求体的运行时信封（pagination/page/perPage/
-        // sort/filters/selection）不是业务参数，必须像 /r/ 直发那样剥掉，
-        // 否则后端报 unknown-operation-arg（实测 deleted_findPage 报
-        // "没有定义参数[pagination]，允许的参数为:[query]"）。
-        data = stripCrudEnvelope(cleaned as Record<string, unknown>);
       }
     } else {
       // /r/ 直发路径：过滤特殊键 + 剥离 crud 运行时信封，业务参数按名直传

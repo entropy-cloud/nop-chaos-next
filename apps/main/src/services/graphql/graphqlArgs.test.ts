@@ -479,6 +479,16 @@ describe('getOperationName', () => {
     expect(getOperationName('NopCodeX__findPages_custom')).toBe('findPages_custom');
   });
 
+  it('matches the platform suffix convention (<qualifier>_findPage)', () => {
+    // 平台自身用后缀式：CrudBizModel.deleted_findPage、生成的 NopAuthUser__active_findPage
+    expect(getOperationName('NopAuthUser__deleted_findPage')).toBe('findPage');
+    expect(getOperationName('NopAuthUser__active_findPage')).toBe('findPage');
+  });
+
+  it('does not match a standard op name hidden in a middle segment', () => {
+    expect(getOperationName('Demo__batch_get_x')).toBe('batch_get_x');
+  });
+
   it('exact standard ops without underscore unaffected', () => {
     expect(getOperationName('NopAuthUser__batchDelete')).toBe('batchDelete');
   });
