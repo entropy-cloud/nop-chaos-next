@@ -15,7 +15,14 @@ export function isRelativeOrRootPath(path: string) {
 }
 
 export function resolveSameOriginPath(path: string, baseUrl = getBaseOrigin()) {
-  if (!isRelativeOrRootPath(path)) {
+  // A full URL passes the relative-path guard and is judged by origin alone.
+  // The DOM-scan path (apps/main/src/extensions/config.ts) reads
+  // `HTMLScriptElement.src`, which the DOM always reports already resolved to
+  // an absolute URL, so a strict "relative only" rule rejects the host's own
+  // server-injected extension entries. Cross-origin and non-HTTP schemes still
+  // fail below: `new URL('data:...')` has an opaque ("null") origin, so the
+  // same-origin check rejects it as well.
+  if (!isRelativeOrRootPath(path) && !hasProtocolPath(path)) {
     throw new Error(`Only relative same-origin paths are allowed: ${path}`);
   }
 

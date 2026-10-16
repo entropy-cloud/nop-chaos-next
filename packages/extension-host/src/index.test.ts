@@ -57,7 +57,7 @@ describe('extension-host loadExtensions', () => {
     expect(errorSpy).toHaveBeenCalled();
   });
 
-  it('rejects protocol-based extension entries', async () => {
+  it('rejects cross-origin extension entries', async () => {
     const errorSpy = vi.fn();
     const loaded = await loadExtensions({
       sources: [{ id: 'remote-ext', entry: 'https://example.com/extension.js' }],
@@ -69,9 +69,33 @@ describe('extension-host loadExtensions', () => {
     expect(loaded).toHaveLength(0);
     expect(errorSpy).toHaveBeenCalledWith(
       expect.stringContaining(
-        'Only relative same-origin paths are allowed: https://example.com/extension.js',
+        'Only same-origin paths are allowed: https://example.com/extension.js',
       ),
     );
+  });
+
+  it('accepts a same-origin absolute entry past URL validation', async () => {
+    // HTMLScriptElement.src is always an absolute URL, so a server-injected
+    // entry arrives in this shape and must not be rejected as "not relative".
+    // The test env has no window, so getBaseOrigin() is http://localhost.
+    // The entry then fails on the real network import (no such module in the
+    // test env) — what this pins is that it fails THERE, not at validation.
+    const errorSpy = vi.fn();
+    const loaded = await loadExtensions({
+      sources: [
+        {
+          id: 'absolute-ext',
+          entry: 'http://localhost/extensions/absolute-ext/assets/index.js',
+        },
+      ],
+      context: { logger: { info: vi.fn(), warn: vi.fn(), error: errorSpy } },
+    });
+
+    expect(loaded).toHaveLength(0);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    const reported = String(errorSpy.mock.calls[0][0]);
+    expect(reported).toContain(`Failed to load extension 'absolute-ext'`);
+    expect(reported).not.toContain('paths are allowed');
   });
 
   it('loads .system.js entries through SystemJS to share host modules', async () => {

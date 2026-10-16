@@ -39,12 +39,39 @@ describe('url helpers', () => {
     );
   });
 
-  it('rejects protocol-based paths', () => {
-    expect(() => resolveSameOriginPath('https://example.com/demo.js')).toThrow(
-      'Only relative same-origin paths are allowed: https://example.com/demo.js',
+  it('accepts a full URL when it is same-origin', () => {
+    vi.stubGlobal('window', {
+      location: { origin: 'https://example.com' },
+    });
+
+    // the DOM-scan path hands us HTMLScriptElement.src, which the DOM always
+    // reports already resolved to an absolute URL
+    expect(resolveSameOriginPath('https://example.com/extensions/demo/assets/index.js').href).toBe(
+      'https://example.com/extensions/demo/assets/index.js',
     );
+  });
+
+  it('rejects a full URL pointing at another origin', () => {
+    vi.stubGlobal('window', {
+      location: { origin: 'https://example.com' },
+    });
+
+    expect(() => resolveSameOriginPath('https://evil.com/demo.js')).toThrow(
+      'Only same-origin paths are allowed: https://evil.com/demo.js',
+    );
+  });
+
+  it('rejects non-http schemes and protocol-relative paths', () => {
+    vi.stubGlobal('window', {
+      location: { origin: 'https://example.com' },
+    });
+
+    // a data: URL has an opaque origin, so the same-origin check rejects it
     expect(() => resolveSameOriginPath('data:text/javascript,export default {}')).toThrow(
-      'Only relative same-origin paths are allowed: data:text/javascript,export default {}',
+      'Only same-origin paths are allowed: data:text/javascript,export default {}',
+    );
+    expect(() => resolveSameOriginPath('//evil.com/demo.js')).toThrow(
+      'Only relative same-origin paths are allowed: //evil.com/demo.js',
     );
   });
 
