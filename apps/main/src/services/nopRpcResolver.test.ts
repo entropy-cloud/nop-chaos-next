@@ -256,6 +256,35 @@ describe('selection', () => {
     const res = result('@query:X', null, 'items{id,name}');
     expect(res.url).toBe('/r/X?%40selection=items%7Bid%2Cname%7D');
   });
+  it('preserves fixPage-escaped %0A/%20 while encoding the rest (no double encoding)', () => {
+    // 服务端 fixPage 把模板换行/缩进转义成 %0A/%20；这些既有转义必须原样保留，
+    // 否则二次编码成 %250A/%2520，后端 selection 解析报 scan-invalid-var。
+    const res = result(
+      '@query:NopAuthDept__findList/value:id,label:deptName,%0A%20children%20@TreeChildren(max:5)?filter_parentId=__null',
+    );
+    expect(res.url).toBe(
+      '/r/NopAuthDept__findList?%40selection=value%3Aid%2Clabel%3AdeptName%2C%0A%20children%20%40TreeChildren(max%3A5)',
+    );
+  });
+  it('encodes a raw path selection that carries no pre-escaping', () => {
+    // 例：fetchCurrentUser 的 @query:LoginApi__getLoginUserInfo/<sel>，含裸 {} / :
+    const res = result(
+      '@query:LoginApi__getLoginUserInfo/username:userName,roles:roleInfos{value:roleId,roleName}',
+    );
+    expect(res.url).toBe(
+      '/r/LoginApi__getLoginUserInfo?%40selection=username%3AuserName%2Croles%3AroleInfos%7Bvalue%3AroleId%2CroleName%7D',
+    );
+  });
+  it('encodes a raw explicit selection (spaces are not pre-escaped)', () => {
+    const res = result(
+      '@query:NopAuthDept__findList',
+      null,
+      'id,deptName,children @TreeChildren(max:5)',
+    );
+    expect(res.url).toBe(
+      '/r/NopAuthDept__findList?%40selection=id%2CdeptName%2Cchildren%20%40TreeChildren(max%3A5)',
+    );
+  });
 });
 
 describe('edge', () => {

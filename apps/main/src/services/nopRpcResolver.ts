@@ -315,6 +315,27 @@ function extractUrlParams(rawUrl: string): {
 
 // ── 主入口 ──
 
+// ── selection 编码 ──
+
+/**
+ * 已存在的百分号转义（%XX）。服务端 WebPageHelper.fixPage 会把页面模板里 @query: URL 的
+ * 换行/缩进预转义成 %0A/%20（amis 不允许 URL 含空格/回车），而其它字符（`{}`、`:`、`,`）
+ * 保持原样。所以不能整体再 encodeURIComponent（会把 % 二次编码成 %25），也不能原样透传
+ * （`{}` 等会进入 URI 被 HTTP 层拒绝）；必须逐段处理：已有转义原样保留，其余按 URL 规则编码一次。
+ */
+const SELECTION_ESCAPE_RE = /%[0-9A-Fa-f]{2}/g;
+
+function encodeSelectionOnce(sel: string): string {
+  let out = '';
+  let last = 0;
+  for (const match of sel.matchAll(SELECTION_ESCAPE_RE)) {
+    out += encodeURIComponent(sel.slice(last, match.index));
+    out += match[0];
+    last = match.index + match[0].length;
+  }
+  return out + encodeURIComponent(sel.slice(last));
+}
+
 export function resolveNopRpcUrl(
   rawUrl: string,
   rawData: unknown,
@@ -354,9 +375,14 @@ export function resolveNopRpcUrl(
   }
 
   // 构建最终 URL（selection 优先级：显式参数 > URL path > URL ?@selection=）
+  // selection 里可能已经含有服务端 fixPage 预转义的 %XX，统一用 encodeSelectionOnce
+  // 编码一次（保留既有转义，避免 %0A → %250A 的二次编码），否则后端 selection 解析报
+  // scan-invalid-var；同时把裸 `{}`/`:` 等编码掉，否则 HTTP 层直接 400。
   const sel = selection || urlSel || urlSelection;
   let url = '/r/' + operationName;
-  if (sel) url += '?' + encodeURIComponent('@selection') + '=' + encodeURIComponent(sel);
+  if (sel) {
+    url += '?' + encodeURIComponent('@selection') + '=' + encodeSelectionOnce(sel);
+  }
 
   return { url, method: 'POST', data, operationName, selection: sel };
 }
