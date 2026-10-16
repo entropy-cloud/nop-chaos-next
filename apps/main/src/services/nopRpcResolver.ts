@@ -362,11 +362,19 @@ export function resolveNopRpcUrl(
     const cleaned = removeSpecialKeys(data as Record<string, unknown>);
 
     if (isQueryOrMutation) {
-      // @query:/@mutation: 走 operationRegistry + builder 完整变换
-      data = buildRpcParams(cleaned as Record<string, unknown>, operationName);
-      // @mutation 未注册操作：回退到 { data: ... }
-      if (prefix === '@mutation' && !operationRegistry[getStdOpName(operationName)]) {
+      if (operationRegistry[getStdOpName(operationName)]) {
+        // 注册的标准 CRUD 操作：按 operationRegistry 整形，只提交声明参数
+        data = buildRpcParams(cleaned as Record<string, unknown>, operationName);
+      } else if (prefix === '@mutation') {
+        // @mutation 未注册操作：回退到 { data: ... }
         data = { data: cleaned };
+      } else {
+        // @query: 未注册的自定义方法（如 NopAuthUser__deleted_findPage）：按名透传。
+        // flux crud loadAction 塞进请求体的运行时信封（pagination/page/perPage/
+        // sort/filters/selection）不是业务参数，必须像 /r/ 直发那样剥掉，
+        // 否则后端报 unknown-operation-arg（实测 deleted_findPage 报
+        // "没有定义参数[pagination]，允许的参数为:[query]"）。
+        data = stripCrudEnvelope(cleaned as Record<string, unknown>);
       }
     } else {
       // /r/ 直发路径：过滤特殊键 + 剥离 crud 运行时信封，业务参数按名直传

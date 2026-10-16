@@ -321,6 +321,22 @@ describe('stdOp extraction: custom method names with underscores', () => {
     expect(data.pagination).toBeUndefined();
   });
 
+  it('@query: unregistered custom method strips the crud runtime envelope', () => {
+    // NopAuthUser__deleted_findPage 的 stdOp 不命中注册表（首段 deleted 未注册）→ 名字透传；
+    // 但 flux crud loadAction 的信封键不是业务参数，必须剥掉，否则后端报
+    // "没有定义参数[pagination]，允许的参数为:[query]"
+    const res = result('@query:NopAuthUser__deleted_findPage', {
+      pagination: { currentPage: 1, pageSize: 10 },
+      query: {},
+      sort: {},
+      filters: {},
+      selection: [],
+      page: '1',
+      perPage: '10',
+    });
+    expect(res.data).toEqual({ query: {} });
+  });
+
   it('near-miss prefix (findPages_custom) is NOT routed as findPage', () => {
     const res = result('@query:NopCodeX__findPages_custom', { filter_name: 'x' });
     expect(res.data).toEqual({ filter_name: 'x' });
