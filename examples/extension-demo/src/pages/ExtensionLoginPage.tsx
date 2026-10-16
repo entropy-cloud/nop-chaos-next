@@ -15,11 +15,12 @@ import {
 } from '@nop-chaos/ui';
 
 import harborMarkHref from '../harbor-mark.svg';
-import { createDemoSession } from './demoSession';
+import { resolveLoginSession } from './loginSession';
 
 export function ExtensionLoginPage() {
   const { t, i18n } = useTranslation();
   const [username, setUsername] = useState('harbor');
+  const [password, setPassword] = useState('123');
   const [submitting, setSubmitting] = useState(false);
   const featureCards = [
     {
@@ -52,7 +53,7 @@ export function ExtensionLoginPage() {
 
     try {
       setSubmitting(true);
-      const session = createDemoSession(username);
+      const session = await resolveLoginSession(username, password);
       // Without the plugin bridge the extension cannot call the host auth
       // store directly, so it seeds the same persisted auth state the host
       // login flow would produce (zustand persist key `auth:v2`, mirrored to
@@ -64,6 +65,7 @@ export function ExtensionLoginPage() {
           user: session.user,
           isAuthenticated: true,
           token: session.token,
+          tokens: session.tokens,
         },
         version: 0,
       });
@@ -82,7 +84,12 @@ export function ExtensionLoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(15,118,110,0.18),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(14,116,144,0.18),transparent_28%)] px-4 py-10">
+    <div
+      // Stable hook for automation (e2e) to recognize the extension's login
+      // page override now that it also carries a password field.
+      data-nop-extension-login="example-extension-demo"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(15,118,110,0.18),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(14,116,144,0.18),transparent_28%)] px-4 py-10"
+    >
       <div className="grid w-full max-w-6xl gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="hidden rounded-[2rem] border border-white/40 bg-white/70 p-10 shadow-2xl backdrop-blur-xl lg:flex lg:flex-col lg:justify-between">
           <div className="space-y-8">
@@ -163,6 +170,21 @@ export function ExtensionLoginPage() {
                     name="username"
                     value={username}
                     onChange={(event) => setUsername(event.target.value)}
+                  />
+                </div>
+              </label>
+              <label className="block space-y-2">
+                <span className="text-sm font-medium text-slate-900">
+                  {t('extensionDemo.login.password')}
+                </span>
+                <div className="relative">
+                  <KeyRound className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    className="border-slate-200 bg-white/90 pl-10"
+                    name="password"
+                    type="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
                   />
                 </div>
               </label>

@@ -434,27 +434,32 @@ export async function login(page: Page, options: LoginOptions = {}): Promise<Log
   await setup?.();
   await page.goto('/#/auth/login');
 
+  // Wait for whichever login page renders — the host default or the extension's
+  // system-page override. The override announces itself with a marker so the
+  // 'harbor' variant stays detectable now that the page also carries a password
+  // field (older username-only override pages have no marker and are still
+  // detected by the missing password field).
+  await page.locator('input').first().waitFor({ state: 'visible', timeout: 15_000 });
+
+  const isExtensionLogin = (await page.locator('[data-nop-extension-login]').count()) > 0;
   const passwordInput = page.locator('input[type="password"]');
-  const hasPasswordInput = await passwordInput
-    .waitFor({ state: 'visible', timeout: 5_000 })
-    .then(() => true)
-    .catch(() => false);
-
-  if (!hasPasswordInput) {
-    const usernameInput = page.locator('input').first();
-    const submitButton = page.locator('button[type="submit"]');
-
-    await submitButton.waitFor({ state: 'visible', timeout: 15_000 });
-    await usernameInput.fill(username ?? 'harbor');
-    await submitButton.click();
-    await page.waitForURL((url) => !url.href.includes('/auth/login'));
-    return 'harbor';
-  }
+  const hasPasswordInput = (await passwordInput.count()) > 0;
 
   const usernameInput = page.locator('input').first();
   const submitButton = page.locator('button[type="submit"]');
 
   await submitButton.waitFor({ state: 'visible', timeout: 15_000 });
+
+  if (isExtensionLogin || !hasPasswordInput) {
+    await usernameInput.fill(username ?? 'harbor');
+    if (hasPasswordInput) {
+      await passwordInput.fill(defaultPassword);
+    }
+    await submitButton.click();
+    await page.waitForURL((url) => !url.href.includes('/auth/login'));
+    return 'harbor';
+  }
+
   await usernameInput.fill(preferredUsername);
   await passwordInput.fill(defaultPassword);
   await submitButton.click();
