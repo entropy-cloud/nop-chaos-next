@@ -923,7 +923,7 @@ packages:
     hasBin: true
 
   '@nop-chaos/flux@file:libs/nop-chaos-flux-0.1.0.tgz':
-    resolution: {integrity: sha512-+DexwjJTYihlw8usn1u1yOUAYzHdsEsC/7lU3NBz7NORNhMKCqFfXkDTGGDLc7rD/ZuqSdBhi0jcZpMg7ohPbA==, tarball: file:libs/nop-chaos-flux-0.1.0.tgz}
+    resolution: {integrity: sha512-yNSQS73vLzHHpG18bqmUeDxiLa85sGw6C71WIdyshqLOqiRw8t+yczaTfE1rYuUlp+0SK5VGUHGzz/KuGGZ7bQ==, tarball: file:libs/nop-chaos-flux-0.1.0.tgz}
     version: 0.1.0
     peerDependencies:
       '@nop-chaos/ui': '*'
