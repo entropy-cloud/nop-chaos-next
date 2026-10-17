@@ -18,6 +18,47 @@ import { fetchFluxPage, fetchFluxDict } from './providers';
 
 // ── Schema 兼容性转换 ──
 
+/**
+ * 上传动作：flux `input-file/input-image` 把待上传文件放在 action scope 的
+ * `__uploadFileRef`（File）与 `__uploadFile`（名称/大小/类型元数据）。宿主 fetcher 据此
+ * 判定"这是一次上传"，读取文件并发 multipart。
+ */
+function readUploadFile(ctx: FluxApiRequestContext): File | undefined {
+  try {
+    const own = (ctx.scope as unknown as { readOwn?: () => Record<string, unknown> })?.readOwn?.();
+    const ref = own?.__uploadFileRef;
+    if (typeof File !== 'undefined' && ref instanceof File) return ref;
+    if (typeof Blob !== 'undefined' && ref instanceof Blob) {
+      const name = (own?.__uploadFile as { name?: string } | undefined)?.name ?? 'file';
+      return new File([ref], name);
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Nop 文件上传：把文件以 multipart 发到 `/f/upload`（`bizObjName`/`fieldName` 在 URL query），
+ * 后端返回 `{value: 下载链接, filename}`。归一化为 flux 的 `UploadResultItem`（`{url,name}`），
+ * 使字段值（默认 valueMode='url'）写入文件下载链接——`OrmFileComponent` 由该链接解码出 fileId。
+ */
+async function uploadToNop<T>(api: FluxApiRequest, file: File): Promise<ApiResponse<T>> {
+  const form = new FormData();
+  form.append('file', file, file.name);
+  const resp = await nopRpcRequest<{ value?: string; filename?: string }>({
+    url: api.url,
+    method: api.method ?? 'post',
+    data: form,
+    headers: api.headers,
+  });
+  if (resp.status === 0 && resp.data) {
+    const bean = resp.data;
+    return { ...resp, data: { url: bean.value, name: bean.filename } as T } as ApiResponse<T>;
+  }
+  return resp as ApiResponse<T>;
+}
+
 function walkSchema(node: unknown, fn: (obj: Record<string, unknown>) => void): void {
   if (!node || typeof node !== 'object') return;
   if (Array.isArray(node)) {
@@ -185,10 +226,13 @@ registerPageTransformer({
         }
       }
       // 展示型字段 + name + label = 旧版表单静态项 → 包成 label+value 复合节点。
-      // 只在 form 上下文内转换：crud 列定义（type:text + name + label）形态相同，误转换会
-      // 摧毁表格列。纯内容节点（text 走 text 属性）没有 name，不受影响。
+      // 只在 form 上下文内转换，且必须排除表格列上下文：crud 列定义（type:text + name + label）
+      // 形态相同，而 picker 的内嵌 CRUD（pickerSchema）恰好位于编辑 form 之内——
+      // 仅凭 "有 form 祖先" 会把 picker 列误包成 container，摧毁整列（列名/取值全丢）。
       if (
         !ancestors.includes('form') ||
+        ancestors.includes('crud') ||
+        ancestors.includes('table') ||
         !GENPAGE_STATIC_FIELD_TYPES.has(String(node.type)) ||
         typeof node.name !== 'string' ||
         typeof node.label !== 'string'
@@ -314,9 +358,21 @@ export function createMainFluxEnv({ navigate }: CreateMainFluxEnvOptions): FluxR
     // 因此这里刻意不传 ctx.signal —— 让请求自然完成，由 flux cancelled flag 决定是否丢弃。
     fetcher: async <T = unknown>(
       api: FluxApiRequest,
-      _ctx: FluxApiRequestContext,
+      ctx: FluxApiRequestContext,
     ): Promise<ApiResponse<T>> => {
       recordFluxDebug({ phase: 'request', url: api.url, method: api.method, data: api.data });
+      // 文件上传：scope 携带 __uploadFileRef 时，走 multipart 上传分支。
+      const uploadFile = readUploadFile(ctx);
+      if (uploadFile) {
+        const uploaded = await uploadToNop<T>(api, uploadFile);
+        recordFluxDebug({
+          phase: 'response',
+          url: api.url,
+          status: uploaded.status,
+          dataPreview: JSON.stringify(uploaded.data ?? null).slice(0, 300),
+        });
+        return uploaded;
+      }
       // mock 模式（dev:mock，无 Java 后端）下命中 mock 端点直接供数，未命中走真实链路
       // （ExecutableApiRequest.params 恒为 never，data 即请求体）
       const mocked = await tryMockNopRpc(api.url, api.data);
