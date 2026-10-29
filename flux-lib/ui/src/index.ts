@@ -45,6 +45,9 @@ export * from './components/ui/select.js';
 export * from './components/ui/slider.js';
 export * from './components/ui/separator.js';
 export * from './components/ui/sheet.js';
+export { shouldCloseOnRelease } from './components/ui/sheet-gesture-close.js';
+export { useScrollMask, type ScrollMaskState, type ScrollMaskAxis } from './hooks/use-scroll-mask.js';
+export { ScrollMask, type ScrollMaskProps } from './components/ui/scroll-mask.js';
 export * from './components/ui/sidebar.js';
 export * from './components/ui/skeleton.js';
 export * from './components/ui/spinner.js';
@@ -62,6 +65,7 @@ export { cn } from './lib/utils.js';
 export { useIsMobile } from './hooks/use-mobile.js';
 export { useBreakpoint } from './hooks/use-breakpoint.js';
 export { useBreakpoints } from './hooks/use-breakpoints.js';
+export { useContextMenuShell } from './hooks/use-context-menu-shell.js';
 export {
   useGlobalZIndex,
   nextGlobalZIndex,
@@ -79,3 +83,4 @@ export {
 } from './lib/icon-utils.js';
 
 export { setI18nGetter, t } from './lib/i18n.js';
+export { setDragGhost } from './lib/drag-ghost.js';

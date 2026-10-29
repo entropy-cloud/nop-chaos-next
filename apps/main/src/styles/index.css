@@ -182,3 +182,20 @@ body {
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+
+/* chromeless（mobile）全出血布局：无留白，页面自带头部 */
+[data-nop-shell-chromeless='true'] #main-content {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}
+
+[data-nop-shell-chromeless='true'] .nop-flux-root .nop-page > header[data-slot='page-header'] {
+  display: none;
+}
+
+[data-nop-shell-chromeless='true'] .nop-flux-root .nop-page {
+  padding: 0;
+  margin: 0;
+  background: var(--background);
+}

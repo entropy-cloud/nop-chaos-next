@@ -52,8 +52,8 @@ function LoadingView() {
  */
 function ChromelessShell() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <main id="main-content" tabIndex={-1}>
+    <div className="min-h-screen bg-background text-foreground" data-nop-shell-chromeless="true">
+      <main id="main-content" tabIndex={-1} className="nop-chromeless-main">
         <Outlet />
       </main>
     </div>
