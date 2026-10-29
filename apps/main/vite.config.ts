@@ -86,26 +86,16 @@ export default defineConfig(async ({ mode }) => {
             }
           : undefined,
       proxy: {
-        '/r': {
-          target: 'http://localhost:8080',
-          changeOrigin: true,
-        },
-        '/graphql': {
-          target: 'http://localhost:8080',
-          changeOrigin: true,
-        },
-        '^/p/': {
-          target: 'http://localhost:8080',
-          changeOrigin: true,
-        },
-        '^/f/': {
-          target: 'http://localhost:8080',
-          changeOrigin: true,
-        },
-        '^/q/': {
-          target: 'http://localhost:8080',
-          changeOrigin: true,
-        },
+        // 后端目标可用 MALL_BACKEND_ORIGIN 覆盖（与 nop-app-mall 的 vite 配置同构）
+        ...Object.fromEntries(
+          ['/r', '/graphql', '^/p/', '^/f/', '^/q/'].map((key) => [
+            key,
+            {
+              target: process.env.MALL_BACKEND_ORIGIN ?? 'http://localhost:8080',
+              changeOrigin: true,
+            },
+          ]),
+        ),
       },
     },
     preview: {
