@@ -179,6 +179,20 @@ export default function LoginPage() {
                   {t('login.demoHint')}
                 </div>
               ) : null}
+              {loginUi.footerLinks?.length ? (
+                <div className="flex items-center justify-center gap-6 text-sm">
+                  {loginUi.footerLinks.map((link) => (
+                    <button
+                      key={link.to}
+                      type="button"
+                      className="text-muted-foreground transition-colors hover:text-foreground"
+                      onClick={() => navigate(link.to)}
+                    >
+                      {link.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </form>
           </CardContent>
         </Card>

@@ -67,6 +67,13 @@ export interface ExtensionLoginUiConfig {
   cardDescriptionKey?: string;
   features?: ExtensionLoginUiFeature[];
   showDemoHint?: boolean;
+  /** Login page footer links (e.g. register / forgot-password). Plain labels, routed in-shell. */
+  footerLinks?: ExtensionLoginUiFooterLink[];
+}
+
+export interface ExtensionLoginUiFooterLink {
+  label: string;
+  to: string;
 }
 
 /**

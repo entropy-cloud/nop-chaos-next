@@ -14,6 +14,7 @@ export type {
   ExtensionBrandingConfig,
   ExtensionLoginUiFeature,
   ExtensionLoginUiConfig,
+  ExtensionLoginUiFooterLink,
   ExtensionShellConfig,
   ExtensionDeltaOverride,
   ShellChromeMode,

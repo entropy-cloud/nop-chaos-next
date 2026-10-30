@@ -1,5 +1,7 @@
 export interface MenuItem {
   id: string;
+  /** 免登录页面（sitemap noAuth）：未登录也注册路由（注册/找回等认证流页面） */
+  noAuth?: boolean;
   title?: string;
   titleKey?: string;
   path: string;

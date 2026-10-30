@@ -395,7 +395,13 @@ describe('extension-host runtime', () => {
 
   it('returns default config when no extensions provided', () => {
     const config = resolveShellRuntimeConfig([]);
-    expect(config.branding.name).toBe('NOP Chaos Console');
+    // mall 缺省品牌化（用户指令：第一个 mobile 应用直接改缺省）
+    expect(config.branding.name).toBe('mall 优选');
     expect(config.loginUi.features).toHaveLength(3);
+    // mall 缺省注册/找回入口（F6 认证闭环）
+    expect(config.loginUi.footerLinks).toEqual([
+      { label: '新用户注册', to: '/auth/register' },
+      { label: '忘记密码', to: '/auth/forgot' },
+    ]);
   });
 });

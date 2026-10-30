@@ -97,7 +97,8 @@ function resolveAccessibleHomePath(
 export function AppRoutes() {
   const { isAuthenticated, bootstrapStatus, user } = useAuth();
   const bootstrapPending = bootstrapStatus === 'idle' || bootstrapStatus === 'pending';
-  const menuQuery = useMenuConfigQuery(isAuthenticated && !bootstrapPending);
+  // 菜单匿名可读（nopAuthFilterConfig 放开 /r/SiteMapApi_*）：未登录也要注册 noAuth 路由（认证流页面）
+  const menuQuery = useMenuConfigQuery(!bootstrapPending);
   const accessibleRouteItems = useMemo(
     () =>
       dedupeRoutesByPath(
@@ -159,6 +160,18 @@ export function AppRoutes() {
           )
         }
       />
+      {/* 未登录时仅注册 noAuth 的 flux 路由（注册/找回等认证流页面），其余仍引导到登录 */}
+      {!isAuthenticated && menuQuery.isSuccess
+        ? routeItems
+            .filter((item) => item.noAuth)
+            .map((item) => (
+              <Route
+                key={item.id}
+                path={normalizePath(item.path)}
+                element={<RouteRenderer item={item} />}
+              />
+            ))
+        : null}
       <Route
         path="/"
         element={
@@ -192,10 +205,13 @@ export function AppRoutes() {
       <Route
         path="*"
         element={
-          <Navigate
-            replace
-            to={bootstrapPending ? '/' : isAuthenticated ? homePath : '/auth/login'}
-          />
+          bootstrapPending ? (
+            // 启动期菜单未加载（noAuth 路由未注册），保持 URL 等待，避免把
+            // /auth/register 等直达路径抢先重定向掉
+            <div className="min-h-screen bg-background" />
+          ) : (
+            <Navigate replace to={isAuthenticated ? homePath : '/auth/login'} />
+          )
         }
       />
     </Routes>

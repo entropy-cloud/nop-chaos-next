@@ -841,3 +841,42 @@ body {
   line-height: 1.7;
   color: var(--foreground);
 }
+
+/* ===== mall auth register/forgot（F6） ===== */
+.mall-auth-form {
+  max-width: 420px;
+  margin: 24px auto;
+}
+
+.mall-auth-input {
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.mall-auth-code-btn {
+  flex: 0 0 auto;
+  border: 1px solid #ee0a24;
+  color: #ee0a24;
+  background: transparent;
+  border-radius: 10px;
+  height: 40px;
+  padding: 0 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mall-auth-submit {
+  width: 100%;
+}
+
+.mall-auth-link {
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  cursor: pointer;
+}

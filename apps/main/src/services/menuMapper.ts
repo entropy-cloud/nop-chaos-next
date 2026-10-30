@@ -5,6 +5,7 @@ export interface LegacySiteMapResource {
   id: string;
   routePath?: string;
   hidden?: boolean;
+  noAuth?: boolean;
   component?: string;
   keepAlive?: boolean;
   icon?: string;
@@ -167,6 +168,7 @@ function mapLegacyResource(resource: LegacySiteMapResource): MenuItem {
 
   return {
     id: resource.id,
+    noAuth: resource.noAuth === true,
     title: resource.displayName ?? undefined,
     path,
     icon: toIcon(resource.icon),

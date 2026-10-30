@@ -87,6 +87,7 @@ function validateMenuItem(value: unknown, fieldPath: string): MenuItem {
   const badge = assertOptionalString(value.badge, `${fieldPath}.badge`);
   const sort = assertOptionalNumber(value.sort, `${fieldPath}.sort`);
   const hideInMenu = assertOptionalBoolean(value.hideInMenu, `${fieldPath}.hideInMenu`);
+  const noAuth = assertOptionalBoolean(value.noAuth, `${fieldPath}.noAuth`);
   const roles = assertOptionalStringArray(value.roles, `${fieldPath}.roles`);
 
   const icon = assertOptionalString(value.icon, `${fieldPath}.icon`);
@@ -122,6 +123,7 @@ function validateMenuItem(value: unknown, fieldPath: string): MenuItem {
 
   return {
     id,
+    noAuth,
     title,
     titleKey,
     path,

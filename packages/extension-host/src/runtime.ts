@@ -1,5 +1,6 @@
 import type {
   ExtensionLoginUiFeature,
+  ExtensionLoginUiFooterLink,
   ExtensionSystemPagesConfig,
   ExtensionUserMenuItem,
   LoadedExtension,
@@ -25,6 +26,7 @@ export interface ShellLoginUiRuntimeConfig {
   cardDescriptionKey?: string;
   features: ExtensionLoginUiFeature[];
   showDemoHint?: boolean;
+  footerLinks?: ExtensionLoginUiFooterLink[];
 }
 
 /**
@@ -90,6 +92,10 @@ const defaultShellRuntimeConfig: ShellRuntimeConfig = {
     cardTitleKey: 'auth.login',
     cardDescriptionKey: 'login.cardDescription',
     features: defaultLoginFeatures,
+    footerLinks: [
+      { label: '新用户注册', to: '/auth/register' },
+      { label: '忘记密码', to: '/auth/forgot' },
+    ],
   },
   shell: {},
   systemPages: {},
@@ -120,6 +126,7 @@ export function setShellRuntimeConfig(config: ShellRuntimeConfig) {
     loginUi: {
       ...config.loginUi,
       features: [...config.loginUi.features],
+      footerLinks: config.loginUi.footerLinks?.map((link) => ({ ...link })),
     },
     shell: {
       ...config.shell,
@@ -155,6 +162,7 @@ export function resolveShellRuntimeConfig(extensions: LoadedExtension[]): ShellR
     loginUi: {
       ...defaultShellRuntimeConfig.loginUi,
       features: [...defaultShellRuntimeConfig.loginUi.features],
+      footerLinks: defaultShellRuntimeConfig.loginUi.footerLinks?.map((link) => ({ ...link })),
     },
     shell: {
       ...defaultShellRuntimeConfig.shell,
@@ -194,6 +202,9 @@ export function resolveShellRuntimeConfig(extensions: LoadedExtension[]): ShellR
         features: extension.loginUi.features
           ? [...extension.loginUi.features]
           : resolved.loginUi.features,
+        footerLinks: extension.loginUi.footerLinks
+          ? extension.loginUi.footerLinks.map((link) => ({ ...link }))
+          : resolved.loginUi.footerLinks,
       };
     }
 
