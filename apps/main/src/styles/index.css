@@ -446,3 +446,253 @@ body {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* ===== mall goods detail（F2） ===== */
+.mall-gallery {
+  background: var(--background);
+}
+
+.mall-gallery-main {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+  background: var(--muted);
+}
+
+.mall-gallery-thumbs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 0 8px;
+  scrollbar-width: none;
+}
+
+.mall-gallery-thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.mall-gallery-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  background: var(--muted);
+}
+
+.mall-goods-info {
+  margin: 10px;
+}
+
+.mall-goods-counter-price {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  text-decoration: line-through;
+}
+
+.mall-goods-stock {
+  color: #ff8a00;
+  font-size: 12px;
+}
+
+.mall-promo-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.mall-promo-tag.is-gold {
+  background: color-mix(in srgb, #d4a017 14%, transparent);
+  color: #b8860b;
+}
+
+.mall-promo-tag.is-promo {
+  background: color-mix(in srgb, #ee0a24 12%, transparent);
+  color: #ee0a24;
+}
+
+.mall-promo-tag.is-soft {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.mall-promo-tag.is-hidden {
+  display: none;
+}
+
+.mall-goods-brief {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.mall-goods-sku-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 10px 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: none;
+  width: calc(100% - 20px);
+  cursor: pointer;
+  text-align: left;
+}
+
+.mall-goods-sku-text {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.mall-goods-sku-value {
+  flex: 1;
+  font-size: 13px;
+  color: var(--foreground);
+}
+
+.mall-goods-sku-arrow {
+  color: var(--muted-foreground);
+}
+
+.mall-comment-rate {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ee0a24;
+}
+
+.mall-comment-label {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.mall-comment-total {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.mall-goods-detail-html {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow: hidden;
+}
+
+.mall-goods-detail-html img {
+  max-width: 100%;
+  height: auto;
+}
+
+.mall-sku-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: var(--card);
+  border-radius: 16px 16px 0 0;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.mall-sku-collapse {
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mall-sku-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--muted);
+}
+
+.mall-sku-label {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.mall-sku-option {
+  border: 1px solid var(--border);
+  background: var(--background);
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.mall-sku-option.is-active {
+  border-color: #ee0a24;
+  color: #ee0a24;
+  background: color-mix(in srgb, #ee0a24 8%, transparent);
+}
+
+.mall-sku-step {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.mall-sku-number {
+  min-width: 32px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mall-btn-primary {
+  background: linear-gradient(135deg, #ff6034 0%, #ee0a24 100%);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  height: 40px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mall-sku-confirm {
+  width: 100%;
+}
+
+.mall-goods-action-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 1px solid var(--border);
+}
+
+.mall-goods-action-icon {
+  border: none;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 6px;
+}
+
+.mall-goods-action-cart {
+  flex: 1;
+  border: none;
+  border-radius: 999px;
+  height: 40px;
+  background: #ffa300;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
