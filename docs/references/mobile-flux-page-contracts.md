@@ -41,3 +41,12 @@
 1. 「嵌套 flex+className / loop / button 不渲染」的根因不是渲染器回归，而是三件事叠加：旧 bundle 未随 flux 源码重打（echarts optional-peer chunk 在宿主缺 echarts 依赖时 dev 解析 500 → 整页 500）、菜单 schemaPath 指向 bisect 残留 `test.flux.yaml`（button 用了错误契约 `text`）、以及 `button.label`/`flex.wrap` 契约错误。修复 = 重打 tgz + `pnpm sync:flux:src`（注意：sync 会 wipe `flux-lib/ui`，之后必须 `rm -rf node_modules && pnpm install` 再 build，否则 pnpm "Already up to date" 不会恢复被删的 node_modules）+ 契约修正 + 宿主加 `echarts` 依赖。
 2. mall 后端进程必须从**仓库根目录**启动：`_dump/` VFS 覆盖层按 cwd 解析，且启动/构建时会从 classpath 重新生成（会覆盖手工修补）。
 3. `.m2` 里的 nop-entropy SNAPSHOT 可能被其它 checkout 的构建覆盖（本例 nop-web 10:09 被无 fix 版本覆盖）→ app-mall-app 打包前先核实依赖 jar 内容；单模块 `-pl app-mall-app package` 拉的是 .m2 里的上游 jar，改了 app-mall-web 资源后必须先 `install`。
+
+## F2 追加契约（2026-10-30）
+
+- **YAML 表达式引号**：表达式含 `: `（三元、对象字面量、`'字符串' +` 拼接）时必须整体单引号包裹，内部单引号 doubled（`''`）。裸 `${a ? 'x' : 'y'}` 会让 snakeyaml 报 mapping-values 错（PageProvider 只给 page-load-fail 无 cause——用 mall 仓 `LoadGoodsDetailPageTest` 本地拿真实解析错误）。
+- **单 `${}` 单段求值**：`'''¥'' + ${x}'` 是 YAML 字面量拼接（不求值）；求值写法 `'${''¥'' + x}'`。纯展示价签直接拆两个 text 节点更稳。
+- **QueryBean filter**：对象形态 `{$type: eq, name: goodsId, value: ${id}}`；数组简写 `eq:[k,v]` 在当前后端版本报 `nop.err.core.filter.op-is-null`。
+- **xlang 表达式**：无 `Boolean` 构造器引用（`.filter(Boolean)` 报错）；字符串方法 `.split(',')` 可用。
+- **页面作用域**：page `data:` 初始化作用域变量；`setValue` 动作参数是 `path` + `value`（不是 name）；`when:` 做条件渲染（SKU 面板等抽屉用 CSS fixed + when 控制即可，floating-panel 无受控 open prop）。
+- **hash 路由参数**：壳 FluxRouteRenderer 把 `#/goods-detail?id=x` 的 query 注入页面作用域，页面用 `${id}` 消费。
