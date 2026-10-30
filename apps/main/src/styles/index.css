@@ -880,3 +880,111 @@ body {
   font-size: 13px;
   cursor: pointer;
 }
+
+/* ===== mall cart + checkout placeholder（F5/F7） ===== */
+.mall-cart-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px;
+  background: var(--card);
+}
+
+.mall-cart-clear {
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mall-cart-list {
+  padding: 10px;
+  gap: 8px;
+}
+
+.mall-cart-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.mall-cart-img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--muted);
+  flex: 0 0 auto;
+}
+
+.mall-cart-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.mall-cart-delete {
+  height: 100%;
+  border: none;
+  background: #ee0a24;
+  color: #fff;
+  font-size: 13px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+.mall-cart-count {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.mall-checkout-placeholder {
+  max-width: 420px;
+  margin: 40px auto;
+  align-items: center;
+}
+
+/* ===== mall profile（F7 占位） ===== */
+.mall-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px;
+  background: linear-gradient(135deg, #ff6034 0%, #ee0a24 100%);
+  color: #fff;
+}
+
+.mall-profile-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  flex: 0 0 auto;
+}
+
+.mall-profile-avatar-text {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.mall-profile-name {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mall-profile-entry {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 14px;
+  color: var(--foreground);
+}
+
+.mall-profile-entry.is-disabled {
+  opacity: 0.55;
+}
