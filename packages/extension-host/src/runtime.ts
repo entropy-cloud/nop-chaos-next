@@ -80,9 +80,9 @@ const defaultLoginFeatures: ExtensionLoginUiFeature[] = [
 
 const defaultShellRuntimeConfig: ShellRuntimeConfig = {
   branding: {
-    name: 'NOP Chaos Console',
-    shortName: 'Nop Chaos',
-    documentTitle: 'NOP Chaos Console',
+    name: 'mall 优选',
+    shortName: 'mall',
+    documentTitle: 'mall 优选',
   },
   loginUi: {
     heroTitleKey: 'login.heroTitle',

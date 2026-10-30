@@ -1,0 +1,43 @@
+# Mobile Flux 页面契约速查（nop-app-mall mobile 迁移基线）
+
+> Established: 2026-10-30（F1 渲染契约基线，browser live 验证）
+> Source: flux 渲染器源码 + `flux-bundle/src/__tests__/mall-home-render.test.tsx`、`mall-ds-ajax.test.tsx` 确定性复现 + `?profile=mobile` dev 实测
+> 适用：`app-mall-web/src/main/resources/_vfs/app/mall/mobile/*.flux.yaml` 全部页面
+
+## 节点契约
+
+| 节点 | 契约 | 常见错误 |
+|---|---|---|
+| `button` | 文案字段是 **`label`**（不是 text） | `text` 被静默忽略 → 空按钮 |
+| `flex` | `wrap` 是 **boolean**（不是 `'wrap'` 字符串）；`direction/align/justify/gap/className` | 字符串 `'wrap'` 无效 |
+| `flex` | **`onClick`** 原生支持（ActionSchema|ActionSchema[]），可做可点卡片 | 不需要包一层 button |
+| `loop` | `items:` 数据源数组；子节点作用域 **`$slot.item`** | 误用 `item.` / `$item` |
+| `text` | `text:` 支持 `${}` 表达式；字符串拼接写法 `'''¥'' + ${x}'`（YAML 单引号转义） | |
+| `image` | `src`/`alt` | |
+| `countdown` | mobile 渲染器；时长模式 `time:`（ms number），或 `targetTime:`；`format: HH:mm:ss` | |
+| `pull-refresh` | `onRefresh` 动作数组；子节点 `body` | |
+| `data-source` | `action: ajax` + `args: {url, method, data}`；`resultMapping.data: ${payload?.data?.items}`；`initialData` + `silent: true` 时失败静默降级（不弹错、不阻断页面渲染） | data-source 失败不会丢整页 |
+| `infinite-scroll` | 受控：`hasMore/loading/error` + `onLoadMore`（host 作用域供值） | |
+
+## 请求契约（/r/ 直发）
+
+- 请求体 = `args.data` 原样直传（信封剥离只删 crud 运行时残留键：`pagination/sort/filters/selection`；**`page`/`pageSize` 是 mall 业务必填参数，不会被剥**——仅当 payload 同时携带 crud 信封键时 `page/perPage` 才视为残留剥离）。
+- mall API 约定：`page`/`pageSize` 走 ApiRequest 顶层字段，`{page:1,pageSize:10}` 直接放 `data`。
+- `LitemallAd__findPage` 等标准 CRUD findPage 的参数是 `query`（QueryBean），不接受顶层 `pageSize`；mobile 消费面请用 `listActiveAds`/`frontList`/`frontListByFlags` 等前台方法。
+- 宿主 `api.params`（autoPagination 占位）中的 undefined/null 值不会覆盖 `data` 实参（nopRpcRequest 合并时过滤）。
+
+## H2 后端债（不阻塞页面迁移）
+
+- `LitemallGoods__frontList*` / `LitemallAd__*` 分页 SQL 在 H2 下报 `bad-sql-grammar`（`from LITEMALL_GOODS as o ... LIMIT ?`，sqlState 42S22），生产 MySQL 无此问题。页面以 `initialData: [] + silent: true` 降级渲染；分类/专题/品牌/关键词接口 H2 可用（空库返回空集）。
+
+## 诊断工具
+
+- dev：`MALL_BACKEND_ORIGIN=http://localhost:8081 VITE_FLUX_DEBUG=true vite --port 4199`，页面侧读 `window.__fluxDebug`（request/response/error/notify 环形缓冲）。
+- 确定性复现：flux 仓 `packages/flux-bundle/src/__tests__/mall-home-render.test.tsx`（节点形态）+ `mall-ds-ajax.test.tsx`（data-source 请求体）。
+- 后端 schema 核对：`POST /r/PageProvider__getPage {"path":"/app/mall/mobile/home.flux.yaml"}`（参数名是 **path**，不是 schemaPath）。
+
+## 历史教训（F1 排障结论）
+
+1. 「嵌套 flex+className / loop / button 不渲染」的根因不是渲染器回归，而是三件事叠加：旧 bundle 未随 flux 源码重打（echarts optional-peer chunk 在宿主缺 echarts 依赖时 dev 解析 500 → 整页 500）、菜单 schemaPath 指向 bisect 残留 `test.flux.yaml`（button 用了错误契约 `text`）、以及 `button.label`/`flex.wrap` 契约错误。修复 = 重打 tgz + `pnpm sync:flux:src`（注意：sync 会 wipe `flux-lib/ui`，之后必须 `rm -rf node_modules && pnpm install` 再 build，否则 pnpm "Already up to date" 不会恢复被删的 node_modules）+ 契约修正 + 宿主加 `echarts` 依赖。
+2. mall 后端进程必须从**仓库根目录**启动：`_dump/` VFS 覆盖层按 cwd 解析，且启动/构建时会从 classpath 重新生成（会覆盖手工修补）。
+3. `.m2` 里的 nop-entropy SNAPSHOT 可能被其它 checkout 的构建覆盖（本例 nop-web 10:09 被无 fix 版本覆盖）→ app-mall-app 打包前先核实依赖 jar 内容；单模块 `-pl app-mall-app package` 拉的是 .m2 里的上游 jar，改了 app-mall-web 资源后必须先 `install`。

@@ -1,8 +1,8 @@
 :root[data-theme='classic'][data-mode='light'] {
-  --host-primary: 217 89% 53%;
-  --host-primary-dark: 217 89% 45%;
-  --host-primary-light: 217 89% 63%;
-  --host-primary-bg: 217 89% 96%;
+  --host-primary: 4 82% 51%;
+  --host-primary-dark: 4 76% 42%;
+  --host-primary-light: 12 100% 60%;
+  --host-primary-bg: 4 86% 96%;
   --host-primary-foreground: 0 0% 100%;
   --host-secondary: 210 40% 96%;
   --host-secondary-surface: 217 89% 96%;

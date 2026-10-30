@@ -20,7 +20,7 @@ export const useThemeStore = create<ThemeState>()(
     (set) => ({
       themeConfig: {
         themeId: getDefaultThemeId(),
-        displayMode: 'system',
+        displayMode: 'light',
       },
       setThemeId: (themeId) =>
         set((state) => ({

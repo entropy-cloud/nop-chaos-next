@@ -29,7 +29,7 @@ describe('themeStore', () => {
     const { useThemeStore } = await import('./themeStore');
 
     expect(useThemeStore.getState().themeConfig.themeId).toBe('classic');
-    expect(useThemeStore.getState().themeConfig.displayMode).toBe('system');
+    expect(useThemeStore.getState().themeConfig.displayMode).toBe('light');
   });
 
   it('changes themeId via setThemeId', async () => {

@@ -192,10 +192,15 @@ export async function nopRpcRequest<T>(options: NopRpcRequestOptions): Promise<N
   // 但显式传入 params 时优先使用，确保数据完整性。
   let mergedData = options.data;
   if (options.params && typeof options.params === 'object' && !Array.isArray(options.params)) {
+    // flux autoPagination 会在 params 里放 page/pageSize 占位（值可能是 undefined），
+    // undefined/null 值不得覆盖 data 里的实参（JSON 序列化后变成空 body → field-null-arg）
+    const effectiveParams = Object.fromEntries(
+      Object.entries(options.params).filter(([, v]) => v !== undefined && v !== null),
+    );
     mergedData =
       typeof mergedData === 'object' && mergedData !== null && !Array.isArray(mergedData)
-        ? { ...(mergedData as Record<string, unknown>), ...options.params }
-        : { ...options.params };
+        ? { ...(mergedData as Record<string, unknown>), ...effectiveParams }
+        : { ...effectiveParams };
   }
 
   const resolution = resolveNopRpcUrl(options.url, mergedData, options.selection);

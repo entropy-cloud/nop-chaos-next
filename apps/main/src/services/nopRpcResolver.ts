@@ -249,19 +249,30 @@ const operationRegistry: Record<string, OperationDef> = {
 // /r/ 直发自定义方法只声明业务参数，这些键到后端会报 unknown-operation-arg。
 // 注意不剥 query/limit/offset/orderBy——它们可能是合法业务参数名，
 // 且 URL 上的同名参数在合并时已覆盖信封值。
+// flux crud loadAction 会把分页/排序/筛选的运行时信封键塞进请求体；
+// /r/ 直发自定义方法只声明业务参数，这些键到后端会报 unknown-operation-arg。
+// 注意不剥 query/limit/offset/orderBy——它们可能是合法业务参数名，
+// 且 URL 上的同名参数在合并时已覆盖信封值。
+// 也不无条件剥 page/perPage：crud 信封的分页只以 pagination/__autoPagination 形态出现
+// （见 flux crud-renderer-state buildEnvelope），裸 page 是 mall 等业务 API 的
+// 必填业务参数（ApiRequest 顶层分页字段），剥掉会导致 field-null-arg。
 const CRUD_ENVELOPE_KEYS: readonly string[] = [
   'pagination',
-  'page',
-  'perPage',
   'sort',
   'filters',
   'selection',
 ];
 
+// crud 分页经宿主 api.params 合并后以裸 page/perPage 出现，仅与信封键共存时才是运行时残留；
+// 业务页面只发 page/pageSize 时不得剥离
+const CRUD_PAGINATION_ALIAS_KEYS: readonly string[] = ['page', 'perPage'];
+
 function stripCrudEnvelope(data: Record<string, unknown>): Record<string, unknown> {
+  const isCrudEnvelope = CRUD_ENVELOPE_KEYS.some((key) => key in data);
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(data)) {
     if (CRUD_ENVELOPE_KEYS.includes(key)) continue;
+    if (isCrudEnvelope && CRUD_PAGINATION_ALIAS_KEYS.includes(key)) continue;
     result[key] = value;
   }
   return result;
