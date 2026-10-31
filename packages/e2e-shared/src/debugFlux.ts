@@ -39,6 +39,18 @@ export async function enableFluxDebug(page: Page): Promise<void> {
   });
 }
 
+/**
+ * 开启 flux 严格校验（`window.__FLUX_STRICT_VALIDATION__ = true`）。编译期 schema diagnostic
+ * （属性契约/动作形状/source 绑定）只在严格校验下经宿主 reportSchemaDiagnostics 写入
+ * `window.__fluxDebug`（phase=diagnostic）；零 diagnostic 门禁（assertNoFluxSchemaDiagnostics）
+ * 依赖本开关，必须在导航前调用。
+ */
+export async function enableFluxStrictValidation(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    (window as any).__FLUX_STRICT_VALIDATION__ = true;
+  });
+}
+
 export interface FluxDebugEntryDump {
   phase: string;
   ts: number;
@@ -50,6 +62,14 @@ export interface FluxDebugEntryDump {
   level?: string;
   message?: string;
   dataPreview?: string;
+  /** phase=diagnostic：编译期 schema 诊断编码 */
+  code?: string;
+  /** phase=diagnostic：error | warning | info */
+  severity?: string;
+  /** phase=diagnostic：core | renderer | namespace | host-contract */
+  source?: string;
+  /** phase=diagnostic：schema 路径 */
+  path?: string;
 }
 
 export interface FluxDebugDump {
@@ -60,6 +80,8 @@ export interface FluxDebugDump {
   errors: FluxDebugEntryDump[];
   /** 与给定 URL 片段匹配的请求/响应条目 */
   requests: FluxDebugEntryDump[];
+  /** 编译期 schema 诊断条目（phase=diagnostic，不受 __FLUX_DEBUG__ 开关限制） */
+  diagnostics: FluxDebugEntryDump[];
 }
 
 /**
@@ -80,6 +102,10 @@ export async function dumpFluxDebug(page: Page): Promise<FluxDebugDump> {
       error: e?.error,
       level: e?.level,
       message: e?.message,
+      code: e?.code,
+      severity: e?.severity,
+      source: e?.source,
+      path: e?.path,
       dataPreview:
         typeof e?.data === 'string'
           ? e.data.slice(0, 300)
@@ -99,6 +125,7 @@ export async function dumpFluxDebug(page: Page): Promise<FluxDebugDump> {
       requests: entries.filter(
         (e: FluxDebugEntryDump) => e.phase === 'request' || e.phase === 'response',
       ),
+      diagnostics: entries.filter((e: FluxDebugEntryDump) => e.phase === 'diagnostic'),
     };
   });
 }
@@ -113,7 +140,45 @@ export async function dumpFluxDebugFor(page: Page, urlFragment: string): Promise
     entries: dump.entries.filter((e) => (e.url ?? '').includes(urlFragment)),
     errors: dump.errors.filter((e) => (e.url ?? '').includes(urlFragment)),
     requests: dump.requests.filter((e) => (e.url ?? '').includes(urlFragment)),
+    diagnostics: dump.diagnostics.filter((e) => (e.url ?? '').includes(urlFragment)),
   };
+}
+
+export interface FluxDiagnosticsGateOptions {
+  /** 只计入这些来源（默认 ['renderer', 'core']，host-contract/namespace 与页面契约无关） */
+  sources?: string[];
+  /** 只计入这些严重级别（默认 ['error', 'warning']） */
+  severities?: string[];
+}
+
+/**
+ * 零 schema diagnostic 断言门禁（页面契约验收：button.text / flex.wrap 之类的契约错误会在
+ * 编译期产生 renderer 级 diagnostic）。
+ *
+ * 开关：环境变量 `FLUX_E2E_DIAGNOSTICS_GATE=0` 关闭断言（仅打印不失败），其余情况断言生效。
+ * 返回被计入的 diagnostic 列表，便于调用方自行附加断言或打印。
+ */
+export async function assertNoFluxSchemaDiagnostics(
+  page: Page,
+  options: FluxDiagnosticsGateOptions = {},
+): Promise<FluxDebugEntryDump[]> {
+  const sources = options.sources ?? ['renderer', 'core'];
+  const severities = options.severities ?? ['error', 'warning'];
+  const dump = await dumpFluxDebug(page);
+  const hits = dump.diagnostics.filter(
+    (e) => sources.includes(e.source ?? '') && severities.includes(e.severity ?? ''),
+  );
+  if (hits.length === 0) return hits;
+  const detail = hits
+    .map(
+      (e) => `  [${e.severity}] ${e.source} ${e.code} ${e.url ?? ''} ${e.path} ${e.message ?? ''}`,
+    )
+    .join('\n');
+  if (process.env.FLUX_E2E_DIAGNOSTICS_GATE === '0') {
+    console.warn(`[flux-diagnostics-gate:off] ${hits.length} schema diagnostic(s):\n${detail}`);
+    return hits;
+  }
+  throw new Error(`[flux-diagnostics-gate] ${hits.length} schema diagnostic(s):\n${detail}`);
 }
 
 /**
@@ -131,7 +196,9 @@ export function formatFluxDebug(dump: FluxDebugDump): string {
           ? `${e.url} ok=${e.ok} status=${e.status} data=${e.dataPreview ?? ''}`
           : e.phase === 'error'
             ? `${e.url ?? ''} ${e.error ?? ''}`
-            : `${e.level} ${e.message}`;
+            : e.phase === 'diagnostic'
+              ? `[${e.severity}] ${e.source} ${e.code} ${e.url ?? ''} ${e.path} ${e.message ?? ''}`
+              : `${e.level} ${e.message}`;
     lines.push(`  [${t}] ${e.phase}: ${detail}`);
   }
   if (dump.errors.length > 0) {

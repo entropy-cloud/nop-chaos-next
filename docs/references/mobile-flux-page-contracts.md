@@ -6,18 +6,18 @@
 
 ## 节点契约
 
-| 节点 | 契约 | 常见错误 |
-|---|---|---|
-| `button` | 文案字段是 **`label`**（不是 text） | `text` 被静默忽略 → 空按钮 |
-| `flex` | `wrap` 是 **boolean**（不是 `'wrap'` 字符串）；`direction/align/justify/gap/className` | 字符串 `'wrap'` 无效 |
-| `flex` | **`onClick`** 原生支持（ActionSchema|ActionSchema[]），可做可点卡片 | 不需要包一层 button |
-| `loop` | `items:` 数据源数组；子节点作用域 **`$slot.item`** | 误用 `item.` / `$item` |
-| `text` | `text:` 支持 `${}` 表达式；字符串拼接写法 `'''¥'' + ${x}'`（YAML 单引号转义） | |
-| `image` | `src`/`alt` | |
-| `countdown` | mobile 渲染器；时长模式 `time:`（ms number），或 `targetTime:`；`format: HH:mm:ss` | |
-| `pull-refresh` | `onRefresh` 动作数组；子节点 `body` | |
-| `data-source` | `action: ajax` + `args: {url, method, data}`；`resultMapping.data: ${payload?.data?.items}`；`initialData` + `silent: true` 时失败静默降级（不弹错、不阻断页面渲染） | data-source 失败不会丢整页 |
-| `infinite-scroll` | 受控：`hasMore/loading/error` + `onLoadMore`（host 作用域供值） | |
+| 节点              | 契约                                                                                                                                                                 | 常见错误                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `button`          | 文案字段是 **`label`**（不是 text）                                                                                                                                  | `text` 被静默忽略 → 空按钮     |
+| `flex`            | `wrap` 是 **boolean**（不是 `'wrap'` 字符串）；`direction/align/justify/gap/className`                                                                               | 字符串 `'wrap'` 无效           |
+| `flex`            | **`onClick`** 原生支持（ActionSchema                                                                                                                                 | ActionSchema[]），可做可点卡片 | 不需要包一层 button |
+| `loop`            | `items:` 数据源数组；子节点作用域 **`$slot.item`**                                                                                                                   | 误用 `item.` / `$item`         |
+| `text`            | `text:` 支持 `${}` 表达式；字符串拼接写法 `'''¥'' + ${x}'`（YAML 单引号转义）                                                                                        |                                |
+| `image`           | `src`/`alt`                                                                                                                                                          |                                |
+| `countdown`       | mobile 渲染器；时长模式 `time:`（ms number），或 `targetTime:`；`format: HH:mm:ss`                                                                                   |                                |
+| `pull-refresh`    | `onRefresh` 动作数组；子节点 `body`                                                                                                                                  |                                |
+| `data-source`     | `action: ajax` + `args: {url, method, data}`；`resultMapping.data: ${payload?.data?.items}`；`initialData` + `silent: true` 时失败静默降级（不弹错、不阻断页面渲染） | data-source 失败不会丢整页     |
+| `infinite-scroll` | 受控：`hasMore/loading/error` + `onLoadMore`（host 作用域供值）                                                                                                      |                                |
 
 ## 请求契约（/r/ 直发）
 
@@ -33,6 +33,7 @@
 ## 诊断工具
 
 - dev：`MALL_BACKEND_ORIGIN=http://localhost:8081 VITE_FLUX_DEBUG=true vite --port 4199`，页面侧读 `window.__fluxDebug`（request/response/error/notify 环形缓冲）。
+- **编译期 schema 诊断（2026-11-01 V0）**：属性契约/动作形状/source 绑定错误（`button.text`、`flex.wrap:'wrap'` 之类）由 flux-compiler 在编译期报 diagnostic，**只在严格校验下**经宿主 `reportSchemaDiagnostics` 写入 `window.__fluxDebug`（`phase: 'diagnostic'`，含 code/severity/source/path，不受 `__FLUX_DEBUG__` 开关限制）并同时 console.error/warn。开启严格校验：URL `?strictValidation=true`（放 hash 前，如 `/?profile=mobile&strictValidation=true#/home`）、`localStorage.__FLUX_STRICT_VALIDATION__='true'` 或 e2e `enableFluxStrictValidation(page)`——注意严格模式下 error 级诊断会让整页 `Schema compilation failed` 不渲染——页面验收门禁 = 严格下零诊断（e2e 用 `assertNoFluxSchemaDiagnostics(page)`）。
 - 确定性复现：flux 仓 `packages/flux-bundle/src/__tests__/mall-home-render.test.tsx`（节点形态）+ `mall-ds-ajax.test.tsx`（data-source 请求体）。
 - 后端 schema 核对：`POST /r/PageProvider__getPage {"path":"/app/mall/mobile/home.flux.yaml"}`（参数名是 **path**，不是 schemaPath）。
 

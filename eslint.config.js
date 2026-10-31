@@ -216,6 +216,11 @@ export default tseslint.config(
     },
   },
   {
+    // tests/e2e 既有 spec 全部 kebab-case（Playwright 惯例），豁免 unicorn 文件名 camelCase
+    files: ['tests/**/*.spec.ts', 'tests/**/*.ts'],
+    rules: { 'unicorn/filename-case': 'off' },
+  },
+  {
     files: ['apps/main/src/router/RouteRenderer.tsx'],
     rules: {
       'react-hooks/static-components': 'off',

@@ -4,6 +4,7 @@ import type {
   FluxApiRequest,
   FluxApiRequestContext,
   FluxRendererEnv,
+  SchemaDiagnostic,
 } from '@nop-chaos/flux';
 import { applyPageTransformers, registerPageTransformer } from '@nop-chaos/extension-host';
 import { toast } from '@nop-chaos/ui';
@@ -13,7 +14,7 @@ import { confirmInApp } from '../services/confirm';
 import { nopRpcRequest } from '../services/http';
 import { tryMockNopRpc } from './mockData';
 import { withPageCache, withDictCache } from './cache';
-import { recordFluxDebug } from './fluxDebug';
+import { recordFluxDebug, recordFluxDiagnostic } from './fluxDebug';
 import { fetchFluxPage, fetchFluxDict } from './providers';
 
 // ── Schema 兼容性转换 ──
@@ -348,8 +349,30 @@ interface CreateMainFluxEnvOptions {
 
 type FluxNotifyLevel = 'info' | 'success' | 'warning' | 'error';
 
+// 宿主提供 reportSchemaDiagnostics 后 flux 不再走它的默认 console reporter，这里保留同样的
+// 按严重级别分流（error → console.error，其余 → console.warn），并同时写入 fluxDebug 结构化通道。
+function reportSchemaDiagnostic(diagnostic: SchemaDiagnostic): void {
+  recordFluxDiagnostic({
+    code: diagnostic.code,
+    severity: diagnostic.severity,
+    source: diagnostic.source,
+    path: diagnostic.path,
+    message: diagnostic.message,
+    url: diagnostic.sourceLocation?.file,
+  });
+  const location = diagnostic.sourceLocation?.file ? `${diagnostic.sourceLocation.file} ` : '';
+  const message =
+    `[flux] schema ${diagnostic.severity} ${diagnostic.code} ${location}${diagnostic.path} ${diagnostic.message}`.trim();
+  if (diagnostic.severity === 'error') {
+    console.error(message);
+    return;
+  }
+  console.warn(message);
+}
+
 export function createMainFluxEnv({ navigate }: CreateMainFluxEnvOptions): FluxRendererEnv {
   return {
+    reportSchemaDiagnostics: reportSchemaDiagnostic,
     // flux dispatch 的 per-fire AbortController 在 cancel-previous（deps 变化/新 dispatch）
     // 时会 abort ctx.signal。flux 自身通过 useCrudLoadAction 的 cancelled flag
     // （crud-renderer-state.ts 的 useEffect cleanup）已正确处理语义取消，fetcher 监听

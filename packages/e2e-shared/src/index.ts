@@ -71,10 +71,18 @@ export type {
 
 export {
   enableFluxDebug,
+  enableFluxStrictValidation,
   dumpFluxDebug,
   dumpFluxDebugFor,
   formatFluxDebug,
+  assertNoFluxSchemaDiagnostics,
   dumpPageSchemaToFile,
   dumpInnerHTMLToFile,
 } from './debugFlux';
-export type { FluxDebugEntryDump, FluxDebugDump, PageSchemaDump, InnerHTMLDump } from './debugFlux';
+export type {
+  FluxDebugEntryDump,
+  FluxDebugDump,
+  FluxDiagnosticsGateOptions,
+  PageSchemaDump,
+  InnerHTMLDump,
+} from './debugFlux';

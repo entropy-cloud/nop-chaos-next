@@ -107,6 +107,52 @@ describe('createMainFluxEnv', () => {
     expect(mockWithDictCache).toHaveBeenCalledWith('zh-CN', 'role', expect.any(Function));
     expect(mockFetchFluxDict).toHaveBeenCalledWith('role', undefined);
   });
+
+  it('reportSchemaDiagnostics records to fluxDebug without debug flag and routes console by severity', () => {
+    const fakeWindow: { __FLUX_DEBUG__?: boolean; __fluxDebug?: unknown[] } = {
+      __FLUX_DEBUG__: false,
+      __fluxDebug: [],
+    };
+    vi.stubGlobal('window', fakeWindow);
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const env = createMainFluxEnv({ navigate: vi.fn() });
+    env.reportSchemaDiagnostics!({
+      code: 'unknown-property',
+      path: 'body[0]',
+      message: 'unknown property "text" on button',
+      severity: 'warning',
+      source: 'renderer',
+      sourceLocation: { file: '/app/mall/mobile/home.flux.yaml' },
+    });
+    env.reportSchemaDiagnostics!({
+      code: 'invalid-root',
+      path: '',
+      message: 'root must be an object',
+      severity: 'error',
+      source: 'core',
+    });
+
+    expect(fakeWindow.__fluxDebug).toHaveLength(2);
+    expect(fakeWindow.__fluxDebug![0]).toMatchObject({
+      phase: 'diagnostic',
+      code: 'unknown-property',
+      severity: 'warning',
+      source: 'renderer',
+      path: 'body[0]',
+      url: '/app/mall/mobile/home.flux.yaml',
+    });
+    expect(fakeWindow.__fluxDebug![1]).toMatchObject({ phase: 'diagnostic', severity: 'error' });
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0][0]).toContain('[flux] schema warning unknown-property');
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy.mock.calls[0][0]).toContain('[flux] schema error invalid-root');
+
+    warnSpy.mockRestore();
+    errorSpy.mockRestore();
+    vi.unstubAllGlobals();
+  });
 });
 
 // 注册在 adapter 模块加载时的 GenPage 兼容转换器（flux:genpage-static-fields / flux:genpage-tree-source）。

@@ -9,6 +9,7 @@ import type { FluxSchema } from '@nop-chaos/flux';
 import { applyPageTransformers } from '@nop-chaos/extension-host';
 import { Card, CardContent, CardHeader, CardTitle } from '@nop-chaos/ui';
 import { createMainFluxEnv } from './adapter';
+import { isFluxStrictValidationRequested } from './fluxDebug';
 import { fetchFluxPage } from './providers';
 import { shouldResetFluxState } from './state';
 
@@ -98,9 +99,10 @@ export function FluxRouteRenderer({ schemaPath, title }: FluxRouteRendererProps)
     };
   }, [schemaPath, t]);
 
-  const strictValidation = !import.meta.env.DEV
-    ? false
-    : import.meta.env.VITE_FLUX_STRICT_VALIDATION === 'true';
+  // 缺省关闭（严格模式会把封闭属性模型渲染器上的未知属性升级为 error 并丢弃该属性），
+  // 构建期 VITE_FLUX_STRICT_VALIDATION=true 或运行时开关（见 isFluxStrictValidationRequested）打开。
+  const strictValidation =
+    import.meta.env.VITE_FLUX_STRICT_VALIDATION === 'true' || isFluxStrictValidationRequested();
 
   if (visibleError) {
     return (
