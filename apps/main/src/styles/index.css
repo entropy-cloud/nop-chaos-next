@@ -2110,3 +2110,206 @@ body.has-nop-mobile-tabbar .nop-chromeless-main {
   padding: 8px 12px;
   background: var(--mall-surface);
 }
+
+/* ===== 第三轮逐页复审修复（2026-11-02 凌晨，visual-judge 意见） ===== */
+/* 激活态基准色 #ff5000（TSX --color-primary 回退值，像素实测基准激活态即此色相） */
+.nop-mobile-tabbar-item.is-active {
+  color: #ff5000;
+}
+
+.mall-category-rail-item.is-active {
+  color: #ff5000;
+  border-left-color: #ff5000;
+  background: var(--mall-surface);
+}
+
+/* 导航标题居中（TSX .mall-navbar-title = flex:1 + center） */
+.mall-navbar-title {
+  flex: 1;
+  text-align: center;
+  color: var(--mall-text);
+}
+
+/* 分类页顶部搜索胶囊灰底（基准 #f2f3f5，白底上必须有底色才成形） */
+.mall-category-searchbar .mallv2-search-capsule {
+  background: #f2f3f5;
+}
+
+/* 品牌描述行单行省略（长 URL 不得顶出屏幕） */
+.mall-brand-desc {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* 库存状态行（TSX 语义色：库存充足为青绿） */
+.mall-goods-stock {
+  color: #07c160;
+  font-size: var(--mall-font-md);
+}
+
+/* 搜索页头部：返回 + 通栏灰胶囊输入 */
+.mall-search-input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 20px;
+  background: #f2f3f5;
+  color: #9aa0a6;
+}
+
+.mall-search-input {
+  flex: 1;
+  min-height: 40px;
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 14px;
+  color: #333;
+  text-align: left;
+}
+
+/* 搜索历史/热门区：floor header（时钟图标+标题+清空）与 chips */
+.mall-floor-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mall-floor-header .mall-floor-title {
+  flex: 1;
+}
+
+.mall-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mall-tag {
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: #f2f3f5;
+  border: none;
+  font-size: 13px;
+  color: #555;
+  cursor: pointer;
+}
+
+.mall-tag-hot {
+  background: #fff0e6;
+  color: #ff5000;
+}
+
+.mall-history-clear {
+  flex: 0 0 auto;
+  min-width: auto;
+  min-height: auto;
+  padding: 4px 10px;
+  border: none;
+  background: none;
+  color: #999;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ===== 第四轮逐页复审修复（2026-11-02） ===== */
+/* 导航栏：sticky 定位（绝对居中标题的包含块） */
+.mall-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+/* 导航标题屏幕居中 + 基准字重（绝对定位不受侧钮宽度挤压） */
+.mall-navbar-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* 品牌/专题描述行：灰字 + 可收缩（flex 子项需 min-width:0 才能截断） */
+.mall-brand-desc {
+  color: var(--mall-text-3);
+  min-width: 0;
+}
+
+.mall-brand-card {
+  overflow: hidden;
+}
+
+/* banner 帧与基准 2:1 一致（flux carousel 图片按自然高度会把秒杀进度条挤出首屏） */
+.nop-carousel img {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+
+/* 画廊指示点 + 序号（基准 gallery 的 dots/1-N 覆盖层） */
+.mall-gallery-dots {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.mall-gallery-dot {
+  font-size: 10px;
+  line-height: 1;
+  color: #d0d0d0;
+}
+
+.mall-gallery-dot.is-active {
+  color: #ff5000;
+}
+
+.mall-gallery-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 2px;
+}
+
+.mall-gallery-index {
+  font-size: 11px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 8px;
+  padding: 0 6px;
+  line-height: 16px;
+}
+
+/* 认证表单：字段标签（基准 label 行） */
+.mall-auth-label {
+  font-size: 14px;
+  color: var(--mall-text);
+  font-weight: 500;
+  text-align: left;
+}
+
+/* brand-list 卡片贴边修复：页面留白 + 信息列可收缩（长 URL 省略号） */
+.mall-brand-list-wrap {
+  padding: 0 10px;
+}
+
+.mall-brand-card > div {
+  min-width: 0;
+  flex: 1;
+}
+
+/* 验证码行：输入填满剩余宽度（基准 is-flex 口径） */
+.mall-auth-input.is-flex {
+  flex: 1;
+  min-width: 0;
+}
