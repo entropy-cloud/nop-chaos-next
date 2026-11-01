@@ -1833,3 +1833,64 @@ body {
 .mall-topic-detail-sub {
   color: var(--mall-text-3);
 }
+
+/* ---------- V3 首页保真补充（home.flux.yaml 消费） ---------- */
+.mallv2-section.is-flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.mall-empty-tip {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--mall-text-3);
+  font-size: var(--mall-font-md);
+}
+
+.mallv2-seckill-progress {
+  margin-top: 4px;
+  height: 14px;
+}
+
+.mallv2-seckill-progress .nop-progress-track,
+.mallv2-seckill-progress [data-slot='progress-track'] {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.mallv2-seckill-bar-text {
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--mall-gold);
+  text-align: center;
+}
+
+.mall-feed-header {
+  margin: 10px 10px 0;
+  padding: 12px 12px 0;
+  background: var(--mall-surface);
+  border-radius: var(--mall-radius-lg) var(--mall-radius-lg) 0 0;
+}
+
+/* V3 首页：秒杀楼层空态对比度 + countdown 金色数字（tick 盒样式为基准特有，登记豁免） */
+.mallv2-seckill .mall-empty-tip {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mallv2-seckill .nop-countdown {
+  color: var(--mall-gold);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* V3 评审修复：chromeless 下 pull-refresh body 自带 16px padding 破坏沉浸式头部全出血；
+   空态 tip 需显式块级全宽才能居中 */
+.nop-chromeless-main .nop-pull-refresh > div,
+.nop-chromeless-main .nop-page > div {
+  padding: 0;
+  gap: 0;
+}
+
+.mall-empty-tip {
+  display: block;
+  width: 100%;
+}
