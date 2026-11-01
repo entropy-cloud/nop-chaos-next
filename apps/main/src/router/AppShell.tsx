@@ -11,6 +11,7 @@ import { Button, Skeleton, toast } from '@nop-chaos/ui';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppBrand } from '../components/layout/AppBrand';
+import { MobileTabBar } from '../components/layout/MobileTabBar';
 import { MobileTopBar } from '../components/layout/MobileTopBar';
 import { OfflineBanner } from '../components/layout/OfflineBanner';
 import { SidebarUserMenu } from '../components/layout/SidebarUserMenu';
@@ -56,6 +57,7 @@ function ChromelessShell() {
       <main id="main-content" tabIndex={-1} className="nop-chromeless-main">
         <Outlet />
       </main>
+      <MobileTabBar />
     </div>
   );
 }

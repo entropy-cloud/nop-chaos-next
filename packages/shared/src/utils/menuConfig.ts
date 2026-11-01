@@ -91,6 +91,7 @@ function validateMenuItem(value: unknown, fieldPath: string): MenuItem {
   const roles = assertOptionalStringArray(value.roles, `${fieldPath}.roles`);
 
   const icon = assertOptionalString(value.icon, `${fieldPath}.icon`);
+  const tab = assertOptionalTabSpec(value.tab, `${fieldPath}.tab`);
 
   if (!title && !titleKey) {
     throw new Error(`Invalid menu config: '${fieldPath}' must define 'title' or 'titleKey'`);
@@ -138,6 +139,21 @@ function validateMenuItem(value: unknown, fieldPath: string): MenuItem {
     roles,
     sort,
     hideInMenu,
+    tab,
+  };
+}
+
+function assertOptionalTabSpec(value: unknown, fieldPath: string): MenuItem['tab'] {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!isRecord(value)) {
+    throw new Error(`Invalid menu config: '${fieldPath}' must be an object`);
+  }
+  return {
+    icon: assertOptionalString(value.icon, `${fieldPath}.icon`),
+    order: assertOptionalNumber(value.order, `${fieldPath}.order`),
+    label: assertOptionalString(value.label, `${fieldPath}.label`),
   };
 }
 

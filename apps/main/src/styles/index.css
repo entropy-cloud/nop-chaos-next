@@ -1996,3 +1996,57 @@ body {
     color 0.15s ease,
     background-color 0.15s ease;
 }
+
+/* ===== 移动端底部 tab bar（chromeless 壳，sitemap meta.tab 驱动） ===== */
+.nop-mobile-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--mall-surface, var(--card));
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.nop-mobile-tabbar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  border: none;
+  background: none;
+  color: var(--mall-text-3, #999);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.nop-mobile-tabbar-item.is-active {
+  color: var(--mall-primary, #e02e24);
+}
+
+.nop-mobile-tabbar-item.is-active .nop-mobile-tabbar-label {
+  font-weight: 600;
+}
+
+.nop-mobile-tabbar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 20px;
+}
+
+/* 有 tab bar 时内容区留出底部高度 */
+[data-nop-shell-chromeless]:has(.nop-mobile-tabbar) .nop-chromeless-main {
+  padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+}

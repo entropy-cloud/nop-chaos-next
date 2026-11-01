@@ -41,7 +41,7 @@ export type {
   PageTransformerRegistration,
 } from './types/pageTransformer';
 
-export type { MenuItem, MenuResponse } from './types/menu';
+export type { MenuItem, MenuResponse, MenuTabSpec } from './types/menu';
 
 export type { PluginManifest } from './types/plugin';
 

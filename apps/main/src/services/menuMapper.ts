@@ -160,6 +160,19 @@ function findLeafHomePath(items: MenuItem[]): string | undefined {
   return undefined;
 }
 
+// sitemap 资源 meta.tab = {icon, order, label}：移动端 chromeless 壳据此渲染底部 tab bar
+function toTabSpec(value: unknown): MenuItem['tab'] {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+  const record = value as Record<string, unknown>;
+  return {
+    icon: typeof record.icon === 'string' ? record.icon : undefined,
+    order: typeof record.order === 'number' ? record.order : undefined,
+    label: typeof record.label === 'string' ? record.label : undefined,
+  };
+}
+
 function mapLegacyResource(resource: LegacySiteMapResource): MenuItem {
   const path = toMenuPath(resource.routePath, resource.id);
   const pageType = toPageType(resource);
@@ -184,6 +197,7 @@ function mapLegacyResource(resource: LegacySiteMapResource): MenuItem {
     externalUrl: pageType === 'external' ? resource.url : undefined,
     sort: typeof resource.meta?.sort === 'number' ? resource.meta.sort : undefined,
     hideInMenu: resource.hidden ?? undefined,
+    tab: toTabSpec(resource.meta?.tab),
     roles,
     children: resource.children?.map(mapLegacyResource),
   };
