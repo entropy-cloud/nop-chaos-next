@@ -1989,3 +1989,10 @@ body {
 .mall-navbar-back:hover {
   background: transparent;
 }
+
+/* V5 列表页：分类 rail 选中态过渡动效 */
+.mall-category-rail-item {
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
