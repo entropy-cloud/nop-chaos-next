@@ -50,4 +50,4 @@
 - **QueryBean filter**：对象形态 `{$type: eq, name: goodsId, value: ${id}}`；数组简写 `eq:[k,v]` 在当前后端版本报 `nop.err.core.filter.op-is-null`。
 - **xlang 表达式**：无 `Boolean` 构造器引用（`.filter(Boolean)` 报错）；字符串方法 `.split(',')` 可用。
 - **页面作用域**：page `data:` 初始化作用域变量；`setValue` 动作参数是 `path` + `value`（不是 name）；`when:` 做条件渲染（SKU 面板等抽屉用 CSS fixed + when 控制即可，floating-panel 无受控 open prop）。
-- **hash 路由参数**：壳 FluxRouteRenderer 把 `#/goods-detail?id=x` 的 query 注入页面作用域，页面用 `${id}` 消费。
+- **hash 路由参数**：壳 FluxRouteRenderer 把 `#/goods-detail?id=x` 的 query 注入页面作用域，页面用 `${id}` 消费。**2026-11-01 修复**：壳启用 React Compiler 后，组件内读 `window.location.hash`（非响应式全局）的 `useMemo` 被编译器跨路由错误复用——`data` 种子（routeParams）恒为旧值/undefined，所有消费 `${id}` 的 flux 页自 F2 起恒空态（H2 空数据掩盖，V6 真实数据暴露）。修复 = 组件 `'use no memo'` 指令 + memo 依赖挂 routerLocation（HashRouter 下 `routerLocation.hash` 恒为空，实际参数仍读 window.location.hash；传 routerLocation.hash 的纯响应式重构反而失效）。壳内消费 hash query 的组件须警惕同类编译优化问题。
