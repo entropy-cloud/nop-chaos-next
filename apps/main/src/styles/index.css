@@ -1894,3 +1894,98 @@ body {
   display: block;
   width: 100%;
 }
+
+/* ---------- V4 商品详情保真（goods-detail.flux.yaml 消费） ---------- */
+/* SKU 底部抽屉动效：遮罩淡入 + 面板上滑 */
+.mall-sku-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: rgba(0, 0, 0, 0.45);
+  animation: mall-fade-in 0.2s ease;
+}
+
+.mall-sku-panel {
+  animation: mall-slide-up 0.25s ease;
+}
+
+@keyframes mall-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mall-slide-up {
+  from {
+    transform: translateY(40%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* 收藏心形：选中态品牌红 */
+.mall-goods-collect-heart {
+  color: var(--mall-text-2);
+}
+
+.mall-goods-collect-heart.is-on {
+  color: var(--mall-promo);
+  fill: var(--mall-promo);
+}
+
+/* 评价摘要：星级分布行 */
+.mall-goods-comment-rate {
+  min-width: 72px;
+}
+
+.mall-goods-comment-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.mall-goods-comment-total {
+  font-size: var(--mall-font-sm);
+  color: var(--mall-text-2);
+}
+
+.mall-goods-comment-stars {
+  display: flex;
+}
+
+.mall-goods-comment-star-row {
+  display: flex;
+}
+
+.mall-goods-comment-star-icon {
+  color: var(--mall-gold);
+  fill: var(--mall-gold);
+}
+
+.mall-goods-comment-star-label {
+  font-size: var(--mall-font-xs);
+  color: var(--mall-text-3);
+}
+
+.mall-goods-comment-star-count {
+  font-size: var(--mall-font-xs);
+  color: var(--mall-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* V4 商品详情：页面级导航栏（壳 chromeless 无页头，flux 页自带头部） */
+.mall-navbar-back {
+  border: none;
+  background: transparent;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--mall-text);
+  cursor: pointer;
+}
+
+.mall-navbar-back:hover {
+  background: transparent;
+}
