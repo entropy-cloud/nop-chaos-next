@@ -2,7 +2,7 @@ import '@nop-chaos/flux/style.css';
 import '../styles/flux-spacing.css';
 import '../styles/flux-dashboard-view.css';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { createDefaultFluxEnv, createFluxSchemaRenderer } from '@nop-chaos/flux';
 import type { FluxSchema } from '@nop-chaos/flux';
@@ -23,6 +23,8 @@ const FluxSchemaRenderer = createFluxSchemaRenderer();
 // 路由参数注入页面作用域：hash 路由（#/Page?indexId=x）上的 query 是页面 api
 // url 表达式（如 ?indexId=${indexId}）的唯一来源——flux 运行时只读
 // location.search（SPA 下恒为空），不解析 hash query，必须在宿主层透传
+// 必须读 window.location.hash：HashRouter 下 react-router 的 location.hash 恒为空
+// （路径与 query 在 pathname/search），传入它会得到空参数。
 function parseHashQuery(): Record<string, string> | undefined {
   const hash = window.location.hash;
   const qIdx = hash.indexOf('?');
@@ -36,6 +38,11 @@ function parseHashQuery(): Record<string, string> | undefined {
 }
 
 export function FluxRouteRenderer({ schemaPath, title }: FluxRouteRendererProps) {
+  // 禁用 React Compiler 对本组件的 memoization：编译产物把 hash 路由参数（routeParams →
+  // FluxSchemaRenderer 的 data 种子）跨路由错误复用，${id} 恒 undefined（浏览器 A/B 实证：
+  // 任何渲染期副作用令编译器 bail-out 时行为正常；纯函数体时 3/3 复现参数丢失）。
+  // eslint-disable-next-line react-compiler/react-compiler -- 保留指令：静态规则无法感知编译期行为差异
+  'use no memo';
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [resolvedSchemaPath, setResolvedSchemaPath] = useState(schemaPath);
@@ -67,7 +74,16 @@ export function FluxRouteRenderer({ schemaPath, title }: FluxRouteRendererProps)
   // url 表达式（如 ?indexId=${indexId}）的唯一来源——flux 运行时只读
   // location.search（SPA 下恒为空），不解析 hash query，必须在宿主层透传
   // schemaPath 变化意味着路由变化，重新取当前 hash 的 query
-  const routeParams = useMemo(() => parseHashQuery(), [schemaPath]);
+  // location.hash 必须进依赖：parseHashQuery 读 window.location.hash（非响应式全局），
+  // React Compiler 在函数体无副作用时会跨渲染复用该 memo，导致 hash 变化后仍返回旧值
+  // （实测 id 路由参数丢失 → ${id} 恒 undefined）。location 来自 react-router，hash 变化必触发重渲染。
+  const routerLocation = useLocation();
+  // routerLocation 仅作响应式触发（hash 路由变化必重渲染）；实际参数仍读 window.location.hash。
+  // 依赖含 routerLocation 与 schemaPath，配合 'use no memo' 指令避免编译器跨路由复用该值。
+  const routeParams = useMemo(
+    () => parseHashQuery(),
+    [schemaPath, routerLocation.hash, routerLocation.pathname, routerLocation.search],
+  );
 
   useEffect(() => {
     const controller = new AbortController();

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { renderIcon } from '@nop-chaos/core';
 import { flattenMenus, sortMenus, type MenuItem } from '@nop-chaos/shared';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -43,11 +43,19 @@ export function MobileTabBar() {
     [menuQuery.data?.items],
   );
 
-  if (items.length === 0 || location.pathname.startsWith('/auth/')) {
+  const activePath = normalizePath(location.pathname);
+  // tab bar 只在 tab 路由显示：详情页/搜索/品牌等次级页面与 TSX 基准一致不挂 tab bar
+  const onTabRoute = items.some((item) => item.path === activePath);
+  const visible = items.length > 0 && onTabRoute && !location.pathname.startsWith('/auth/');
+
+  useEffect(() => {
+    document.body.classList.toggle('has-nop-mobile-tabbar', visible);
+    return () => document.body.classList.remove('has-nop-mobile-tabbar');
+  }, [visible]);
+
+  if (!visible) {
     return null;
   }
-
-  const activePath = normalizePath(location.pathname);
 
   return (
     <nav className="nop-mobile-tabbar" aria-label="mobile-tabbar" data-nop-mobile-tabbar="true">
