@@ -2,7 +2,7 @@
 
 > 当前生效的设计文档，定义跨项目统一的 E2E 测试基础设施：PageObject 模式、flux 引擎适配、共享代码存放与分发策略。
 >
-> 实施路线图见 `docs/backlog/e2e-upgrade-roadmap.md`，由 Mission `e2e-upgrade`（`missions/e2e-upgrade.json`）驱动。
+> 实施路线图见 `docs/backlog/e2e-upgrade-roadmap.md`。
 
 ## 背景
 

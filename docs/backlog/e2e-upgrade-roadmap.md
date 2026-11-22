@@ -1,6 +1,6 @@
 # e2e-upgrade Roadmap
 
-> Mission: `missions/e2e-upgrade.json`（roadmapPath 指向本文件）。
+> 注：Mission Driver 已从 AGE 模板消费者面退役，原 `missions/e2e-upgrade.json` 已归档至 `docs/archive/missions-2026-11-22/`；本 roadmap 现按 `docs/guides/roadmap-goal-execution.md` 驱动。
 >
 > 历史注记：本 mission 于 2026-05～2026-07 完成的双引擎 PageObject/共享库工作（含已移除旧渲染引擎
 > 的适配条目）属历史记录，已随历史档案移至归档分支（`archive/legacy-engine` @ `047b921`），
