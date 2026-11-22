@@ -36,3 +36,5 @@ tools/verdaccio/plugins/
 # extension-dev local pack/output caches
 .cache/
 examples/extension-demo-external/sdks/
+.env
+tmp/
