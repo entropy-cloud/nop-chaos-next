@@ -24,8 +24,8 @@ This `docs/` tree is the durable memory and routing surface for `nop-chaos-next`
 | Understand document ownership and precedence      | `docs/source-of-truth-and-precedence.md`              | the relevant owner doc                                                       |
 | Understand the current stable project baseline    | `docs/design/index.md`                                | the relevant file in `docs/design/`                                          |
 | Analyze dependency or bundle issues               | `docs/skills/README.md`                               | `docs/skills/main-bundle-dependency-governance.md`, then the related scripts |
-| Start or review non-trivial execution             | `docs/plans/00-plan-authoring-and-execution-guide.md` | the active plan and latest log entry                                         |
-| Understand mission-driven workflow                | `docs/backlog/e2e-upgrade-roadmap.md`                 | `missions/e2e-upgrade.json`                                                  |
+| Start or review non-trivial execution             | `docs/guides/plan-authoring-and-execution.md` | the active plan and latest log entry                                         |
+| Deliver an accepted plan                          | `docs/guides/roadmap-goal-execution.md`       | roadmap + `tools/commit-plan.mjs`                                            |
 | Review recent implementation history              | `docs/logs/index.md`                                  | the latest dated log file                                                    |
 | Develop or debug an extension without host source | `docs/design/extension-development-guide.md`          | `docs/design/extension-system.md`, `packages/extension-dev/README.md`        |
 | Look up a past subtle regression                  | `docs/bugs/00-bug-fix-note-writing-guide.md`          | the relevant file in `docs/bugs/`                                            |
@@ -48,8 +48,8 @@ This `docs/` tree is the durable memory and routing surface for `nop-chaos-next`
 - `docs/analysis/` - audit and investigation reports (dated)
 - `docs/audits/` - standalone audit outputs
 - `docs/context/` - background context material
-- `docs/backlog/` - mission roadmap files (work item queues for mission-driven development)
-- `missions/` - mission configuration files (project root, not `docs/`)
+- `docs/backlog/` - roadmap files (work item queues)
+- `docs/roadmaps/` · `docs/plans/<roadmap-slug>/` - roadmap milestones · execution plans per roadmap
 
 ## Design (`design/`)
 
@@ -179,7 +179,7 @@ Execution plans with status tracking.
 
 | Document                                                                                                                   | Description                                                             |
 | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [00-plan-authoring-and-execution-guide.md](./plans/00-plan-authoring-and-execution-guide.md)                               | Plan writing guide                                                      |
+| [Plan authoring and execution](./guides/plan-authoring-and-execution.md)                               | Plan writing guide                                                      |
 | [05-deep-audit-fix-plan.md](./plans/05-deep-audit-fix-plan.md)                                                             | Deep-audit fix plan                                                     |
 | [06-accessibility-and-i18n-contract-plan.md](./plans/06-accessibility-and-i18n-contract-plan.md)                           | Accessibility and i18n contract plan                                    |
 | [07-demo-reference-surface-plan.md](./plans/07-demo-reference-surface-plan.md)                                             | Demo reference surface plan                                             |

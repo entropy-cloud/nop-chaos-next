@@ -6,25 +6,7 @@
 - This repo is a PNPM workspace monorepo.
 - Primary host app: `apps/main`.
 - Shared packages: `packages/shared`, `packages/core`, `flux-lib/ui` (the `@nop-chaos/ui` package; `packages/ui/` is a README-only pointer).
-- Mission driver available at `tools/mission-driver.sh` — see `missions/` for active mission configs.
-
-### Mission Driver
-
-本项目使用 Mission Driver 进行跨计划工作编排。Mission Driver 引擎位于 `../attractor-guided-engineering-template/tools/mission-driver/`（AGE 模板兄弟目录），通过 `tools/mission-driver.sh` 启动。
-
-当前活跃 mission：
-
-- `e2e-upgrade` — 跨项目 E2E 测试基础设施统一升级（详见 `missions/e2e-upgrade.json`、`docs/backlog/e2e-upgrade-roadmap.md`）
-
-Mission Driver 工作流：
-
-1. **CHECK** — 健康检查 (`pnpm typecheck && pnpm build`)
-2. **REVIEW_PLANS** — 审阅 `Status: draft` 的计划并提升为 `active`
-3. **EXEC_PLANS** — 执行所有 `active` 计划
-4. **DRAFT_PLANS** — 读取 roadmap，选择下一个工作项，起草计划
-5. **DEEP_AUDIT** — 空闲时自动发起深度审计
-
-每个计划遵循 `docs/plans/00-plan-authoring-and-execution-guide.md` 规范，执行后必须更新 daily log 并经过 closure audit。
+- 工作流采用 Attractor-Guided Engineering：roadmap → plan → 独立执行 → 独立审计 → 一计划一提交（见 `docs/guides/roadmap-goal-execution.md`）。
 
 ### Extension Project Boundary
 
@@ -184,14 +166,14 @@ Mission Driver 工作流：
 | Path | Owns |
 | --- | --- |
 | `docs/index.md` | authoritative docs navigation baseline |
+| `docs/guides/` | all how-to guides（方法论规范文档，现行时态） |
 | `docs/source-of-truth-and-precedence.md` · `docs/design/` | authority rules · stable target state and extension design |
-| `docs/skills/` · `.opencode/skills/` | prompt accumulation · operational skills |
+| `docs/skills/` · `.agents/skills/` · `.opencode/skills/` | prompt accumulation · operational skills (nop-git, nop-grillme) · project skills |
 | `docs/testing/` | E2E developer guide · cross-project E2E debugging · testing notes |
 | `docs/references/` · `docs/examples/` | build/flux-sync/style guides · copyable skeletons |
-| `docs/plans/` · `docs/backlog/` | execution plans · e2e-upgrade roadmap |
+| `docs/roadmaps/` · `docs/plans/<roadmap-slug>/` · `docs/backlog/` | milestones + work-item checkboxes · execution plans isolated per roadmap · e2e-upgrade roadmap |
 | `docs/bugs/` · `docs/audits/` · `docs/analysis/` · `docs/context/` · `docs/input/` · `docs/logs/{year}/` | regressions · audits · tradeoffs · context · raw input · append-only dev log |
-| `missions/` · `../nop-chaos-flux/flux-guide/` | local mission configs · external flux authority |
-| `docs/guides/` | how-to link hub (no prompt/content moves) |
+| `../nop-chaos-flux/flux-guide/` | external flux authority |
 
 ## Task Routing
 
@@ -199,15 +181,36 @@ Classify the task before acting; then read the matching guide/owner doc first.
 
 | You are about to... | Read first |
 | --- | --- |
-| start or review non-trivial execution | `docs/plans/00-plan-authoring-and-execution-guide.md` · `docs/guides/roadmap-goal-execution.md` · active plan · latest `docs/logs/` entry |
+| place or name any document | `docs/guides/doc-organization.md` |
+| plan or choose the next work | `docs/guides/roadmap-authoring.md` + `docs/backlog/e2e-upgrade-roadmap.md` |
+| write/execute/review/close a plan | `docs/guides/plan-authoring-and-execution.md` |
+| deliver an accepted plan / coordinate roadmap-goal execution | `docs/guides/roadmap-goal-execution.md` |
+| run any audit or review | `docs/guides/audit-execution.md` + `docs/skills/README.md` |
+| clarify a fuzzy requirement | `.agents/skills/nop-grillme/SKILL.md` |
+| commit, rebase, search history | `.agents/skills/nop-git/SKILL.md` |
+| fix a non-obvious bug | `docs/guides/bug-fix-note.md` · `docs/bugs/00-bug-fix-note-writing-guide.md` |
 | cross-project E2E debugging | `docs/testing/02-cross-project-e2e-debugging.md` · `../nop-entropy/docs-for-ai/00-required-reading-e2e-testing.md` · `../nop-entropy/docs-for-ai/02-core-guides/e2e-testing-troubleshooting.md` |
 | develop or debug an extension | `docs/design/extension-development-guide.md` · `docs/design/extension-system.md` · `packages/extension-dev/README.md` |
-| understand the mission workflow | `docs/backlog/e2e-upgrade-roadmap.md` · `missions/e2e-upgrade.json` |
 | work with Flux components | `../nop-chaos-flux/flux-guide/README.md` |
-| fix a non-trivial bug | `docs/bugs/00-bug-fix-note-writing-guide.md` |
 | build or set up | `docs/references/build-guide.md` |
+| write a dated record: log · testing · discussion | `docs/guides/log-writing.md` · `docs/guides/testing-note.md` · `docs/guides/discussion-writing.md` |
+| check which docs to update after a change | `docs/guides/doc-maintenance-checklist.md` |
 | understand doc ownership | `docs/source-of-truth-and-precedence.md` |
 | find a how-to guide | `docs/guides/README.md` |
+
+## Hard Rules
+
+1. **File-in, file-out.** Important inputs and outputs live in files, never only in chat.
+2. **Route before code.** Ambiguity first becomes a requirement/discussion file.
+3. **Plan when the triggers apply**（契约/数据/集成面、多模块、多会话、>5 文件、~200+ 行、分阶段风险）。
+4. **Independence.** Plan 独立评审、独立子代理执行、不同 auditor closure audit；`node tools/plan-status.mjs --check <plan>` 校验收据配对。
+5. **Normative docs stay current-tense.** 历史只进 `docs/logs/`。
+6. **One fact, one surface.** Work-item status 只在 roadmap checkbox；plan status 只在 plan frontmatter。
+7. **Log after significant changes**（`docs/logs/{year}/{month}-{day}.md`）。
+8. **Verification is real.** 未实际运行不得报告绿色；局部通过必须标注 scoped。
+9. **Lessons promote**: repeated error → lesson → prompt → check script.
+10. **Archive is a human decision.**
+11. **One accepted plan, one commit.** 交付遵循 `docs/guides/roadmap-goal-execution.md`（快照 → fixed-point → `AGE-Plan:` trailer）。
 
 ## Docs Maintenance
 
@@ -235,7 +238,7 @@ After completing any significant **CODE CHANGE**, you MUST:
 
 ### Plan Authoring And Execution
 
-When creating, revising, executing, or auditing a file under `docs/plans/`, you MUST read `docs/plans/00-plan-authoring-and-execution-guide.md` first. Plans are execution docs with explicit status, scope, exit criteria, and validation checklists. Re-audit the live repo before claiming completion.
+When creating, revising, executing, or auditing a file under `docs/plans/`, you MUST read `docs/guides/plan-authoring-and-execution.md` first. Plans are execution docs with explicit status, scope, exit criteria, and validation checklists. Re-audit the live repo before claiming completion.
 
 ---
 
