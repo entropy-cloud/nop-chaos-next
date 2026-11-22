@@ -32,4 +32,4 @@ AGE 方法论 guides（模板分发，命名 `<artifact>-<activity>`）在本目
 ## Reusable prompts
 
 - Prompt matrix: `docs/skills/README.md`
-- Operational skills: `.agents/skills/`（nop-git · nop-grillme）· `.opencode/skills/`
+- Operational skills: `.agents/skills/`（nop-git · nop-grillme）

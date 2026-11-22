@@ -168,7 +168,7 @@
 | `docs/index.md` | authoritative docs navigation baseline |
 | `docs/guides/` | all how-to guides（方法论规范文档，现行时态） |
 | `docs/source-of-truth-and-precedence.md` · `docs/design/` | authority rules · stable target state and extension design |
-| `docs/skills/` · `.agents/skills/` · `.opencode/skills/` | prompt accumulation · operational skills (nop-git, nop-grillme) · project skills |
+| `docs/skills/` · `.agents/skills/` | prompt accumulation · operational skills (nop-git, nop-grillme) |
 | `docs/testing/` | E2E developer guide · cross-project E2E debugging · testing notes |
 | `docs/references/` · `docs/examples/` | build/flux-sync/style guides · copyable skeletons |
 | `docs/roadmaps/` · `docs/plans/<roadmap-slug>/` · `docs/backlog/` | milestones + work-item checkboxes · execution plans isolated per roadmap · e2e-upgrade roadmap |
