@@ -179,6 +179,36 @@ Mission Driver 工作流：
 - Use `cn()` for class composition.
 - Preserve the repo's glass/theme-driven visual language instead of flattening it into generic defaults.
 
+## Documentation Map
+
+| Path | Owns |
+| --- | --- |
+| `docs/index.md` | authoritative docs navigation baseline |
+| `docs/source-of-truth-and-precedence.md` · `docs/design/` | authority rules · stable target state and extension design |
+| `docs/skills/` · `.opencode/skills/` | prompt accumulation · operational skills |
+| `docs/testing/` | E2E developer guide · cross-project E2E debugging · testing notes |
+| `docs/references/` · `docs/examples/` | build/flux-sync/style guides · copyable skeletons |
+| `docs/plans/` · `docs/backlog/` | execution plans · e2e-upgrade roadmap |
+| `docs/bugs/` · `docs/audits/` · `docs/analysis/` · `docs/context/` · `docs/input/` · `docs/logs/{year}/` | regressions · audits · tradeoffs · context · raw input · append-only dev log |
+| `missions/` · `../nop-chaos-flux/flux-guide/` | local mission configs · external flux authority |
+| `docs/guides/` | how-to link hub (no prompt/content moves) |
+
+## Task Routing
+
+Classify the task before acting; then read the matching guide/owner doc first.
+
+| You are about to... | Read first |
+| --- | --- |
+| start or review non-trivial execution | `docs/plans/00-plan-authoring-and-execution-guide.md` · `docs/guides/roadmap-goal-execution.md` · active plan · latest `docs/logs/` entry |
+| cross-project E2E debugging | `docs/testing/02-cross-project-e2e-debugging.md` · `../nop-entropy/docs-for-ai/00-required-reading-e2e-testing.md` · `../nop-entropy/docs-for-ai/02-core-guides/e2e-testing-troubleshooting.md` |
+| develop or debug an extension | `docs/design/extension-development-guide.md` · `docs/design/extension-system.md` · `packages/extension-dev/README.md` |
+| understand the mission workflow | `docs/backlog/e2e-upgrade-roadmap.md` · `missions/e2e-upgrade.json` |
+| work with Flux components | `../nop-chaos-flux/flux-guide/README.md` |
+| fix a non-trivial bug | `docs/bugs/00-bug-fix-note-writing-guide.md` |
+| build or set up | `docs/references/build-guide.md` |
+| understand doc ownership | `docs/source-of-truth-and-precedence.md` |
+| find a how-to guide | `docs/guides/README.md` |
+
 ## Docs Maintenance
 
 **Docs live in `docs/`** and are the primary source of project knowledge. Always consult `docs/index.md` first for navigation. See `docs/logs/index.md` for log writing conventions and `docs/index.md` for directory roles.

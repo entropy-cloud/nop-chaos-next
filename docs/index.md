@@ -32,6 +32,8 @@ This `docs/` tree is the durable memory and routing surface for `nop-chaos-next`
 | Check build and setup workflow                    | `docs/references/build-guide.md`                      | the relevant design/spec file                                                |
 | Record or review testing notes                    | `docs/testing/index.md`                               | the relevant dated testing note                                              |
 
+| Find or list how-to guides | `docs/guides/README.md` | canonical guide files stay in their owning directories |
+
 ## Directory Roles
 
 - `docs/design/` - current stable target state, active specs, and chosen technical directions
