@@ -7,6 +7,7 @@ AGE 方法论 guides（模板分发，命名 `<artifact>-<activity>`）在本目
 - Doc organization / naming / normative-vs-timeliness: `doc-organization.md`
 - Roadmap authoring: `roadmap-authoring.md`
 - Roadmap-goal execution / one accepted plan, one commit: `roadmap-goal-execution.md`
+| run roadmap execution in explicit fast/parallel mode | `parallel-roadmap-execution.md` (+ `roadmap-goal-execution.md`) |
 - Plan authoring and execution: `plan-authoring-and-execution.md`（含本项目 Local Additions：五处一致性、contract surface≠semantics、design 只写最新态、回执行陷阱）
 - Audit execution: `audit-execution.md`
 - Change handoff checklist: `change-handoff-checklist.md`

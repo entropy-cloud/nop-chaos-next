@@ -26,6 +26,7 @@ This `docs/` tree is the durable memory and routing surface for `nop-chaos-next`
 | Analyze dependency or bundle issues               | `docs/skills/README.md`                               | `docs/skills/main-bundle-dependency-governance.md`, then the related scripts |
 | Start or review non-trivial execution             | `docs/guides/plan-authoring-and-execution.md` | the active plan and latest log entry                                         |
 | Deliver an accepted plan                          | `docs/guides/roadmap-goal-execution.md`       | roadmap + `tools/commit-plan.mjs`                                            |
+| Run that loop in explicit fast/parallel mode | `docs/guides/parallel-roadmap-execution.md` |
 | Review recent implementation history              | `docs/logs/index.md`                                  | the latest dated log file                                                    |
 | Develop or debug an extension without host source | `docs/design/extension-development-guide.md`          | `docs/design/extension-system.md`, `packages/extension-dev/README.md`        |
 | Look up a past subtle regression                  | `docs/bugs/00-bug-fix-note-writing-guide.md`          | the relevant file in `docs/bugs/`                                            |
