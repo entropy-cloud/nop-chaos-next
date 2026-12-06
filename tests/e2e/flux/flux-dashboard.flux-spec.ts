@@ -64,7 +64,6 @@ export default async function fluxDashboard(ft: Ft) {
     await ft.goto('http://127.0.0.1:4175/#/');
     await ft.goto('http://127.0.0.1:4175/#/flux-dashboard');
   }
-  await ft.goto('http://127.0.0.1:4175/#/flux-dashboard');
 
   await visible(ft, 'Flux Dashboard Demo');
   await visible(ft, 'KPI Overview');
