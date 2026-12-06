@@ -68,7 +68,6 @@ export default async function kernelSmoke(ft: Ft) {
     await ft.goto('http://127.0.0.1:4175/#/');
     await ft.goto('http://127.0.0.1:4175/#/flux-dashboard');
   }
-  await ft.goto('http://127.0.0.1:4175/#/flux-dashboard');
   await ft.locator('.nop-crud', { timeoutMs: 15_000 }).waitFor('visible');
 
   // Kernel is created asynchronously by the host after first flux render.
