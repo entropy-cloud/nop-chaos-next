@@ -10,7 +10,7 @@ nop-entropy 的 e2e 测试（`nop-entropy-e2e/`）使用 Playwright 对真实 Qu
 
 1. 修改 nop-chaos-next 源码
 2. 执行 `pnpm build`（~2-3 分钟）
-3. 执行 `bash scripts/sync-site.sh` 同步到 nop-web-site
+3. 执行 `node scripts/pack-flux-extras.mjs` 打包 debugger + test-support 产物，再 `bash scripts/sync-site.sh` 同步到 nop-web-site + 独立 `nop-flux-debugger` / `nop-flux-test-support` JAR
 4. 执行 `./mvnw clean install -DskipTests`（~5-10 分钟，全量 Java 编译）
 5. 才能用 nop-entropy e2e 验证改动
 
@@ -267,7 +267,7 @@ pnpm test:auth
 
 ```bash
 cd nop-chaos-next
-pnpm build && bash scripts/sync-site.sh
+pnpm build && node scripts/pack-flux-extras.mjs && bash scripts/sync-site.sh
 cd ../nop-entropy
 ./mvnw clean install -DskipTests -T 1C
 cd nop-entropy-e2e

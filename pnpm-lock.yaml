@@ -927,10 +927,10 @@ packages:
     hasBin: true
 
   '@nop-chaos/flux@file:libs/nop-chaos-flux-mobile-2.tgz':
-    resolution: {integrity: sha512-bk2drP7SgK6ZueJTPhz+zgKIJOCxLACB/fMqcVSYCvRFGry0tEvb8KqC/z9sKRj94n42WXN5Usit2RNzYmr/Dg==, tarball: file:libs/nop-chaos-flux-mobile-2.tgz}
+    resolution: {integrity: sha512-oHl+pU3jBVv9fn3fSVlljTed7+wQfHXq4XtU8jMQgSYWMFgxqDFbwbcpcVWWVIPd2WsDoBu1V7YP0+lOwRfdRQ==, tarball: file:libs/nop-chaos-flux-mobile-2.tgz}
     version: 0.1.0
     peerDependencies:
-      '@nop-chaos/ui': workspace:*
+      '@nop-chaos/ui': '*'
       echarts: ^6.0.0
       i18next: ^26.0.0
       lucide-react: ^1.17.0
@@ -939,9 +939,6 @@ packages:
       react-i18next: ^17.0.0
       recharts: ^3.8.1
       zustand: ^5.0.12
-    peerDependenciesMeta:
-      echarts:
-        optional: true
 
   '@nop-chaos/shared@file:examples/extension-demo-external/sdks/nop-chaos-shared-0.1.0.tgz':
     resolution: {integrity: sha512-zGGjrkqvD/LtcXbUeowFxBK0yGnxIohtBln/kz5/6ae0MJWBKEIhJqhjvgygl/uQY/x+H88RU5Ev6Rxm62cbNQ==, tarball: file:examples/extension-demo-external/sdks/nop-chaos-shared-0.1.0.tgz}
@@ -5017,6 +5014,7 @@ snapshots:
   '@nop-chaos/flux@file:libs/nop-chaos-flux-mobile-2.tgz(@nop-chaos/ui@flux-lib+ui)(echarts@6.1.0)(i18next@26.0.5(typescript@6.0.3))(lucide-react@1.27.0(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react-i18next@17.0.4(i18next@26.0.5(typescript@6.0.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(react@19.3.0)(recharts@3.10.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react-is@19.2.8)(react@19.3.0)(redux@5.0.1))(zustand@5.0.14(@types/react@19.3.0)(immer@11.1.15)(react@19.3.0)(use-sync-external-store@1.6.0(react@19.3.0)))':
     dependencies:
       '@nop-chaos/ui': link:flux-lib/ui
+      echarts: 6.1.0
       i18next: 26.0.5(typescript@6.0.3)
       lucide-react: 1.27.0(react@19.3.0)
       react: 19.3.0
@@ -5024,8 +5022,6 @@ snapshots:
       react-i18next: 17.0.4(i18next@26.0.5(typescript@6.0.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
       recharts: 3.10.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react-is@19.2.8)(react@19.3.0)(redux@5.0.1)
       zustand: 5.0.14(@types/react@19.3.0)(immer@11.1.15)(react@19.3.0)(use-sync-external-store@1.6.0(react@19.3.0))
-    optionalDependencies:
-      echarts: 6.1.0
 
   '@nop-chaos/shared@file:examples/extension-demo-external/sdks/nop-chaos-shared-0.1.0.tgz': {}
 

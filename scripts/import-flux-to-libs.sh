@@ -21,11 +21,16 @@ die() {
 
 mkdir -p "$LIBS_DIR"
 
+# Tarball file name in libs/. Default: preserve upstream name (nop-chaos-flux-0.1.0.tgz).
+# Override with FLUX_TARBALL_NAME to land into a different libs/ name without renaming semantics.
+FLUX_TARBALL_NAME="${FLUX_TARBALL_NAME:-nop-chaos-flux-0.1.0.tgz}"
+UPSTREAM_TARBALL="$FLUX_ROOT/dist-packages/nop-chaos-flux-0.1.0.tgz"
+
 info "Building Flux UI and packing @nop-chaos/flux"
 (cd "$FLUX_ROOT" && pnpm --filter @nop-chaos/ui build && pnpm pack:flux-bundle)
 
-[[ -f "$FLUX_ROOT/dist-packages/nop-chaos-flux-0.1.0.tgz" ]] || die "missing Flux tarball"
-cp -f "$FLUX_ROOT/dist-packages/nop-chaos-flux-0.1.0.tgz" "$LIBS_DIR/nop-chaos-flux-0.1.0.tgz"
+[[ -f "$UPSTREAM_TARBALL" ]] || die "missing Flux tarball: $UPSTREAM_TARBALL"
+cp -f "$UPSTREAM_TARBALL" "$LIBS_DIR/$FLUX_TARBALL_NAME"
 
-info "Copied nop-chaos-flux-0.1.0.tgz to libs/"
+info "Copied $FLUX_TARBALL_NAME to libs/"
 info "Done"

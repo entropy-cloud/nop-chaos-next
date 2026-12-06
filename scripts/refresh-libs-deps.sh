@@ -22,11 +22,16 @@ refresh_file_tarball_lock() {
   (cd "$workdir" && pnpm add "$dependency@$spec" --save-exact)
 }
 
-for package_file in \
-  nop-chaos-flux-0.1.0.tgz; do
-  [[ -f "$REPO_ROOT/libs/$package_file" ]] || die "missing libs/$package_file"
-done
+# Resolve currently pinned libs/ name; preserve it (no silent downgrade to 0.1.0).
+CURRENT_SPEC="$(node -e "const p=require('$REPO_ROOT/apps/main/package.json');process.stdout.write((p.dependencies||{})['@nop-chaos/flux']||'')")"
+PACKAGE_FILE="nop-chaos-flux-0.1.0.tgz"
+if [[ "$CURRENT_SPEC" == file:* ]]; then
+  PACKAGE_FILE="$(basename "${CURRENT_SPEC#file:}")"
+fi
+PACKAGE_FILE="${FLUX_TARBALL_NAME:-$PACKAGE_FILE}"
 
-refresh_file_tarball_lock "$REPO_ROOT/apps/main" "@nop-chaos/flux" "file:../../libs/nop-chaos-flux-0.1.0.tgz"
+[[ -f "$REPO_ROOT/libs/$PACKAGE_FILE" ]] || die "missing libs/$PACKAGE_FILE"
+
+refresh_file_tarball_lock "$REPO_ROOT/apps/main" "@nop-chaos/flux" "file:../../libs/$PACKAGE_FILE"
 
 info "Done"

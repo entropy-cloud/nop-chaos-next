@@ -40,8 +40,18 @@ die() {
 [[ -f "$REPO_ROOT/package.json" ]] || die "nop-chaos-next package.json missing at $REPO_ROOT"
 
 # 1. 在上游打包并拷贝 tgz 到 libs/
-info "Importing Flux tarball into libs/ (pack @nop-chaos/flux bundle)"
-(cd "$REPO_ROOT" && FLUX_ROOT="$FLUX_ROOT" bash scripts/import-flux-to-libs.sh)
+# Resolve target tarball name. Preserve the currently pinned libs/ name unless
+# FLUX_TARBALL_NAME is set, so `pnpm refresh:flux` re-imports latest upstream
+# into the SAME file apps/main already consumes — never a silent downgrade to 0.1.0.
+CURRENT_SPEC="$(node -e "const p=require('$REPO_ROOT/apps/main/package.json');process.stdout.write((p.dependencies||{})['@nop-chaos/flux']||'')")"
+CURRENT_NAME=""
+if [[ "$CURRENT_SPEC" == file:* ]]; then
+  CURRENT_NAME="$(basename "${CURRENT_SPEC#file:}")"
+fi
+TARGET_NAME="${FLUX_TARBALL_NAME:-${CURRENT_NAME:-nop-chaos-flux-0.1.0.tgz}}"
+
+info "Importing Flux tarball into libs/$TARGET_NAME (pack @nop-chaos/flux bundle)"
+(cd "$REPO_ROOT" && FLUX_ROOT="$FLUX_ROOT" FLUX_TARBALL_NAME="$TARGET_NAME" bash scripts/import-flux-to-libs.sh)
 
 # 2. 同步 ui / theme-tokens / tailwind-preset 源码基线（内部会 install 并构建这三个包）
 info "Syncing Flux workspace packages (ui, theme-tokens, tailwind-preset)"
@@ -50,12 +60,12 @@ info "Syncing Flux workspace packages (ui, theme-tokens, tailwind-preset)"
 # 3. 清除 pnpm store 中的旧缓存及 node_modules 中的旧解包，强制 pnpm 重新解析
 info "Clearing pnpm store cache for @nop-chaos/flux"
 STORE_DIR="$(cd "$REPO_ROOT" && pnpm store path)"
-rm -rf "$STORE_DIR/file+libs+nop-chaos-flux-0.1.0.tgz"
+rm -rf "$STORE_DIR/file+libs+$TARGET_NAME"
 rm -rf "$REPO_ROOT/apps/main/node_modules/@nop-chaos/flux"
-rm -rf "$REPO_ROOT/node_modules/.pnpm/@nop-chaos+flux@file+libs+nop-chaos-flux-0.1.0.tgz"*
+rm -rf "$REPO_ROOT/node_modules/.pnpm/@nop-chaos+flux@file+libs+$TARGET_NAME"*
 
 # 4. 重新安装（会重新拷贝 tarball 到 store 并解包）
-info "Reinstalling @nop-chaos/flux from libs/"
-(cd "$REPO_ROOT/apps/main" && pnpm add "@nop-chaos/flux@file:../../libs/nop-chaos-flux-0.1.0.tgz" --save-exact)
+info "Reinstalling @nop-chaos/flux from libs/$TARGET_NAME"
+(cd "$REPO_ROOT/apps/main" && pnpm add "@nop-chaos/flux@file:../../libs/$TARGET_NAME" --save-exact)
 
 success "Done"

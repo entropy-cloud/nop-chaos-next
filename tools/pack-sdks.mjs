@@ -238,7 +238,30 @@ function packStage(stageDir) {
  * Vendored upstream tarballs (rendering engines) shipped alongside the SDK.
  * They already carry dist + .d.ts — copy verbatim; versions follow upstream.
  */
-const VENDORED_TARBALLS = ['libs/nop-chaos-flux-0.1.0.tgz'];
+// Vendored flux engine tarball shipped alongside the SDK.
+// Resolve the actually-consumed @nop-chaos/flux file: tarball from apps/main
+// instead of hardcoding a name (which can silently drift / downgrade).
+function resolveVendoredFluxTarball() {
+  try {
+    const mainPkg = JSON.parse(readFileSync(resolve(repoRoot, 'apps/main/package.json'), 'utf8'));
+    const spec = (mainPkg.dependencies || {})['@nop-chaos/flux'] || '';
+    if (spec.startsWith('file:')) {
+      const rel = spec.slice('file:'.length);
+      const fromMain = rel.startsWith('/') ? rel : resolve(repoRoot, 'apps/main', rel);
+      // package.json uses ../../libs/... relative to apps/main
+      const repoRel = spec.startsWith('file:libs/')
+        ? spec.slice('file:'.length)
+        : `libs/${spec.slice(spec.lastIndexOf('/') + 1)}`;
+      if (existsSync(resolve(repoRoot, repoRel))) return repoRel;
+      if (existsSync(fromMain)) return fromMain;
+    }
+  } catch {
+    // fall through to default
+  }
+  return 'libs/nop-chaos-flux-0.1.0.tgz';
+}
+
+const VENDORED_TARBALLS = [resolveVendoredFluxTarball()];
 
 /**
  * Read the host app's package.json to extract the actual dependency versions

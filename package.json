@@ -41,8 +41,10 @@
     "refresh:flux": "bash scripts/repack-flux-and-refresh.sh",
     "refresh:upstreams": "bash scripts/repack-upstreams-and-refresh.sh",
     "rebuild:flux:build": "bash scripts/rebuild-flux-and-build.sh",
-    "site": "pnpm build && bash scripts/sync-site.sh",
-    "site:local": "pnpm build && bash scripts/sync-site.sh"
+    "site": "pnpm build && node scripts/pack-flux-extras.mjs && bash scripts/sync-site.sh",
+    "site:local": "pnpm build && node scripts/pack-flux-extras.mjs && bash scripts/sync-site.sh",
+    "packaging:flux": "node scripts/pack-flux-extras.mjs",
+    "test:flux": "node apps/main/dist/test-support/flux-test-server/cli.js"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",

@@ -23,7 +23,7 @@ Current sync scope includes only these source packages:
 
 This source sync is separate from the Flux runtime bundle flow:
 
-- `apps/main` consumes `@nop-chaos/flux` from the tarball copied into `libs/nop-chaos-flux-0.1.0.tgz`
+- `apps/main` consumes `@nop-chaos/flux` from the tarball copied into `libs/` (currently `libs/nop-chaos-flux-mobile-2.tgz`; exact pinned name lives in `apps/main/package.json`, refresh preserves it — see `../../libs/README.md`)
 - `@nop-chaos/ui`, `@nop-chaos/theme-tokens`, and `@nop-chaos/tailwind-preset` are synced from source
 
 ## Runtime-Only Sync Rule

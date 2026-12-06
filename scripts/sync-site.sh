@@ -8,6 +8,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SOURCE="$ROOT_DIR/apps/main/dist"
 TARGET="$ROOT_DIR/../nop-entropy/nop-frontend-support/nop-web-site/src/main/resources/META-INF/resources/"
+# Separate artifacts staged under apps/main/dist; NOT merged into nop-web-site.
+DEBUGGER_SOURCE="$SOURCE/debugger"
+DEBUGGER_TARGET="$ROOT_DIR/../nop-entropy/nop-frontend-support/nop-flux-debugger/src/main/resources/META-INF/resources/debugger"
+TEST_SUPPORT_SOURCE="$SOURCE/test-support"
+TEST_SUPPORT_TARGET="$ROOT_DIR/../nop-entropy/nop-frontend-support/nop-flux-test-support/src/main/resources/META-INF/resources/test-support"
 
 if [ ! -d "$SOURCE" ]; then
     echo "Error: Source directory not found: $SOURCE"
@@ -31,8 +36,9 @@ fi
 echo "Cleaning target: $TARGET"
 rm -rf "$TARGET"
 
-echo "Copying dist to target..."
-cp -rf "$SOURCE" "$TARGET"
+echo "Copying dist to target (excluding separate debugger/test-support artifacts)..."
+mkdir -p "$TARGET"
+rsync -a --delete --exclude 'debugger' --exclude 'test-support' "$SOURCE"/ "$TARGET"
 
 echo "Gzipping JS/CSS files larger than 3KB..."
 find "$TARGET" -type f \( -name "*.js" -o -name "*.css" \) -size +3k | while read -r file; do
@@ -50,3 +56,24 @@ find "$TARGET" -type f -name "*.gz" | while read -r gz_file; do
 done
 
 echo "Done. Files copied to $TARGET"
+
+# Mandatory separate artifacts: must exist; packaged by scripts/pack-flux-extras.mjs.
+if [ ! -d "$DEBUGGER_SOURCE" ]; then
+    echo "Error: debugger artifact missing at $DEBUGGER_SOURCE"
+    echo "Run: node scripts/pack-flux-extras.mjs (after pnpm build)"
+    exit 1
+fi
+if [ ! -d "$TEST_SUPPORT_SOURCE" ]; then
+    echo "Error: test-support artifact missing at $TEST_SUPPORT_SOURCE"
+    echo "Run: node scripts/pack-flux-extras.mjs (after pnpm build)"
+    exit 1
+fi
+
+mkdir -p "$(dirname "$DEBUGGER_TARGET")"
+mkdir -p "$(dirname "$TEST_SUPPORT_TARGET")"
+rm -rf "$DEBUGGER_TARGET" "$TEST_SUPPORT_TARGET"
+mkdir -p "$DEBUGGER_TARGET" "$TEST_SUPPORT_TARGET"
+rsync -a "$DEBUGGER_SOURCE"/ "$DEBUGGER_TARGET"
+rsync -a "$TEST_SUPPORT_SOURCE"/ "$TEST_SUPPORT_TARGET"
+echo "Copied debugger → $DEBUGGER_TARGET"
+echo "Copied test-support → $TEST_SUPPORT_TARGET"
