@@ -82,7 +82,6 @@ export default async function fluxReport(ft: Ft) {
     await ft.goto('http://127.0.0.1:4175/#/');
     await ft.goto('http://127.0.0.1:4175/#/flux-report');
   }
-  await ft.goto('http://127.0.0.1:4175/#/flux-report');
 
   await visible(ft, 'Flux Report Demo');
 
