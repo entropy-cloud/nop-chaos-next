@@ -1,5 +1,6 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+// vendored upstream: ref-as-prop migration applied locally (React 19).
 import * as React from 'react';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { t } from '../../lib/i18n.js';
@@ -31,7 +32,7 @@ function Dialog({ draggable = true, noOverlay = false, noCenter = false, closeOn
         closeOnOutsideClick,
         containerElement: containerElement ?? null,
     }), [draggable, noOverlay, noCenter, closeOnOutsideClick, containerElement]);
-    return (_jsx(DialogContext.Provider, { value: contextValue, children: _jsx(DialogPrimitive.Root, { "data-slot": "dialog", ...props }) }));
+    return (_jsx(DialogContext, { value: contextValue, children: _jsx(DialogPrimitive.Root, { "data-slot": "dialog", ...props }) }));
 }
 function DialogTrigger({ ...props }) {
     return _jsx(DialogPrimitive.Trigger, { "data-slot": "dialog-trigger", ...props });
@@ -52,7 +53,7 @@ function DialogOverlay({ className, ...props }) {
         // --dialog-overlay-bg consumer with a 70% black mask).
         'isolate bg-surface-overlay duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0', isContained ? 'absolute inset-0' : 'fixed inset-0', className), style: zIndex === undefined ? undefined : { zIndex }, ...props }));
 }
-const DialogContent = React.forwardRef(function DialogContent({ className, children, showCloseButton = true, offsetRef, baseTransform, size = 'default', topAnchored = false, ...props }, ref) {
+function DialogContent({ className, children, showCloseButton = true, offsetRef, baseTransform, size = 'default', topAnchored = false, ref, ...props }) {
     const { draggable, noOverlay, noCenter, containerElement } = React.useContext(DialogContext);
     const descriptionId = React.useId();
     const isContained = containerElement != null;
@@ -79,18 +80,19 @@ const DialogContent = React.forwardRef(function DialogContent({ className, child
                             : undefined;
     const { contentRef, handlePointerDown, moveBy, resetPosition } = useDialogDrag({ enabled: draggable, offsetRef, baseTransform: effectiveBaseTransform }, ref);
     const popupElementRef = React.useRef(null);
+    const { handleSurfaceKeyDown, setSurfacePopup } = useSurfaceFocusWrap(popupElementRef);
     const setPopupElement = React.useCallback((node) => {
         popupElementRef.current = node;
+        setSurfacePopup(node);
         contentRef(node);
-    }, [contentRef]);
-    const { handleSurfaceKeyDown } = useSurfaceFocusWrap(popupElementRef);
+    }, [contentRef, setSurfacePopup]);
     const dragContextValue = React.useMemo(() => ({
         enabled: draggable,
         descriptionId,
         moveBy,
         resetPosition,
     }), [descriptionId, draggable, moveBy, resetPosition]);
-    return (_jsx(DialogPortal, { "data-slot": "dialog-portal", container: containerElement ?? undefined, children: _jsxs(DialogZIndexContext.Provider, { value: zIndex, children: [!noOverlay && _jsx(DialogOverlay, {}), _jsxs(DialogPrimitive.Popup, { ref: setPopupElement, "data-slot": "dialog-content", "data-size": size, className: cn('nop-dialog ', 
+    return (_jsx(DialogPortal, { "data-slot": "dialog-portal", container: containerElement ?? undefined, children: _jsxs(DialogZIndexContext, { value: zIndex, children: [!noOverlay && _jsx(DialogOverlay, {}), _jsxs(DialogPrimitive.Popup, { ref: setPopupElement, "data-slot": "dialog-content", "data-size": size, className: cn('nop-dialog ', 
                     // Plan 552 / IS-lab-dialog-001: `full` is a full-bleed size (the
                     // host sets width/height 100vw/100vh inline); the shared 1rem-edge
                     // max-width clamp must not shrink it back to 100%-2rem.
@@ -114,9 +116,8 @@ const DialogContent = React.forwardRef(function DialogContent({ className, child
                         : { zIndex, width: sizeVar, ...props.style }, onPointerDown: draggable ? handlePointerDown : props.onPointerDown, onKeyDown: (event) => {
                         handleSurfaceKeyDown(event);
                         props.onKeyDown?.(event);
-                    }, children: [_jsxs(DialogDragContext.Provider, { value: dragContextValue, children: [children, draggable ? (_jsx("p", { id: descriptionId, className: "sr-only", children: t('flux.dialog.moveDialogInstructions') })) : null] }), showCloseButton && (_jsxs(DialogPrimitive.Close, { "data-slot": "dialog-close", render: _jsx(Button, { variant: "ghost", className: "absolute top-2 right-2", size: "icon-sm" }), children: [_jsx(XIcon, {}), _jsx("span", { className: "sr-only", children: t('flux.dialog.close') })] }))] })] }) }));
-});
-DialogContent.displayName = 'DialogContent';
+                    }, children: [_jsxs(DialogDragContext, { value: dragContextValue, children: [children, draggable ? (_jsx("p", { id: descriptionId, className: "sr-only", children: t('flux.dialog.moveDialogInstructions') })) : null] }), showCloseButton && (_jsxs(DialogPrimitive.Close, { "data-slot": "dialog-close", render: _jsx(Button, { variant: "ghost", className: "absolute top-2 right-2", size: "icon-sm" }), children: [_jsx(XIcon, {}), _jsx("span", { className: "sr-only", children: t('flux.dialog.close') })] }))] })] }) }));
+}
 function DialogHeader({ className, ...props }) {
     const { draggable } = React.useContext(DialogContext);
     const dragContext = React.useContext(DialogDragContext);

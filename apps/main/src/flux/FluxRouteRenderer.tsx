@@ -10,6 +10,7 @@ import { applyPageTransformers } from '@nop-chaos/extension-host';
 import { Card, CardContent, CardHeader, CardTitle } from '@nop-chaos/ui';
 import { createMainFluxEnv } from './adapter';
 import { isFluxStrictValidationRequested } from './fluxDebug';
+import { installFluxDebuggerKernel, type FluxDebuggerKernel } from './fluxDebugger';
 import { fetchFluxPage } from './providers';
 import { shouldResetFluxState } from './state';
 
@@ -41,7 +42,6 @@ export function FluxRouteRenderer({ schemaPath, title }: FluxRouteRendererProps)
   // 禁用 React Compiler 对本组件的 memoization：编译产物把 hash 路由参数（routeParams →
   // FluxSchemaRenderer 的 data 种子）跨路由错误复用，${id} 恒 undefined（浏览器 A/B 实证：
   // 任何渲染期副作用令编译器 bail-out 时行为正常；纯函数体时 3/3 复现参数丢失）。
-  // eslint-disable-next-line react-compiler/react-compiler -- 保留指令：静态规则无法感知编译期行为差异
   'use no memo';
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -64,6 +64,46 @@ export function FluxRouteRenderer({ schemaPath, title }: FluxRouteRendererProps)
         }),
       }),
     [navigate],
+  );
+
+  // nop-debugger kernel (runtime-gated; packaging always present, enablement separate).
+  // Wires controller.plugin + decorateEnv + onActionError into <FluxSchemaRenderer>.
+  const [fluxDebugger, setFluxDebugger] = useState<FluxDebuggerKernel | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void installFluxDebuggerKernel().then((controller) => {
+      if (!cancelled) setFluxDebugger(controller);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const baseEnv = env;
+  const resolvedEnv = useMemo(() => {
+    if (fluxDebugger?.decorateEnv) {
+      return fluxDebugger.decorateEnv(baseEnv) as typeof baseEnv;
+    }
+    return baseEnv;
+  }, [baseEnv, fluxDebugger]);
+
+  // Identity-stable plugins array (a fresh array each render restarts compilation).
+  const debuggerPlugins = useMemo(
+    () =>
+      fluxDebugger?.plugin ? ([fluxDebugger.plugin] as unknown as readonly unknown[]) : undefined,
+    [fluxDebugger],
+  );
+  const debuggerHandlers = useMemo(
+    () => ({
+      onRuntimeChange: (runtime: unknown) => fluxDebugger?.setRuntime?.(runtime),
+      onComponentRegistryChange: (registry: unknown) =>
+        fluxDebugger?.setComponentRegistry?.(registry),
+      onActionScopeChange: (scope: unknown) => fluxDebugger?.setActionScope?.(scope),
+      onActionError: fluxDebugger?.onActionError
+        ? (error: unknown, ctx: unknown) => fluxDebugger.onActionError!(error, ctx)
+        : undefined,
+    }),
+    [fluxDebugger],
   );
 
   const hasStaleState = shouldResetFluxState(resolvedSchemaPath, schemaPath);
@@ -147,8 +187,13 @@ export function FluxRouteRenderer({ schemaPath, title }: FluxRouteRendererProps)
       schema={visibleSchema}
       schemaUrl={schemaPath}
       data={routeParams}
-      env={env}
+      env={resolvedEnv}
+      plugins={debuggerPlugins as never}
       strictValidation={strictValidation}
+      onRuntimeChange={debuggerHandlers.onRuntimeChange}
+      onComponentRegistryChange={debuggerHandlers.onComponentRegistryChange}
+      onActionScopeChange={debuggerHandlers.onActionScopeChange}
+      onActionError={debuggerHandlers.onActionError}
     />
   );
 }

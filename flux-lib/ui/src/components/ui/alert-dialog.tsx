@@ -60,17 +60,17 @@ function AlertDialogContent({
   // surface focus compensation (wrap + initial-focus fallback) — neither layer
   // was wired before.
   const popupRef = React.useRef<HTMLDivElement | null>(null);
-  const { handleSurfaceKeyDown } = useSurfaceFocusWrap(popupRef);
+  const { handleSurfaceKeyDown, setSurfacePopup } = useSurfaceFocusWrap(popupRef);
   const tier = ALERT_DIALOG_TIER[size];
   // C4 (plan 593): explicit data-slot override — Base UI types don't declare
   // data-* keys so we read it off props at runtime.
   const dataSlot = (props as Record<string, unknown>)['data-slot'] as string | undefined;
   return (
     <AlertDialogPortal>
-      <AlertDialogZIndexContext.Provider value={zIndex}>
+      <AlertDialogZIndexContext value={zIndex}>
         <AlertDialogOverlay />
         <AlertDialogPrimitive.Popup
-          ref={popupRef}
+          ref={setSurfacePopup}
           data-slot={dataSlot ?? 'alert-dialog-content'}
           data-size={tier}
           className={cn(
@@ -84,7 +84,7 @@ function AlertDialogContent({
             consumerOnKeyDown?.(event);
           }}
         />
-      </AlertDialogZIndexContext.Provider>
+      </AlertDialogZIndexContext>
     </AlertDialogPortal>
   );
 }

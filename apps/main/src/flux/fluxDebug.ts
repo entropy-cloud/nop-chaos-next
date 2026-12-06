@@ -11,6 +11,8 @@
  * 为 e2e 提供一个持久化、可开关的调试诊断机制，避免每次调试临时插入代码。
  */
 
+import { notifyFluxDebugSinks } from './fluxDebugSink';
+
 export interface FluxDebugEntry {
   /**
    * request: ajax 请求发出前；response: 请求完成后；error: monitor 错误；notify: toast 消息；
@@ -90,11 +92,14 @@ export function isFluxStrictValidationRequested(): boolean {
 }
 
 function pushFluxDebug(entry: Omit<FluxDebugEntry, 'ts'>): void {
+  const full = { ...entry, ts: Date.now() };
   const list = window.__fluxDebug ?? (window.__fluxDebug = []);
-  list.push({ ...entry, ts: Date.now() });
+  list.push(full);
   if (list.length > MAX_ENTRIES) {
     list.splice(0, list.length - MAX_ENTRIES);
   }
+  // Optional consumers (e.g. nop-debugger bridge). Preserves __fluxDebug; no-op when no sink registered.
+  notifyFluxDebugSinks(full);
 }
 
 export function recordFluxDebug(entry: Omit<FluxDebugEntry, 'ts'>): void {

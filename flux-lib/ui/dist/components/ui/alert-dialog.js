@@ -34,12 +34,12 @@ function AlertDialogContent({ className, size = 'default', onKeyDown: consumerOn
     // surface focus compensation (wrap + initial-focus fallback) — neither layer
     // was wired before.
     const popupRef = React.useRef(null);
-    const { handleSurfaceKeyDown } = useSurfaceFocusWrap(popupRef);
+    const { handleSurfaceKeyDown, setSurfacePopup } = useSurfaceFocusWrap(popupRef);
     const tier = ALERT_DIALOG_TIER[size];
     // C4 (plan 593): explicit data-slot override — Base UI types don't declare
     // data-* keys so we read it off props at runtime.
     const dataSlot = props['data-slot'];
-    return (_jsx(AlertDialogPortal, { children: _jsxs(AlertDialogZIndexContext.Provider, { value: zIndex, children: [_jsx(AlertDialogOverlay, {}), _jsx(AlertDialogPrimitive.Popup, { ref: popupRef, "data-slot": dataSlot ?? 'alert-dialog-content', "data-size": tier, className: cn('group/alert-dialog-content fixed top-1/2 left-1/2 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover py-4 px-[var(--overlay-anatomy-body-padding-x)] text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=sm]:max-w-[var(--overlay-size-sm)] data-[size=xs]:max-w-[var(--overlay-size-xs)] data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95', className), style: { zIndex }, ...props, onKeyDown: (event) => {
+    return (_jsx(AlertDialogPortal, { children: _jsxs(AlertDialogZIndexContext, { value: zIndex, children: [_jsx(AlertDialogOverlay, {}), _jsx(AlertDialogPrimitive.Popup, { ref: setSurfacePopup, "data-slot": dataSlot ?? 'alert-dialog-content', "data-size": tier, className: cn('group/alert-dialog-content fixed top-1/2 left-1/2 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--overlay-anatomy-content-border-radius)] bg-popover py-4 px-[var(--overlay-anatomy-body-padding-x)] text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=sm]:max-w-[var(--overlay-size-sm)] data-[size=xs]:max-w-[var(--overlay-size-xs)] data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95', className), style: { zIndex }, ...props, onKeyDown: (event) => {
                         handleSurfaceKeyDown(event);
                         consumerOnKeyDown?.(event);
                     } })] }) }));

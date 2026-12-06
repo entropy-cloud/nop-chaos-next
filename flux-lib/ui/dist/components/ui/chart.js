@@ -30,16 +30,22 @@ function useChart() {
     }
     return context;
 }
-function ChartContainer({ id, className, children, config, initialDimension = INITIAL_DIMENSION, ...props }) {
+function ChartContainer({ id, className, children, config, initialDimension = INITIAL_DIMENSION, containerWidth, containerHeight, ...props }) {
     const uniqueId = React.useId();
     const chartId = sanitizeChartId(`chart-${id ?? uniqueId.replace(/:/g, '')}`);
     const contextValue = React.useMemo(() => ({ config }), [config]);
-    return (_jsx(ChartContext.Provider, { value: contextValue, children: _jsxs("div", { "data-slot": "chart", "data-chart": chartId, className: cn('nop-chart ', 
+    // aspect-video derives width from height; when the caller pins an explicit
+    // height (e.g. chart renderer height="100%"), that ratio widens the box past
+    // its parent and locks the chart at a constant overflow, so the aspect
+    // fallback only applies to height-less containers.
+    const hasExplicitHeight = typeof props.style?.height === 'string' ||
+        typeof props.style?.height === 'number';
+    return (_jsx(ChartContext, { value: contextValue, children: _jsxs("div", { "data-slot": "chart", "data-chart": chartId, className: cn('nop-chart ', 
             // Tick text theming needs both selectors: recharts 3.x renders the
             // label as text.recharts-cartesian-axis-tick-value inside
             // g.recharts-cartesian-axis-tick-label(s), while 2.x nested <text>
             // under g.recharts-cartesian-axis-tick (kept for version drift).
-            'flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick-value]:fill-muted-foreground [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_[stroke]]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke]]:stroke-background [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke]]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke]]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke]]:stroke-background [&_.recharts-surface]:outline-hidden', className), ...props, children: [_jsx(ChartStyle, { id: chartId, config: config }), _jsx(RechartsPrimitive.ResponsiveContainer, { initialDimension: initialDimension, children: children })] }) }));
+            'flex justify-center text-xs', !hasExplicitHeight && 'aspect-video', '[&_.recharts-cartesian-axis-tick-value]:fill-muted-foreground [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_[stroke]]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke]]:stroke-background [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke]]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke]]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke]]:stroke-background [&_.recharts-surface]:outline-hidden', className), ...props, children: [_jsx(ChartStyle, { id: chartId, config: config }), _jsx(RechartsPrimitive.ResponsiveContainer, { initialDimension: initialDimension, width: typeof containerWidth === 'number' && containerWidth > 0 ? Math.round(containerWidth) : undefined, height: typeof containerHeight === 'number' && containerHeight > 0 ? Math.round(containerHeight) : undefined, children: children })] }) }));
 }
 const ChartStyle = ({ id, config }) => {
     const colorConfig = Object.entries(config)

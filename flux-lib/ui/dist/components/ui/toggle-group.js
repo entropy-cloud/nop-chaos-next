@@ -16,7 +16,7 @@ function ToggleGroup({ className, variant, size, spacing = 0, orientation = 'hor
     return (_jsx(ToggleGroupPrimitive, { "data-slot": "toggle-group", "data-variant": variant, "data-size": size, "data-spacing": spacing, "data-orientation": orientation, 
         // [G6-R5-视角6-01] forward orientation — it was destructured and dropped,
         // making `orientation="vertical"` a dead parameter.
-        orientation: orientation, style: { '--gap': spacing }, className: cn('nop-toggle-group ', 'group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch', className), ...props, children: _jsx(ToggleGroupContext.Provider, { value: contextValue, children: children }) }));
+        orientation: orientation, style: { '--gap': spacing }, className: cn('nop-toggle-group ', 'group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch', className), ...props, children: _jsx(ToggleGroupContext, { value: contextValue, children: children }) }));
 }
 function ToggleGroupItem({ className, children, variant = 'default', size = 'default', ...props }) {
     const context = React.useContext(ToggleGroupContext);

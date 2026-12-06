@@ -80,7 +80,7 @@ function Carousel({ orientation = 'horizontal', opts, setApi, plugins, label, cl
         canScrollPrev,
         canScrollNext,
     }), [carouselRef, api, opts, orientation, scrollPrev, scrollNext, canScrollPrev, canScrollNext]);
-    return (_jsx(CarouselContext.Provider, { value: contextValue, children: _jsx("div", { onKeyDownCapture: handleKeyDown, className: cn('nop-carousel ', 'relative', className), role: "region", "aria-roledescription": "carousel", "aria-label": label ?? t('flux.carousel.label'), "data-slot": "carousel", ...props, children: children }) }));
+    return (_jsx(CarouselContext, { value: contextValue, children: _jsx("div", { onKeyDownCapture: handleKeyDown, className: cn('nop-carousel ', 'relative', className), role: "region", "aria-roledescription": "carousel", "aria-label": label ?? t('flux.carousel.label'), "data-slot": "carousel", ...props, children: children }) }));
 }
 function CarouselContent({ className, ...props }) {
     const { carouselRef, orientation } = useCarousel();
