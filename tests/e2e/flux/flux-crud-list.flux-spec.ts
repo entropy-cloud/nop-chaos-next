@@ -109,7 +109,6 @@ export default async function fluxCrudList(ft: Ft) {
     await ft.goto('http://127.0.0.1:4175/#/');
     await ft.goto('http://127.0.0.1:4175/#/flux-demo');
   }
-  await ft.goto('http://127.0.0.1:4175/#/flux-demo');
 
   await visible(ft, 'Flux JSON CRUD Demo');
 
