@@ -11,9 +11,9 @@
         "args": {
           "url": "/api/mock/products",
           "method": "get"
-        }
+        },
+        "dependsOn": ["keyword", "category", "status"]
       },
-      "rowKey": "id",
       "selection": true,
       "autoClearSelectionOnRefresh": true,
       "queryForm": {

@@ -4,7 +4,7 @@
     {
       "type": "crud",
       "id": "main-crud",
-      "rowKey": "id",
+
       "selection": {},
       "autoClearSelectionOnRefresh": true,
       "footerToolbar": [
