@@ -350,8 +350,7 @@
                       }
                     ],
                     "onSubmitSuccess": {
-                      "action": "component:refresh",
-                      "componentId": "products-crud"
+                      "action": "refreshNearest"
                     }
                   },
                   "onSubmitSuccess": {

@@ -33,10 +33,13 @@ async function retryBool(ft: Ft, expression: string, timeoutMs = 8_000): Promise
   }
 }
 
-const BASE = 'http://localhost:4177';
+function protoOrigin(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) return window.location.origin;
+  return 'http://127.0.0.1:4177';
+}
 
 export default async function crudDialogActions(ft: Ft) {
-  await ft.goto(BASE + '/#/auth/login');
+  await ft.goto(protoOrigin() + '/#/auth/login');
   if (await ft.evaluate<boolean>('Boolean(document.querySelector("#login-username"))')) {
     await ft.locator('#login-username', { timeoutMs: 10_000 }).fill('proto');
     const hasPw = await ft.evaluate<boolean>('Boolean(document.querySelector("#login-password"))');
