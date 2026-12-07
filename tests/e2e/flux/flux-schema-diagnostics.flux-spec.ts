@@ -21,7 +21,7 @@ interface Ft {
   goto(url: string): Promise<void>;
   evaluate<T = unknown>(expression: string): Promise<T>;
   locator(selector: string, options?: { timeoutMs?: number }): FtLocator;
-  getByRole(role: string, options?: { name?: RegExp }): FtLocator;
+  getByRole(role: string, options?: { name?: string | RegExp }): FtLocator;
 }
 
 interface Diagnostic {

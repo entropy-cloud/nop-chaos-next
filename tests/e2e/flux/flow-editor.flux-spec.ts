@@ -103,10 +103,9 @@ export default async function flowEditor(ft: Ft) {
   await applyRouteStubs(ft, [['/r/SiteMapApi__getSiteMap', 200, demoRoutesMenuResponse]]);
   // FlowInspectorPanel uses responsive `hidden xl:flex`; require >= xl viewport.
   if (typeof (ft as { setViewportSize?: unknown }).setViewportSize === 'function') {
-    await (ft as { setViewportSize: (w: number, h: number) => Promise<void> }).setViewportSize(
-      1440,
-      900,
-    );
+    await (
+      ft as unknown as { setViewportSize: (w: number, h: number) => Promise<void> }
+    ).setViewportSize(1440, 900);
   }
   await login(ft, 'nop', '123');
   await sleep(ft, 1500);

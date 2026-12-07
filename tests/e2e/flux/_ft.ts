@@ -33,6 +33,7 @@ export interface Ft {
   getByText(text: string | RegExp, options?: { exact?: boolean; timeoutMs?: number }): FtLocator;
   getByTestId(testId: string, options?: { timeoutMs?: number }): FtLocator;
   keyboard: { press(chord: string): Promise<void>; type(text: string): Promise<void> };
+  screenshot(options?: unknown): Promise<unknown>;
   waitFor(
     predicate: unknown,
     options?: { timeoutMs?: number; intervalMs?: number },
