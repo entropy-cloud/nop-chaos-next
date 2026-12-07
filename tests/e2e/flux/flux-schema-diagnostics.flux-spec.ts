@@ -31,6 +31,24 @@ interface Diagnostic {
   source?: string;
 }
 
+/**
+ * The probe injects `{ type: 'button', text: ... }`, which correctly triggers
+ * `unknown-property` for renderer `button` field `text`. Flux-test's global
+ * console-error gate would flag that *intentional* diagnostic; keep the filter
+ * narrowly scoped to this one known message. `assertNoFluxSchemaDiagnostics`
+ * (`gate(diags)`) still verifies the diagnostic WAS emitted + the clean case.
+ */
+export const ignoreConsoleErrors = (entry: { message: string }): boolean => {
+  const m = entry.message;
+  return (
+    m.includes('[flux] schema error') &&
+    m.includes('unknown-property') &&
+    (m.includes('Unknown property "text" for renderer type "button"') ||
+      (m.includes('Unknown property') && m.includes('text') && m.includes('button'))) &&
+    (m.includes('/data/flux-demo.json') || m.includes('flux-demo.json'))
+  );
+};
+
 function injectSchema(schema: unknown): string {
   return `(() => {
     window.__FLUX_STRICT_VALIDATION__ = true;
