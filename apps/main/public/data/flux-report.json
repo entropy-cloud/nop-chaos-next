@@ -103,15 +103,15 @@
                   "body": [
                     {
                       "type": "text",
-                      "text": "Report ID: ${$slot.record.id}"
+                      "text": "Report ID: ${id}"
                     },
                     {
                       "type": "text",
-                      "text": "Title: ${$slot.record.title}"
+                      "text": "Title: ${title}"
                     },
                     {
                       "type": "text",
-                      "text": "Author: ${$slot.record.author}"
+                      "text": "Author: ${author}"
                     }
                   ]
                 }
