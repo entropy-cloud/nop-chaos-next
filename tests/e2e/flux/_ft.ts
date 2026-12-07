@@ -16,8 +16,12 @@ export interface FtLocator {
   attr(name: string, opts?: { timeoutMs?: number }): Promise<string | null>;
   isVisible(opts?: { timeoutMs?: number }): Promise<boolean>;
   isEnabled(opts?: { timeoutMs?: number }): Promise<boolean>;
-  boundingBox(opts?: { timeoutMs?: number }): Promise<{ x: number; y: number; width: number; height: number }>;
+  boundingBox(opts?: {
+    timeoutMs?: number;
+  }): Promise<{ x: number; y: number; width: number; height: number }>;
   text(opts?: { timeoutMs?: number }): Promise<string>;
+  /** Real double-click; runtime `flux-test-driver` has it, `_ft` type previously omitted. */
+  dblclick(): Promise<void>;
 }
 
 export interface Ft {
@@ -29,12 +33,24 @@ export interface Ft {
   getByText(text: string | RegExp, options?: { exact?: boolean; timeoutMs?: number }): FtLocator;
   getByTestId(testId: string, options?: { timeoutMs?: number }): FtLocator;
   keyboard: { press(chord: string): Promise<void>; type(text: string): Promise<void> };
-  waitFor(predicate: unknown, options?: { timeoutMs?: number; intervalMs?: number }): Promise<{ ok: boolean }>;
+  waitFor(
+    predicate: unknown,
+    options?: { timeoutMs?: number; intervalMs?: number },
+  ): Promise<{ ok: boolean }>;
   errors(): Array<{ kind: string; message: string }>;
   kernel: { attached: boolean; controllerId?: string; sessionId?: string };
 }
 
 export const BASE_URL = 'http://127.0.0.1:4175';
+
+/**
+ * Prefer `window.location.origin`. `pnpm test:flux --base-url` cannot rewrite
+ * hardcoded in-spec origins, and `process` is unavailable in injected context.
+ */
+export function origin(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) return window.location.origin;
+  return BASE_URL;
+}
 
 /** Browser-side retry sleep (not a test sleep; used inside injected fetch wrapper). */
 export const REAL_SLEEP = `function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }`;
@@ -53,21 +69,31 @@ export async function visible(ft: Ft, text: string | RegExp, timeoutMs = 15_000)
 /** Standard login for the mock app (nop / 123). */
 export async function login(ft: Ft, username = 'nop', password = '123'): Promise<void> {
   await ft.addInitScript('window.__FLUX_DEVTOOLS__ = true;');
-  await ft.goto(BASE_URL + '/#/auth/login');
+  await ft.goto(origin() + '/#/auth/login');
   await sleep(ft, 1500);
-  const needsLogin = await ft.evaluate<boolean>("Boolean(document.querySelector('#login-username'))");
+  const needsLogin = await ft.evaluate<boolean>(
+    "Boolean(document.querySelector('#login-username'))",
+  );
   if (needsLogin) {
     await ft.locator('#login-username', { timeoutMs: 10_000 }).fill(username);
     await ft.locator('#login-password', { timeoutMs: 10_000 }).fill(password);
-    await ft.evaluate(`(function(){const b=document.querySelector('button[type=submit]');b&&b.click();})()`);
-    await ft.locator('#login-username', { timeoutMs: 15_000 }).waitFor('hidden').catch(() => undefined);
+    await ft.evaluate(
+      `(function(){const b=document.querySelector('button[type=submit]');b&&b.click();})()`,
+    );
+    await ft
+      .locator('#login-username', { timeoutMs: 15_000 })
+      .waitFor('hidden')
+      .catch(() => undefined);
     await sleep(ft, 1500);
   }
 }
 
 /** Click a sidebar nav button by exact text (falls back to hash goto). */
 export async function clickNav(ft: Ft, name: string, hash?: string): Promise<void> {
-  await ft.locator('aside, nav', { timeoutMs: 30_000 }).waitFor('visible').catch(() => undefined);
+  await ft
+    .locator('aside, nav', { timeoutMs: 30_000 })
+    .waitFor('visible')
+    .catch(() => undefined);
   await ft.keyboard.press('Escape').catch(() => undefined);
   let clicked = false;
   for (let i = 0; i < 60; i += 1) {
@@ -79,8 +105,8 @@ export async function clickNav(ft: Ft, name: string, hash?: string): Promise<voi
     await sleep(ft, 500);
   }
   if (!clicked && hash) {
-    await ft.goto(BASE_URL + '/#/');
-    await ft.goto(BASE_URL + hash);
+    await ft.goto(origin() + '/#/');
+    await ft.goto(origin() + hash);
   }
 }
 
@@ -110,12 +136,18 @@ export function fetchStubInitScript(routes: Array<[string, number, unknown]>): s
 }
 
 /** Register a fetch-stub init script + bounce so it applies before app boot. */
-export async function applyRouteStubs(ft: Ft, routes: Array<[string, number, unknown]>): Promise<void> {
+export async function applyRouteStubs(
+  ft: Ft,
+  routes: Array<[string, number, unknown]>,
+): Promise<void> {
   await ft.addInitScript(fetchStubInitScript(routes));
 }
 
 /** `page.on('request')` replacement: record matching requests into a window array. */
-export function requestCaptureInitScript(matchSubstring: string, storeKey = '__capturedRequests'): string {
+export function requestCaptureInitScript(
+  matchSubstring: string,
+  storeKey = '__capturedRequests',
+): string {
   return `(function(){
     var key = ${JSON.stringify(storeKey)};
     window[key] = window[key] || [];
