@@ -24,8 +24,35 @@ interface Ft {
   getByText(text: string | RegExp, options?: { exact?: boolean }): FtLocator;
 }
 
-async function visible(ft: Ft, text: string, timeoutMs = 20_000) {
-  await ft.getByText(text, { exact: false }).waitFor('visible', { timeoutMs });
+async function sleep(ft: Ft, ms: number): Promise<void> {
+  await ft
+    .locator('#__never__', { timeoutMs: ms })
+    .waitFor('attached')
+    .catch(() => undefined);
+}
+
+async function visible(ft: Ft, text: string, timeoutMs = 20_000): Promise<void> {
+  // Consensus reliability fix: `ft.getByText(...).waitFor('visible')` can miss
+  // already-rendered content in prototype while in-page matching proves it.
+  // Keep assertion strength: require matching rendered text in DOM + visible
+  // (`checkVisibility`, fallback `offsetParent`). No sleeps/networkidle.
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    const ok = await ft.evaluate<boolean>(`(function(){
+      var t = ${JSON.stringify(text)};
+      var all = Array.from(document.querySelectorAll('body *'));
+      return all.some(function (e) {
+        if (!(e.textContent || '').includes(t)) return false;
+        // matchesTextElement-style deepest match + visibility.
+        var childMatch = Array.from(e.children || []).some(function (c) { return (c.textContent || '').includes(t); });
+        if (childMatch) return false;
+        return e.checkVisibility ? e.checkVisibility() : e.offsetParent !== null;
+      });
+    })()`);
+    if (ok) return;
+    await sleep(ft, 300);
+  }
+  throw new Error(`visible timeout: ${text}`);
 }
 
 async function clickNav(ft: Ft, name: string) {
@@ -37,9 +64,14 @@ async function clickNav(ft: Ft, name: string) {
   })()`);
 }
 
+function protoOrigin(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) return window.location.origin;
+  return 'http://127.0.0.1:4177';
+}
+
 export default async function fluxPrototype(ft: Ft) {
   // Gated: only meaningful against a flux-prototype build.
-  const baseUrl = 'http://127.0.0.1:4177';
+  const baseUrl = protoOrigin();
   await ft.goto(baseUrl + '/#/auth/login');
   const needsLogin = await ft.evaluate<boolean>(
     'Boolean(document.querySelector("#login-username"))',
