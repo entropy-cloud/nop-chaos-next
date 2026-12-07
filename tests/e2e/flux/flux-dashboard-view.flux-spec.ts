@@ -18,6 +18,16 @@ interface Ft {
   locator(selector: string, options?: { timeoutMs?: number }): FtLocator;
 }
 
+/**
+ * Browser emits `ResizeObserver loop completed with undelivered notifications`
+ * from flux renderer `ResizeObserver` callbacks under layout churn (no app-side
+ * `ResizeObserver` call site to patch in `apps/main`; chart renderers are inside
+ * `@nop-chaos/flux`). Known Chromium noise. **Narrow** scope: match only this
+ * exact message; real renderer `console.error` / uncaught errors still fail.
+ */
+export const ignoreConsoleErrors = (entry: { message: string }): boolean =>
+  entry.message.includes('ResizeObserver loop completed with undelivered notifications');
+
 async function clickSidebar(ft: Ft, label: string): Promise<void> {
   for (let i = 0; i < 60; i += 1) {
     const ok = await ft.evaluate<boolean>(`(function(){
