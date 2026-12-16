@@ -1,8 +1,9 @@
-// 开启 flux 严格校验模式：未知 schema 字段（如 tabs 而非 items）升级为 error 级 diagnostic；
-// __FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ 让诊断被收集到 runtime（SchemaRenderer 路径不 throw
-// 但 severity 已升级，console 可见）。
+// 开启 flux 严格校验模式：未知 schema 字段（如 tabs 而非 items）升级为 error 级 diagnostic，
+// console 可见。注意：绝不可设 __FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ = true —— SchemaRenderer
+// 在 strictMode && shouldFailOnSchemaDiagnostics() 时会把 error 级诊断直接转成编译失败
+// （compiledRoot 恒 null → 页面永久 "Schema is preparing."），而宿主页面 schema 允许存在
+// 宿主自有字段（collapsable/onEvent/mode 等），error 级诊断只上报不阻断渲染。
 (globalThis as unknown as Record<string, unknown>).__FLUX_STRICT_VALIDATION__ = true;
-(globalThis as unknown as Record<string, unknown>).__FLUX_FAIL_ON_SCHEMA_DIAGNOSTICS__ = true;
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';
