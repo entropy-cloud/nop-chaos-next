@@ -176,6 +176,30 @@ const driverEntry = resolve(driverDist, 'index.js');
 if (!existsSync(driverEntry)) die(`missing ${driverEntry}`);
 bundleEsm(driverEntry, resolve(testSupportOut, 'flux-test-driver.mjs'), { platform: 'browser' });
 
+// PREBUILT driver IIFE (globalName flux_test_driver) — injected as-is by the
+// runner (`--driver-bundle`), so a run does zero driver esbuild. Produced by
+// flux-test-driver's build (`build-iife.mjs`); fall back to bundling here if
+// the upstream package did not run that step yet.
+const driverIifeSrc = resolve(driverDist, 'index.iife.js');
+const driverIifeOut = resolve(testSupportOut, 'flux-test-driver.iife.js');
+if (existsSync(driverIifeSrc)) {
+  cpSync(driverIifeSrc, driverIifeOut);
+} else {
+  execFileSync(
+    esbuildBin,
+    [
+      driverEntry,
+      '--bundle',
+      '--format=iife',
+      '--global-name=flux_test_driver',
+      '--platform=browser',
+      '--target=chrome120',
+      `--outfile=${driverIifeOut}`,
+    ],
+    { stdio: 'inherit' },
+  );
+}
+
 // raw driver dist (for consumers that install it as a package)
 cpSync(driverDist, resolve(testSupportOut, 'flux-test-driver'), { recursive: true });
 cpSync(resolve(DRIVER_PKG, 'package.json'), resolve(testSupportOut, 'flux-test-driver/package.json'));
@@ -186,8 +210,12 @@ cpSync(serverDist, resolve(serverOut, 'dist'), { recursive: true });
 cpSync(resolve(SERVER_PKG, 'package.json'), resolve(serverOut, 'package.json'));
 
 // The runner resolves the in-page driver as `../../flux-test-driver/src/index.ts`
-// relative to its own dist dir. Mirror that layout so the packaged CLI can
-// bundle specs without the upstream workspace.
+// relative to its own dist dir for the spec-import alias (specs may
+// `import { expectNoPageErrors } from '@nop-chaos/flux-test-driver'`). Mirror
+// that layout so the packaged CLI can bundle specs without the upstream
+// workspace. NOTE: the driver CODE injected per run comes from the prebuilt
+// `test-support/flux-test-driver.iife.js` (`--driver-bundle`), not from these
+// sources — the sources are only here for the spec-import alias.
 const driverSibling = resolve(appDist, 'flux-test-driver');
 cpSync(resolve(DRIVER_PKG, 'src'), resolve(driverSibling, 'src'), {
   recursive: true,
