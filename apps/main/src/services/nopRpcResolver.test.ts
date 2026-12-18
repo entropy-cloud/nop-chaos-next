@@ -212,6 +212,32 @@ describe('@mutation save', () => {
     const res = result('@mutation:CustomOp__doSomething', { key: 'val' });
     expect(res.data).toEqual({ data: { key: 'val' } });
   });
+  it('keeps named URL params for unregistered mutations', () => {
+    const res = result('@mutation:CustomOp__doSomething?key=val');
+    expect(res.data).toEqual({ key: 'val' });
+  });
+  it('keeps registered CRUD args from URL', () => {
+    const res = result('@mutation:NopAuthRole__delete?id=r1');
+    expect(res.data).toEqual({ id: 'r1' });
+  });
+  it('@selection alone still wraps unregistered mutations', () => {
+    const res = result('@mutation:CustomOp__doSomething?@selection=id,name', { key: 'val' });
+    expect(res.data).toEqual({ data: { key: 'val' } });
+  });
+  it('named URL params are authoritative over dispatched scope', () => {
+    const res = result('@mutation:CustomOp__doSomething?key=url', {
+      id: 'row-1',
+      code: 'ROW-1',
+      key: 'body',
+      pagination: { page: 1 },
+      ids: ['a'],
+    });
+    expect(res.data).toEqual({ key: 'url' });
+  });
+  it('keeps explicit URL ids', () => {
+    const res = result('@mutation:CustomOp__doSomething?ids=1,2', { ids: ['a'] });
+    expect(res.data).toEqual({ ids: '1,2' });
+  });
   it('strips crud table selection (ids) leaked by includeScope:*', () => {
     // crud checkbox selection 写在 crud scope 的 ids 上，表单弹窗 submitAction
     // 默认 includeScope:'*' 会把它带进 save 提交体，后端按 unknown-prop 拒绝

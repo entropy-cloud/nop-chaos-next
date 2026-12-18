@@ -256,12 +256,7 @@ const operationRegistry: Record<string, OperationDef> = {
 // 也不无条件剥 page/perPage：crud 信封的分页只以 pagination/__autoPagination 形态出现
 // （见 flux crud-renderer-state buildEnvelope），裸 page 是 mall 等业务 API 的
 // 必填业务参数（ApiRequest 顶层分页字段），剥掉会导致 field-null-arg。
-const CRUD_ENVELOPE_KEYS: readonly string[] = [
-  'pagination',
-  'sort',
-  'filters',
-  'selection',
-];
+const CRUD_ENVELOPE_KEYS: readonly string[] = ['pagination', 'sort', 'filters', 'selection'];
 
 // crud 分页经宿主 api.params 合并后以裸 page/perPage 出现，仅与信封键共存时才是运行时残留；
 // 业务页面只发 page/pageSize 时不得剥离
@@ -388,9 +383,16 @@ export function resolveNopRpcUrl(
       // 注册的标准 CRUD 操作（含 deleted_findPage 这类 findPage 家族）：按
       // operationRegistry 只提交声明参数，crud 运行时信封随之被消化
       data = buildRpcParams(cleaned as Record<string, unknown>, operationName);
-      // @mutation 未注册操作：回退到 { data: ... }
       if (prefix === '@mutation' && !operationRegistry[getStdOpName(operationName)]) {
-        data = { data: cleaned };
+        const hasUrlParams = Object.keys(urlParams).length > 0;
+        if (hasUrlParams) {
+          // URL 命名参数是作者显式声明的操作参数（如 ?workOrderId=$id）。
+          // 行/表单 scope 会随派发透传大量实体字段（id、code、状态…），
+          // 后端按命名参数校验会逐一拒绝；因此只提交 URL 声明的参数。
+          data = { ...urlParams };
+        } else {
+          data = { data: cleaned };
+        }
       }
     } else {
       // /r/ 直发路径：过滤特殊键 + 剥离 crud 运行时信封，业务参数按名直传
