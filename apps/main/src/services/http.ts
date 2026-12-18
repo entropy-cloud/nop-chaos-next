@@ -171,6 +171,8 @@ interface NopRpcRequestOptions {
   headers?: Record<string, string>;
   signal?: AbortSignal;
   selection?: string;
+  explicitDataKeys?: string[];
+  scopeData?: unknown;
   responseType?: 'json' | 'blob' | 'text';
   downloadFileName?: string;
 }
@@ -203,7 +205,13 @@ export async function nopRpcRequest<T>(options: NopRpcRequestOptions): Promise<N
         : { ...effectiveParams };
   }
 
-  const resolution = resolveNopRpcUrl(options.url, mergedData, options.selection);
+  const resolution = resolveNopRpcUrl(
+    options.url,
+    mergedData,
+    options.selection,
+    options.explicitDataKeys,
+    options.scopeData,
+  );
   if (resolution) {
     // @query: / @mutation: URL 由 resolveNopRpcUrl 处理
     try {

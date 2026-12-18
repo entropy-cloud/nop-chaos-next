@@ -133,6 +133,7 @@ Flux 渲染引擎不走 GraphQL，所有 `@query:`/`@mutation:` 请求经 `nopRp
 
 - `@query:X__method` → `POST /r/X__method`，data 原样透传。
 - `@mutation:X__method` → `POST /r/X__method`：URL 带命名参数时仅提交这些命名参数（作者显式声明；派发 scope 透传的实体字段/信封不进入请求体）；无 URL 命名参数时 data 包装为 `{data: filteredData}`（过滤 `__`/`@`/`v_` 前缀字段，对齐后端 GenPage 产物语义）。
+- **URL scope 简写**：页面 URL 中 AMIS 时代的 `$name` / `$form.field` 在解析前按派发 scope 展开（未命中保留原文）；flux 原生 `${...}` 表达式不受影响。
 - **selection**：flux schema 用独立 `selection` 属性声明字段投影（不在 URL 路径）。`adapter.ts` fetcher 透传 `api.selection` 到 `nopRpcRequest`，最终经 `?@selection=` URL query param 传递（参数名和值都 `encodeURIComponent`）。URL 路径 `/sel` 形式仅作兼容兜底。
 
 ### 响应归一化（`NopRpcResponse`）

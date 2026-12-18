@@ -1,14 +1,25 @@
 import type { NopRpcResolution } from './nopRpcResolver';
 import { resolveNopRpcUrl } from './nopRpcResolver';
 
-function result(url: string, data?: unknown, selection?: string): NopRpcResolution {
-  const res = resolveNopRpcUrl(url, data ?? null, selection);
+function result(
+  url: string,
+  data?: unknown,
+  selection?: string,
+  explicitDataKeys?: string[],
+  scopeData?: unknown,
+): NopRpcResolution {
+  const res = resolveNopRpcUrl(url, data ?? null, selection, explicitDataKeys, scopeData);
   if (!res) throw new Error(`resolveNopRpcUrl returned null for: ${url}`);
   return res;
 }
 
 function r(url: string, data?: unknown, selection?: string): NopRpcResolution | null {
   return resolveNopRpcUrl(url, data ?? null, selection);
+}
+
+/** URL-param assertions isolated from dispatched-scope merging. */
+function urlOnly(url: string, data?: unknown): NopRpcResolution {
+  return result(url, data, undefined, []);
 }
 
 import { describe, expect, it } from 'vitest';
@@ -216,23 +227,107 @@ describe('@mutation save', () => {
     const res = result('@mutation:CustomOp__doSomething?key=val');
     expect(res.data).toEqual({ key: 'val' });
   });
+  it('expands legacy $name URL params from the dispatched scope', () => {
+    const res = urlOnly('@mutation:CustomOp__doSomething?workOrderId=$id', { id: '42' });
+    expect(res.data).toEqual({ workOrderId: '42' });
+  });
+  it('expands nested $form.field URL params', () => {
+    const res = urlOnly('@mutation:CustomOp__doSomething?key=$form.key', {
+      $form: { key: 'v' },
+    });
+    expect(res.data).toEqual({ key: 'v' });
+  });
+  it('prefers $form over form when both exist', () => {
+    const res = urlOnly('@mutation:CustomOp__doSomething?key=$form.key', {
+      $form: { key: 'from-dollar' },
+      form: { key: 'from-plain' },
+    });
+    expect(res.data).toEqual({ key: 'from-dollar' });
+  });
+  it('falls back to form when $form is absent', () => {
+    const res = urlOnly('@mutation:CustomOp__doSomething?key=$form.key', {
+      form: { key: 'from-plain' },
+    });
+    expect(res.data).toEqual({ key: 'from-plain' });
+  });
+  it('leaves unresolved $name placeholders untouched', () => {
+    const res = urlOnly('@mutation:CustomOp__doSomething?workOrderId=$missing', { id: '42' });
+    expect(res.data).toEqual({ workOrderId: '$missing' });
+  });
+  it('encodes injected values so &, + and % stay inside one param', () => {
+    const res = urlOnly('@mutation:CustomOp__doSomething?key=$id', { id: 'a&b+c%' });
+    expect(res.data).toEqual({ key: 'a&b+c%' });
+  });
+  it('does not rewrite flux ${...} expressions', () => {
+    const res = urlOnly('@mutation:CustomOp__doSomething?id=${id}', { id: '42' });
+    expect(res.data).toEqual({ id: '${id}' });
+  });
+  it('does not expand object values', () => {
+    const res = urlOnly('@mutation:CustomOp__doSomething?key=$obj', { obj: { a: 1 } });
+    expect(res.data).toEqual({ key: '$obj' });
+  });
+  it('joins array values with commas', () => {
+    const res = urlOnly('@mutation:CustomOp__doSomething?ids=$ids', { ids: [1, 2] });
+    expect(res.data).toEqual({ ids: '1,2' });
+  });
   it('keeps registered CRUD args from URL', () => {
     const res = result('@mutation:NopAuthRole__delete?id=r1');
     expect(res.data).toEqual({ id: 'r1' });
+  });
+  it('expands $name for @query too', () => {
+    const res = result('@query:NopAuthUser__get?id=$userId', { userId: 'u1' });
+    expect(res.data).toMatchObject({ id: 'u1' });
   });
   it('@selection alone still wraps unregistered mutations', () => {
     const res = result('@mutation:CustomOp__doSomething?@selection=id,name', { key: 'val' });
     expect(res.data).toEqual({ data: { key: 'val' } });
   });
-  it('named URL params are authoritative over dispatched scope', () => {
-    const res = result('@mutation:CustomOp__doSomething?key=url', {
-      id: 'row-1',
-      code: 'ROW-1',
-      key: 'body',
-      pagination: { page: 1 },
-      ids: ['a'],
-    });
+  it('named URL params exclude dispatched scope when no explicit data', () => {
+    const res = result(
+      '@mutation:CustomOp__doSomething?key=url',
+      { id: 'row-1', code: 'ROW-1', key: 'body', pagination: { page: 1 }, ids: ['a'] },
+      undefined,
+      [],
+    );
     expect(res.data).toEqual({ key: 'url' });
+  });
+  it('merges explicit data keys with URL params', () => {
+    const res = result(
+      '@mutation:ErpCsTicket__assign?ticketId=$id',
+      { id: '2', assignedToId: '9', code: 'TKT-2' },
+      undefined,
+      ['assignedToId'],
+    );
+    expect(res.data).toEqual({ ticketId: '2', assignedToId: '9' });
+  });
+  it('expands $name from the scope chain when the payload lacks the key', () => {
+    const res = result(
+      '@mutation:ErpCsTicket__assign?ticketId=$id',
+      { assignedToId: '9' },
+      undefined,
+      ['assignedToId'],
+      { id: '2' },
+    );
+    expect(res.data).toEqual({ ticketId: '2', assignedToId: '9' });
+  });
+  it('URL param wins over an explicit same-name key', () => {
+    const res = result('@mutation:CustomOp__doSomething?key=url', { key: 'body' }, undefined, [
+      'key',
+    ]);
+    expect(res.data).toEqual({ key: 'url' });
+  });
+  it('explicit empty object sends URL params only', () => {
+    const res = result('@mutation:CustomOp__doSomething?key=url', { key: 'body' }, undefined, []);
+    expect(res.data).toEqual({ key: 'url' });
+  });
+  it('undefined explicit keys keep the merged payload for compatibility', () => {
+    const res = result(
+      '@mutation:CustomOp__doSomething?key=url',
+      { other: 'x' },
+      undefined,
+      undefined,
+    );
+    expect(res.data).toEqual({ other: 'x', key: 'url' });
   });
   it('keeps explicit URL ids', () => {
     const res = result('@mutation:CustomOp__doSomething?ids=1,2', { ids: ['a'] });

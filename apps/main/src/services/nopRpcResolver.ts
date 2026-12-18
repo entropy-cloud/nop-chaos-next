@@ -315,6 +315,33 @@ function buildRpcParams(
 
 // ── URL 参数提取 ──
 
+// Nop 页面沿用 AMIS 时代的 `$name` / `$form.field` scope 简写（如
+// `@mutation:X__op?id=$id`）。flux 表达式使用 `${...}`，不会展开裸 `$name`；
+// 在解析 RPC URL 前按当前派发 scope 展开，未命中的占位符原样保留。
+function readScopePath(data: Record<string, unknown>, path: string): unknown {
+  let current: unknown = data;
+  for (const [index, segment] of path.split('.').entries()) {
+    if (current === null || typeof current !== 'object') return undefined;
+    const record = current as Record<string, unknown>;
+    // 派发 scope 的运行时状态以 `$` 前缀暴露（$form/$scope），页面占位符写
+    // `$form.key` 时正则捕获的是 `form.key`，首段需先试 `$form`。
+    const key = index === 0 && `$${segment}` in record ? `$${segment}` : segment;
+    current = record[key];
+  }
+  return current;
+}
+
+function expandDollarParams(rawUrl: string, rawData: unknown): string {
+  if (!isPlainObject(rawData)) return rawUrl;
+  return rawUrl.replace(/\$([A-Za-z_][A-Za-z0-9_.]*)/g, (match, path: string) => {
+    const value = readScopePath(rawData as Record<string, unknown>, path);
+    if (value === undefined || value === null) return match;
+    if (Array.isArray(value)) return encodeURIComponent(value.map(String).join(','));
+    if (typeof value === 'object') return match;
+    return encodeURIComponent(String(value));
+  });
+}
+
 function extractUrlParams(rawUrl: string): {
   params: Record<string, string>;
   selection: string | undefined;
@@ -358,16 +385,19 @@ export function resolveNopRpcUrl(
   rawUrl: string,
   rawData: unknown,
   selection?: string,
+  explicitDataKeys?: string[],
+  scopeData?: unknown,
 ): NopRpcResolution | null {
-  const nopMatch = rawUrl.match(/^@[a-zA-Z]+:([^/?]+)(?:\/([^?]+))?/);
-  const rpcMatch = !nopMatch ? rawUrl.match(/^\/r\/([A-Z][A-Za-z0-9_]+)(?:\?|$)/) : null;
+  const expandedUrl = expandDollarParams(rawUrl, scopeData ?? rawData);
+  const nopMatch = expandedUrl.match(/^@[a-zA-Z]+:([^/?]+)(?:\/([^?]+))?/);
+  const rpcMatch = !nopMatch ? expandedUrl.match(/^\/r\/([A-Z][A-Za-z0-9_]+)(?:\?|$)/) : null;
   if (!nopMatch && !rpcMatch) return null;
 
   const isQueryOrMutation = !!nopMatch;
-  const prefix = nopMatch ? rawUrl.substring(0, rawUrl.indexOf(':')) : undefined;
+  const prefix = nopMatch ? expandedUrl.substring(0, expandedUrl.indexOf(':')) : undefined;
   const operationName = nopMatch ? nopMatch[1] : rpcMatch![1];
   const urlSel = nopMatch ? nopMatch[2] : undefined;
-  const { params: urlParams, selection: urlSelection } = extractUrlParams(rawUrl);
+  const { params: urlParams, selection: urlSelection } = extractUrlParams(expandedUrl);
 
   // 合并 rawData 和 URL 查询参数
   let data = rawData;
@@ -387,9 +417,23 @@ export function resolveNopRpcUrl(
         const hasUrlParams = Object.keys(urlParams).length > 0;
         if (hasUrlParams) {
           // URL 命名参数是作者显式声明的操作参数（如 ?workOrderId=$id）。
-          // 行/表单 scope 会随派发透传大量实体字段（id、code、状态…），
-          // 后端按命名参数校验会逐一拒绝；因此只提交 URL 声明的参数。
-          data = { ...urlParams };
+          // 行内动作会把整个派发 scope 并入 data，后端按命名参数校验会逐一
+          // 拒绝；但表单提交的显式 data（如 assignedToId）必须保留。
+          // explicitDataKeys 由 flux 请求准备层携带：
+          //   []        = 无显式 data → 只发 URL 参数
+          //   ['a','b'] = 显式 data 的键 → URL 参数 + 这些键（URL 优先）
+          //   undefined = 显式 data 为非对象表达式 → 保留合并载荷（兼容）
+          const payload: Record<string, unknown> = { ...urlParams };
+          if (explicitDataKeys === undefined) {
+            Object.assign(payload, cleaned as Record<string, unknown>, urlParams);
+          } else {
+            for (const key of explicitDataKeys) {
+              if (!(key in urlParams) && key in (cleaned as Record<string, unknown>)) {
+                payload[key] = (cleaned as Record<string, unknown>)[key];
+              }
+            }
+          }
+          data = payload;
         } else {
           data = { data: cleaned };
         }

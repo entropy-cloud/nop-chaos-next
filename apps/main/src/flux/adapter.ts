@@ -415,6 +415,10 @@ export function createMainFluxEnv({ navigate }: CreateMainFluxEnvOptions): FluxR
         data: api.data,
         headers: api.headers,
         selection: api.selection || undefined,
+        explicitDataKeys: Array.isArray(api.explicitDataKeys)
+          ? api.explicitDataKeys.filter((key): key is string => typeof key === 'string')
+          : undefined,
+        scopeData: ctx.scope.readVisible(),
         responseType: api.responseType,
         downloadFileName: api.downloadFileName,
       });
