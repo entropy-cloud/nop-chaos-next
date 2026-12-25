@@ -43,6 +43,9 @@ This `docs/` tree is the durable memory and routing surface for `nop-chaos-next`
 - `docs/plans/` - execution plans with closure criteria
 - `docs/logs/` - dated implementation memory
 - `docs/bugs/` - non-obvious regression and root-cause history
+- `docs/issues/` - unresolved-issue intake, one `ISS-NNNN-<slug>.md` per problem (`docs/age-guides/issue-writing.md`; on demand)
+- `docs/registries/` - manually maintained machine-readable authoritative registries with schema + validator (on demand)
+- `docs/generated/` - derived read-only indexes/reports, regenerable, never hand-edited (on demand)
 - `docs/testing/` - manual/exploratory testing notes and guides
 - `docs/examples/` - how-to and example docs
 - `docs/input/` - raw external input material
@@ -225,3 +228,5 @@ External reference material and design inputs.
 - **Extension system**: `design/extension-system.md`, `examples/extension-generator.md`
 - **Styling**: `references/style-interaction-guidelines.md`, `design/styling-system-specification.md`
 - **Manual diagnosis and test issues**: `testing/index.md`
+
+- `docs/handbook/` - project-authored internal engineering handbook/runbooks/walkthroughs/tutorials (on demand)

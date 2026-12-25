@@ -21,7 +21,7 @@ Skip a formal plan for low-risk edits: copy changes, small styling fixes, test-o
 
 Both ends are bounded:
 
-- **Too much**: more than 6 phases means the plan cannot be drafted, reviewed, and closed in one pass. Move the remainder into a successor plan via `## Deferred But Adjudicated` with a `Next plan:` pointer — and record on the roadmap that the work item needs splitting (one work item must never be spread across multiple plans; split the work item instead, see `docs/age-guides/roadmap-authoring.md`).
+- **Too much**: more than 6 phases means the plan cannot be drafted, reviewed, and closed in one pass. Move the remainder into a successor plan via `## Deferred But Adjudicated` with a `Next plan:` pointer — and record on the roadmap that the work item needs splitting (one work item must never be spread across multiple plans; split the work item instead, see `docs/age-guides/roadmap-authoring.md`). The successor plan then maps to the **split successor work item**, never to the original one.
 - **Too little**: a plan must carry at least one independently verifiable result. Bundle trivial edits into the next plan of the same roadmap instead of minting single-item plans.
 - **One plan, one result surface**: if the plan needs multiple independent closure criteria sets, it is too wide — split it. A multi-module change sharing one behavioral contract is still one result surface; do not over-split.
 
@@ -101,6 +101,8 @@ verify: [test]
 
 ## Phase 2 — <name>
 
+## Execution
+
 ## Draft Review Record
 
 ## Closure Findings
@@ -117,6 +119,7 @@ verify: [test]
 - `## Phase <n>` sections are the execution checklist: column-0 checkboxes only, each item typed `Fix | Add | Decision | Proof | Follow-up`, with per-item `Skill:` lines where a reusable skill matters.
 - `## Draft Review Record` / `## Verification` / `## Closure` are **append-only** receipt regions.
 - `## Closure Findings` is an optional counting domain for audit-rejection rework items.
+- `## Execution` is a required receipt region: it records `- Executor: <actual-session-id>` from the coordinator's dispatch — consumer delivery fails without it (`consumer-ledger.mjs` gates closure on a known executor).
 - Checkboxes live only at column 0 inside `## Phase <n>` and `## Closure Findings`. A column-0 checkbox anywhere else is a structural error. Code fences never count.
 
 ### Receipt Lines (must not be mixed)
@@ -136,7 +139,7 @@ Receipt-line pitfalls (each of these has actually caused a rejected delivery; `p
 
 1. **The receipt id must be the last token of its line, preceded by a space.** Annotations go on a separate continuation line, never after the id, and never between `共识`/`accepted` and the id without a space.
 2. **The review verdict is a single bare token** — one of `pass` / `passes draft review` / `approved` / `accepted` (lowercase, exact). `pass（附注…）` is parsed as a non-token verdict and reads as rejection. Put commentary on the next line.
-3. **A receipt line is only exempt from the payload digest if it is one physical line** starting with `- dispatch …` / `- accepted …` / `- rejected …` / `- pass …` / `- payload …`. A wrapped continuation line carrying `payload=<hash>` is ordinary prose — it re-introduces the digest's own hash and makes the snapshot never converge. Keep the accepted conclusion (including its `payload=` suffix) on one line.
+3. **A receipt line is exempt from the payload digest only when it starts with `- dispatch …` / `- accepted …` / `- rejected …` / `- pass …` / `- payload …`** in its expected section. Its indented continuation lines are exempt too (the exemption ends at the next blank line, section header or code fence), and any `payload=<hash>` value is normalized wherever it appears, so wrapping cannot break digest convergence. The receipt _grammar_ still requires one physical line (`plan-status --check` parses the id/conclusion at end of line): keep the accepted conclusion, including its `payload=` suffix, on one line, and put commentary on its own line.
 4. **Run `node tools/plan-status.mjs --check <plan>` after every receipt edit**, before attempting delivery.
 
 ## Minimum Rules
@@ -197,7 +200,8 @@ Terminal states (`cancelled | superseded | deferred`) never revive; restarting =
 5. The closure audit is independent (subagent/human ≠ executor); its receipt is the machine-checked evidence.
 6. If independent acceptance is unavailable, leave closure open; cold replay does not substitute for it.
 7. Full closure (multi-session/multi-module/high-risk): re-read the entire plan from the top.
-8. On pass, tick the roadmap work-item checkbox (the only roadmap write).
+8. **Record-note evaluation** (mandatory step, same standing as the closure audit): decide, for this task separately, whether (a) a **bug note** in `docs/bugs/` is warranted (a live product defect worth a root-cause record), and (b) a **lesson** in `docs/lessons/` is warranted (a durable cross-session practice rule — distinct from a bug note: a lesson needs no live defect; it records what a future session must do differently). Signal questions: non-obvious root cause, tooling/gate blind spot, API-semantics correction, practice change, or a defect caught despite green gates. How to write each: follow `docs/age-guides/bug-fix-note.md` / `docs/age-guides/lesson-writing.md` at writing time — this step only decides whether to write. "No note" is a valid outcome but must be a considered one — record the assessment (even when negative) in the closure entry of `docs/logs/`.
+9. On pass, **the coordinator** ticks the roadmap work-item checkbox (the only roadmap write; who holds the pen and where the tick lands — worktree placement (a)/(b), fast-mode coordinator-side ticks — are owned by `roadmap-goal-execution.md` and `parallel-roadmap-execution.md`).
 
 ## Template
 
@@ -256,6 +260,10 @@ Exit Criteria:
 
 <...>
 
+## Execution
+
+- Executor: <actual-session-id>
+
 ## Draft Review Record
 
 ## Verification
@@ -272,20 +280,3 @@ Exit Criteria:
 ```
 
 `## Verification` and `## Closure` start empty and are append-only. No `## Closure Gates` section, no per-Phase status lines, no legacy `> Plan Status:` headers.
-
-## Local Additions (nop-chaos-next)
-
-Project-specific hardening on top of the rules above:
-
-1. **Textual consistency before `completed`.** Before marking a plan closed, verify these five surfaces agree: plan-level status, each slice status, each slice exit criteria, closure gates, and the matching `docs/logs/` entry. Any one still showing unfinished blocks closure.
-2. **Contract surface ≠ contract semantics.** Distinguish "the interface/type/method now exists" from "its semantics fully landed with focused tests". The former cannot substitute for the latter.
-3. **`docs/design/` describes only the latest state.** Final decision, reasons, rejected alternatives. No evolution narrative, no "Proposed vs Current" sections; a doc still carrying those is draft and must be rewritten once its implementation lands.
-
-### Receipt-line pitfalls (delivery hardening)
-
-Each of these has actually caused a rejected delivery; check them before a plan is accepted:
-
-1. **The receipt id must be the last token of its line, preceded by a space.** Annotations go on a separate continuation line, never after the id, and never between `共识`/`accepted` and the id without a space.
-2. **The review verdict is a single bare token** — one of `pass` / `passes draft review` / `approved` / `accepted` (lowercase, exact). `pass（附注…）` is parsed as a non-token verdict and reads as rejection. Put commentary on the next line.
-3. **A receipt line is only exempt from the payload digest if it is one physical line.** A wrapped continuation line carrying `payload=<hash>` is ordinary prose — it re-introduces the digest's own hash and makes any snapshot/fixed-point check fail. Keep the accepted conclusion (including its `payload=` suffix) on one line.
-4. **Re-run the local plan/status checker after every receipt edit** before attempting delivery.

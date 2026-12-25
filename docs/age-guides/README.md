@@ -1,36 +1,30 @@
-# Guides Index (link hub)
+# AGE Guides Index
 
-AGE 方法论 guides（模板分发，命名 `<artifact>-<activity>`）在本目录；项目本地 guides 留在 canonical 位置，这里只路由。新增 guide 须同步本表与 AGENTS.md 任务行。
+All **AGE workflow and record-format guides** live here. They are the normative method for running the AGE loop (roadmap → plan → execution → review/audit → written records); they are project-independent and carry no history.
 
-## AGE workflow guides（本目录，模板分发）
+Project technical standards and owner docs live under `docs/architecture/` — the template baseline puts `coding-conventions.md` there, and consumer projects add their language guides and package/naming standards there too.
 
-- Doc organization / naming / normative-vs-timeliness: `doc-organization.md`
-- Roadmap authoring: `roadmap-authoring.md`
-- Roadmap-goal execution / one accepted plan, one commit: `roadmap-goal-execution.md`
-  | run roadmap execution in explicit fast/parallel mode | `parallel-roadmap-execution.md` (+ `roadmap-goal-execution.md`) |
-- Plan authoring and execution: `plan-authoring-and-execution.md`（含本项目 Local Additions：五处一致性、contract surface≠semantics、design 只写最新态、回执行陷阱）
-- Audit execution: `audit-execution.md`
-- Change handoff checklist: `change-handoff-checklist.md`
-- Doc maintenance checklist: `doc-maintenance-checklist.md`
-- Input processing · Requirements synthesis: `input-processing.md` · `requirements-synthesis.md`
-- Bug fix note: `bug-fix-note.md`
-- Dated records: `log-writing.md` · `testing-note.md` · `discussion-writing.md`
-- Coding conventions: `coding-conventions.md`
-- Default end-to-end dev workflow: `application-development-workflow.md`
+Before doing any of the following, read the matching guide first — `AGENTS.md` Task Routing points here.
 
-## Project local guides（canonical 在各自目录）
+| You are about to...                                      | Read                                                            |
+| -------------------------------------------------------- | --------------------------------------------------------------- |
+| place/names any document, or wonder where a file belongs | `doc-organization.md`                                           |
+| write or update a roadmap                                | `roadmap-authoring.md`                                          |
+| execute requirement → roadmap → goal-directed delivery   | `roadmap-goal-execution.md`                                     |
+| run roadmap execution in explicit fast/parallel mode     | `parallel-roadmap-execution.md` (+ `roadmap-goal-execution.md`) |
+| write, execute, review, or close a plan                  | `plan-authoring-and-execution.md`                               |
+| run a document audit, draft review, or closure audit     | `audit-execution.md`                                            |
+| hand off a non-trivial change (pre-flight self-check)    | `change-handoff-checklist.md`                                   |
+| after a change lands, sync repo memory                   | `doc-maintenance-checklist.md`                                  |
+| synthesize requirements from raw input                   | `requirements-synthesis.md` (+ `input-processing.md`)           |
+| record a requirement clarification discussion            | `discussion-writing.md`                                         |
+| write a bug-fix note                                     | `bug-fix-writing.md`                                            |
+| record or triage an unresolved issue                     | `issue-writing.md`                                              |
+| distill a durable lesson                                 | `lesson-writing.md`                                             |
+| write the daily dev log                                  | `log-writing.md`                                                |
+| record manual/exploratory testing                        | `testing-writing.md`                                            |
+| follow the default development workflow end to end       | `application-development-workflow.md`                           |
 
-- Bug fix note writing (local conventions): `docs/bugs/00-bug-fix-note-writing-guide.md`
-- Testing issue writing: `docs/testing/00-testing-issue-writing-guide.md`
-- Build guide: `docs/references/build-guide.md`
-- Style/interaction guidelines: `docs/references/style-interaction-guidelines.md`
-- Flux sync spec: `docs/references/flux-sync-spec.md`
-- Extension development: `docs/design/extension-development-guide.md`
-- E2E developer guide: `docs/testing/01-e2e-developer-guide.md`
-- Cross-project E2E debugging: `docs/testing/02-cross-project-e2e-debugging.md`
-- Usage examples: `docs/examples/extension-generator.md`
+## Adding A Guide
 
-## Reusable prompts
-
-- Prompt matrix: `docs/skills/README.md`
-- Operational skills: `.agents/skills/`（nop-git · nop-grillme）
+New AGE guides follow the same rules as any normative doc: stable name, present tense, no changelog. Add the row here and (if task-relevant) a row in `AGENTS.md` Task Routing in the same change. If the document is instead a project technical rule, it belongs under `docs/architecture/`.
