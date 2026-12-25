@@ -21,7 +21,7 @@ Skip a formal plan for low-risk edits: copy changes, small styling fixes, test-o
 
 Both ends are bounded:
 
-- **Too much**: more than 6 phases means the plan cannot be drafted, reviewed, and closed in one pass. Move the remainder into a successor plan via `## Deferred But Adjudicated` with a `Next plan:` pointer — and record on the roadmap that the work item needs splitting (one work item must never be spread across multiple plans; split the work item instead, see `docs/guides/roadmap-authoring.md`).
+- **Too much**: more than 6 phases means the plan cannot be drafted, reviewed, and closed in one pass. Move the remainder into a successor plan via `## Deferred But Adjudicated` with a `Next plan:` pointer — and record on the roadmap that the work item needs splitting (one work item must never be spread across multiple plans; split the work item instead, see `docs/age-guides/roadmap-authoring.md`).
 - **Too little**: a plan must carry at least one independently verifiable result. Bundle trivial edits into the next plan of the same roadmap instead of minting single-item plans.
 - **One plan, one result surface**: if the plan needs multiple independent closure criteria sets, it is too wide — split it. A multi-module change sharing one behavioral contract is still one result surface; do not over-split.
 
@@ -58,15 +58,15 @@ The standalone `tools/plan-status.mjs --check <plan>` is the single mechanical f
 
 Format subset (hard boundary): flat scalar keys plus single-level flow arrays; single-line quoted strings or bare words; no block scalars, nested objects, anchors, or duplicate keys.
 
-| Field | Type | Writer | Rules |
-| --- | --- | --- | --- |
-| `status` | `draft \| active \| held \| cancelled \| superseded \| deferred` | per transitions | required; `completed` is derived and must never be written |
-| `mission` | non-empty string | drafter | required; roadmap slug, or `standalone` for a local consumer task |
-| `work-item` | non-empty string | drafter | required; roadmap label `M<n>-WI<a>`, or `local:<task-id>` for standalone use |
-| `group` | string | drafter | optional review-batch id; omit for independent plans |
-| `failures` | non-negative int | supervisor | optional; attribution only |
-| `verify` | flow array of command keys | drafter | explicit nonempty keys for consumer delivery; bind each to real commands in prerequisites/context (engine defaults are not consumer proof) |
-| `hold` | string | reviewer | required while `status: held`, forbidden otherwise |
+| Field       | Type                                                             | Writer          | Rules                                                                                                                                      |
+| ----------- | ---------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `status`    | `draft \| active \| held \| cancelled \| superseded \| deferred` | per transitions | required; `completed` is derived and must never be written                                                                                 |
+| `mission`   | non-empty string                                                 | drafter         | required; roadmap slug, or `standalone` for a local consumer task                                                                          |
+| `work-item` | non-empty string                                                 | drafter         | required; roadmap label `M<n>-WI<a>`, or `local:<task-id>` for standalone use                                                              |
+| `group`     | string                                                           | drafter         | optional review-batch id; omit for independent plans                                                                                       |
+| `failures`  | non-negative int                                                 | supervisor      | optional; attribution only                                                                                                                 |
+| `verify`    | flow array of command keys                                       | drafter         | explicit nonempty keys for consumer delivery; bind each to real commands in prerequisites/context (engine defaults are not consumer proof) |
+| `hold`      | string                                                           | reviewer        | required while `status: held`, forbidden otherwise                                                                                         |
 
 Example:
 
@@ -88,16 +88,27 @@ verify: [test]
 > Related: <related plans, optional>
 
 ## Current Baseline
+
 ## Goals
+
 ## Non-Goals
+
 ## Task Route
+
 ## Infrastructure And Config Prereqs
+
 ## Phase 1 — <name>
+
 ## Phase 2 — <name>
+
 ## Draft Review Record
+
 ## Closure Findings
+
 ## Verification
+
 ## Closure
+
 ## Deferred But Adjudicated
 ```
 
@@ -110,11 +121,11 @@ verify: [test]
 
 ### Receipt Lines (must not be mixed)
 
-| Context | Line form |
-| --- | --- |
-| plan `## Closure` | `- accepted #<id>: conclusion and evidence` (no `findings=`) |
-| roadmap `## Deep Audit Record` | `- accepted #<id> findings=none\|items: conclusion` (`findings=` required) |
-| plan `## Draft Review Record` | `- <date>：iteration <n>，共识 <verdict> #<id>` (`共识` is a pinned grammar token — do not translate) |
+| Context                        | Line form                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| plan `## Closure`              | `- accepted #<id>: conclusion and evidence` (no `findings=`)                                          |
+| roadmap `## Deep Audit Record` | `- accepted #<id> findings=none\|items: conclusion` (`findings=` required)                            |
+| plan `## Draft Review Record`  | `- <date>：iteration <n>，共识 <verdict> #<id>` (`共识` is a pinned grammar token — do not translate) |
 
 - Dispatch lines: `- dispatch (review|audit) #<id> to <sessionId>`, written before dispatch.
 - ids: `#review-<runId>-<plan>-<iter>-<nonce8>` / `#audit-<runId>-<plan>-<round>-<nonce8>`; `<plan>` is the filename stem; `<nonce8>` is 8 hex chars.
@@ -175,7 +186,7 @@ Terminal states (`cancelled | superseded | deferred`) never revive; restarting =
 4. If a slice changes the live baseline or public contract, its exit criteria include the doc-update step — or state `No owner-doc update required` explicitly.
 5. Do not mark complete because the signature exists; verify behavior, error handling, coverage.
 6. Uncompletable items move to `Deferred But Adjudicated` with classification — never left fuzzy-unchecked.
-7. Keep `docs/logs/` in sync with the decision/adjustment policy (`docs/guides/log-writing.md`): user rulings, major AI decisions, and repeats/oscillations get log entries; **plan progress and verification detail stay in the plan** and are not restated in the log. One aggregate closure entry when phases share one feature/sprint; per-day entries when phases span days or a distinct decision lands.
+7. Keep `docs/logs/` in sync with the decision/adjustment policy (`docs/age-guides/log-writing.md`): user rulings, major AI decisions, and repeats/oscillations get log entries; **plan progress and verification detail stay in the plan** and are not restated in the log. One aggregate closure entry when phases share one feature/sprint; per-day entries when phases span days or a distinct decision lands.
 
 ## When Closing
 

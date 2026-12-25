@@ -19,21 +19,21 @@ This `docs/` tree is the durable memory and routing surface for `nop-chaos-next`
 
 ## Read This First
 
-| If you need to...                                 | Read this first                                       | Then read                                                                    |
-| ------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Understand document ownership and precedence      | `docs/source-of-truth-and-precedence.md`              | the relevant owner doc                                                       |
-| Understand the current stable project baseline    | `docs/design/index.md`                                | the relevant file in `docs/design/`                                          |
-| Analyze dependency or bundle issues               | `docs/skills/README.md`                               | `docs/skills/main-bundle-dependency-governance.md`, then the related scripts |
-| Start or review non-trivial execution             | `docs/guides/plan-authoring-and-execution.md` | the active plan and latest log entry                                         |
-| Deliver an accepted plan                          | `docs/guides/roadmap-goal-execution.md`       | roadmap + `tools/commit-plan.mjs`                                            |
-| Run that loop in explicit fast/parallel mode | `docs/guides/parallel-roadmap-execution.md` |
-| Review recent implementation history              | `docs/logs/index.md`                                  | the latest dated log file                                                    |
-| Develop or debug an extension without host source | `docs/design/extension-development-guide.md`          | `docs/design/extension-system.md`, `packages/extension-dev/README.md`        |
-| Look up a past subtle regression                  | `docs/bugs/00-bug-fix-note-writing-guide.md`          | the relevant file in `docs/bugs/`                                            |
-| Check build and setup workflow                    | `docs/references/build-guide.md`                      | the relevant design/spec file                                                |
-| Record or review testing notes                    | `docs/testing/index.md`                               | the relevant dated testing note                                              |
+| If you need to...                                 | Read this first                                   | Then read                                                                    |
+| ------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Understand document ownership and precedence      | `docs/source-of-truth-and-precedence.md`          | the relevant owner doc                                                       |
+| Understand the current stable project baseline    | `docs/design/index.md`                            | the relevant file in `docs/design/`                                          |
+| Analyze dependency or bundle issues               | `docs/skills/README.md`                           | `docs/skills/main-bundle-dependency-governance.md`, then the related scripts |
+| Start or review non-trivial execution             | `docs/age-guides/plan-authoring-and-execution.md` | the active plan and latest log entry                                         |
+| Deliver an accepted plan                          | `docs/age-guides/roadmap-goal-execution.md`       | roadmap + `tools/commit-plan.mjs`                                            |
+| Run that loop in explicit fast/parallel mode      | `docs/age-guides/parallel-roadmap-execution.md`   |
+| Review recent implementation history              | `docs/logs/index.md`                              | the latest dated log file                                                    |
+| Develop or debug an extension without host source | `docs/design/extension-development-guide.md`      | `docs/design/extension-system.md`, `packages/extension-dev/README.md`        |
+| Look up a past subtle regression                  | `docs/bugs/00-bug-fix-note-writing-guide.md`      | the relevant file in `docs/bugs/`                                            |
+| Check build and setup workflow                    | `docs/references/build-guide.md`                  | the relevant design/spec file                                                |
+| Record or review testing notes                    | `docs/testing/index.md`                           | the relevant dated testing note                                              |
 
-| Find or list how-to guides | `docs/guides/README.md` | canonical guide files stay in their owning directories |
+| Find or list how-to guides | `docs/age-guides/README.md` | canonical guide files stay in their owning directories |
 
 ## Directory Roles
 
@@ -180,7 +180,7 @@ Execution plans with status tracking.
 
 | Document                                                                                                                   | Description                                                             |
 | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [Plan authoring and execution](./guides/plan-authoring-and-execution.md)                               | Plan writing guide                                                      |
+| [Plan authoring and execution](./age-guides/plan-authoring-and-execution.md)                                               | Plan writing guide                                                      |
 | [05-deep-audit-fix-plan.md](./plans/05-deep-audit-fix-plan.md)                                                             | Deep-audit fix plan                                                     |
 | [06-accessibility-and-i18n-contract-plan.md](./plans/06-accessibility-and-i18n-contract-plan.md)                           | Accessibility and i18n contract plan                                    |
 | [07-demo-reference-surface-plan.md](./plans/07-demo-reference-surface-plan.md)                                             | Demo reference surface plan                                             |

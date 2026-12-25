@@ -6,7 +6,7 @@
 - This repo is a PNPM workspace monorepo.
 - Primary host app: `apps/main`.
 - Shared packages: `packages/shared`, `packages/core`, `flux-lib/ui` (the `@nop-chaos/ui` package; `packages/ui/` is a README-only pointer).
-- 工作流采用 Attractor-Guided Engineering：roadmap → plan → 独立执行 → 独立审计 → 一计划一提交（见 `docs/guides/roadmap-goal-execution.md`）。
+- 工作流采用 Attractor-Guided Engineering：roadmap → plan → 独立执行 → 独立审计 → 一计划一提交（见 `docs/age-guides/roadmap-goal-execution.md`）。
 
 ### Extension Project Boundary
 
@@ -163,41 +163,41 @@
 
 ## Documentation Map
 
-| Path | Owns |
-| --- | --- |
-| `docs/index.md` | authoritative docs navigation baseline |
-| `docs/guides/` | all how-to guides（方法论规范文档，现行时态） |
-| `docs/source-of-truth-and-precedence.md` · `docs/design/` | authority rules · stable target state and extension design |
-| `docs/skills/` · `.agents/skills/` | prompt accumulation · operational skills (nop-git, nop-grillme) |
-| `docs/testing/` | E2E developer guide · cross-project E2E debugging · testing notes |
-| `docs/references/` · `docs/examples/` | build/flux-sync/style guides · copyable skeletons |
-| `docs/roadmaps/` · `docs/plans/<roadmap-slug>/` · `docs/backlog/` | milestones + work-item checkboxes · execution plans isolated per roadmap · e2e-upgrade roadmap |
-| `docs/bugs/` · `docs/audits/` · `docs/analysis/` · `docs/context/` · `docs/input/` · `docs/logs/{year}/` | regressions · audits · tradeoffs · context · raw input · append-only dev log |
-| `../nop-chaos-flux/flux-guide/` | external flux authority |
+| Path                                                                                                     | Owns                                                                                           |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `docs/index.md`                                                                                          | authoritative docs navigation baseline                                                         |
+| `docs/age-guides/`                                                                                       | all how-to guides（方法论规范文档，现行时态）                                                  |
+| `docs/source-of-truth-and-precedence.md` · `docs/design/`                                                | authority rules · stable target state and extension design                                     |
+| `docs/skills/` · `.agents/skills/`                                                                       | prompt accumulation · operational skills (nop-git, nop-grillme)                                |
+| `docs/testing/`                                                                                          | E2E developer guide · cross-project E2E debugging · testing notes                              |
+| `docs/references/` · `docs/examples/`                                                                    | build/flux-sync/style guides · copyable skeletons                                              |
+| `docs/roadmaps/` · `docs/plans/<roadmap-slug>/` · `docs/backlog/`                                        | milestones + work-item checkboxes · execution plans isolated per roadmap · e2e-upgrade roadmap |
+| `docs/bugs/` · `docs/audits/` · `docs/analysis/` · `docs/context/` · `docs/input/` · `docs/logs/{year}/` | regressions · audits · tradeoffs · context · raw input · append-only dev log                   |
+| `../nop-chaos-flux/flux-guide/`                                                                          | external flux authority                                                                        |
 
 ## Task Routing
 
 Classify the task before acting; then read the matching guide/owner doc first.
 
-| You are about to... | Read first |
-| --- | --- |
-| place or name any document | `docs/guides/doc-organization.md` |
-| plan or choose the next work | `docs/guides/roadmap-authoring.md` + `docs/backlog/e2e-upgrade-roadmap.md` |
-| write/execute/review/close a plan | `docs/guides/plan-authoring-and-execution.md` |
-| deliver an accepted plan / coordinate roadmap-goal execution | `docs/guides/roadmap-goal-execution.md` |
-| run roadmap execution in explicit fast/parallel mode | `docs/guides/parallel-roadmap-execution.md` + `docs/guides/roadmap-goal-execution.md` |
-| run any audit or review | `docs/guides/audit-execution.md` + `docs/skills/README.md` |
-| clarify a fuzzy requirement | `.agents/skills/nop-grillme/SKILL.md` |
-| commit, rebase, search history | `.agents/skills/nop-git/SKILL.md` |
-| fix a non-obvious bug | `docs/guides/bug-fix-note.md` · `docs/bugs/00-bug-fix-note-writing-guide.md` |
-| cross-project E2E debugging | `docs/testing/02-cross-project-e2e-debugging.md` · `../nop-entropy/docs-for-ai/00-required-reading-e2e-testing.md` · `../nop-entropy/docs-for-ai/02-core-guides/e2e-testing-troubleshooting.md` |
-| develop or debug an extension | `docs/design/extension-development-guide.md` · `docs/design/extension-system.md` · `packages/extension-dev/README.md` |
-| work with Flux components | `../nop-chaos-flux/flux-guide/README.md` |
-| build or set up | `docs/references/build-guide.md` |
-| write a dated record: log · testing · discussion | `docs/guides/log-writing.md` · `docs/guides/testing-note.md` · `docs/guides/discussion-writing.md` |
-| check which docs to update after a change | `docs/guides/doc-maintenance-checklist.md` |
-| understand doc ownership | `docs/source-of-truth-and-precedence.md` |
-| find a how-to guide | `docs/guides/README.md` |
+| You are about to...                                          | Read first                                                                                                                                                                                      |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| place or name any document                                   | `docs/age-guides/doc-organization.md`                                                                                                                                                           |
+| plan or choose the next work                                 | `docs/age-guides/roadmap-authoring.md` + `docs/backlog/e2e-upgrade-roadmap.md`                                                                                                                  |
+| write/execute/review/close a plan                            | `docs/age-guides/plan-authoring-and-execution.md`                                                                                                                                               |
+| deliver an accepted plan / coordinate roadmap-goal execution | `docs/age-guides/roadmap-goal-execution.md`                                                                                                                                                     |
+| run roadmap execution in explicit fast/parallel mode         | `docs/age-guides/parallel-roadmap-execution.md` + `docs/age-guides/roadmap-goal-execution.md`                                                                                                   |
+| run any audit or review                                      | `docs/age-guides/audit-execution.md` + `docs/skills/README.md`                                                                                                                                  |
+| clarify a fuzzy requirement                                  | `.agents/skills/nop-grillme/SKILL.md`                                                                                                                                                           |
+| commit, rebase, search history                               | `.agents/skills/nop-git/SKILL.md`                                                                                                                                                               |
+| fix a non-obvious bug                                        | `docs/age-guides/bug-fix-note.md` · `docs/bugs/00-bug-fix-note-writing-guide.md`                                                                                                                |
+| cross-project E2E debugging                                  | `docs/testing/02-cross-project-e2e-debugging.md` · `../nop-entropy/docs-for-ai/00-required-reading-e2e-testing.md` · `../nop-entropy/docs-for-ai/02-core-guides/e2e-testing-troubleshooting.md` |
+| develop or debug an extension                                | `docs/design/extension-development-guide.md` · `docs/design/extension-system.md` · `packages/extension-dev/README.md`                                                                           |
+| work with Flux components                                    | `../nop-chaos-flux/flux-guide/README.md`                                                                                                                                                        |
+| build or set up                                              | `docs/references/build-guide.md`                                                                                                                                                                |
+| write a dated record: log · testing · discussion             | `docs/age-guides/log-writing.md` · `docs/age-guides/testing-note.md` · `docs/age-guides/discussion-writing.md`                                                                                  |
+| check which docs to update after a change                    | `docs/age-guides/doc-maintenance-checklist.md`                                                                                                                                                  |
+| understand doc ownership                                     | `docs/source-of-truth-and-precedence.md`                                                                                                                                                        |
+| find a how-to guide                                          | `docs/age-guides/README.md`                                                                                                                                                                     |
 
 ## Hard Rules
 
@@ -211,7 +211,7 @@ Classify the task before acting; then read the matching guide/owner doc first.
 8. **Verification is real.** 未实际运行不得报告绿色；局部通过必须标注 scoped。
 9. **Lessons promote**: repeated error → lesson → prompt → check script.
 10. **Archive is a human decision.**
-11. **One accepted plan, one commit.** 交付遵循 `docs/guides/roadmap-goal-execution.md`（快照 → fixed-point → `AGE-Plan:` trailer）。
+11. **One accepted plan, one commit.** 交付遵循 `docs/age-guides/roadmap-goal-execution.md`（快照 → fixed-point → `AGE-Plan:` trailer）。
 
 ## Docs Maintenance
 
@@ -239,7 +239,7 @@ After completing any significant **CODE CHANGE**, you MUST:
 
 ### Plan Authoring And Execution
 
-When creating, revising, executing, or auditing a file under `docs/plans/`, you MUST read `docs/guides/plan-authoring-and-execution.md` first. Plans are execution docs with explicit status, scope, exit criteria, and validation checklists. Re-audit the live repo before claiming completion.
+When creating, revising, executing, or auditing a file under `docs/plans/`, you MUST read `docs/age-guides/plan-authoring-and-execution.md` first. Plans are execution docs with explicit status, scope, exit criteria, and validation checklists. Re-audit the live repo before claiming completion.
 
 ---
 

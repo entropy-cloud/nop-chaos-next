@@ -12,12 +12,12 @@ This file intentionally does **not** track "what is being worked on right now". 
 
 This file is the AI entry point. The following `docs/context/` companions are read on demand — any coordinating session loads this file first, then routes to them:
 
-| File | When to read |
-|---|---|
-| `ai-autonomy-policy.md` | Before any task that changes code, model, or product behavior — autonomy levels, Protected Areas, reviewer availability |
-| `codebase-map.md` | When locating code, making cross-module changes, or entering an unfamiliar area — entry points, common change routes, fragile files |
+| File                    | When to read                                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `ai-autonomy-policy.md` | Before any task that changes code, model, or product behavior — autonomy levels, Protected Areas, reviewer availability             |
+| `codebase-map.md`       | When locating code, making cross-module changes, or entering an unfamiliar area — entry points, common change routes, fragile files |
 
-When facts conflict or it is unclear which doc is authoritative, read `docs/guides/doc-organization.md` (Source-Of-Truth Precedence + Legacy Or Stale-Docs Mode).
+When facts conflict or it is unclear which doc is authoritative, read `docs/age-guides/doc-organization.md` (Source-Of-Truth Precedence + Legacy Or Stale-Docs Mode).
 
 ## Project Identity
 
@@ -40,15 +40,15 @@ When facts conflict or it is unclear which doc is authoritative, read `docs/guid
 
 ## Verification Commands
 
-| Purpose                   | Command                                                     |
-| ------------------------- | ----------------------------------------------------------- |
-| Install dependencies      | `pnpm install`                                              |
-| Run app locally           | `pnpm dev`（或 `pnpm dev:main`）                            |
-| Typecheck / compile check | `pnpm typecheck`                                            |
-| Build                     | `pnpm build`                                                |
-| Lint / static check       | `pnpm lint`（门禁聚合：`pnpm audit:governance`）            |
-| Unit tests                | `pnpm test`                                                 |
-| E2E / integration tests   | `pnpm test:e2e`（headed：`pnpm test:e2e:headed`）           |
+| Purpose                   | Command                                           |
+| ------------------------- | ------------------------------------------------- |
+| Install dependencies      | `pnpm install`                                    |
+| Run app locally           | `pnpm dev`（或 `pnpm dev:main`）                  |
+| Typecheck / compile check | `pnpm typecheck`                                  |
+| Build                     | `pnpm build`                                      |
+| Lint / static check       | `pnpm lint`（门禁聚合：`pnpm audit:governance`）  |
+| Unit tests                | `pnpm test`                                       |
+| E2E / integration tests   | `pnpm test:e2e`（headed：`pnpm test:e2e:headed`） |
 
 ## Optional Layers Currently In Use
 
