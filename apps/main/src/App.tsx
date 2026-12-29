@@ -6,6 +6,7 @@ import { useMenuConfigQuery } from './hooks/useMenuConfig';
 import { registerBaseSharedModules } from './plugins/sharedModules';
 import { useThemeStore } from './store/themeStore';
 import { useSystemDisplayMode } from './hooks/useSystemDisplayMode';
+import { FluxDebuggerPanelMount } from './flux/fluxDebuggerPanelMount';
 
 let didRegisterSharedModules = false;
 
@@ -35,5 +36,11 @@ export default function App() {
     didRegisterSharedModules = true;
   }, []);
 
-  return <AppRoutes />;
+  return (
+    <>
+      <AppRoutes />
+      {/* R3.1（nop-entropy plan 2719）：真实页面 debugger 录制控件（__FLUX_DEVTOOLS__ 门控） */}
+      <FluxDebuggerPanelMount />
+    </>
+  );
 }
