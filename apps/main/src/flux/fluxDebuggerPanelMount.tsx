@@ -22,7 +22,7 @@ interface NopDebuggerFullModule {
     enabled?: boolean;
     exposeAutomationApi?: boolean;
     capturePerformance?: boolean;
-    gateway?: { url: string };
+    gateway?: { url: string; token?: string };
   }) => FluxDebuggerKernel;
   installNopDebuggerWindowFlag?: (input: boolean | { exposeAutomationApi?: boolean }) => void;
   NopDebuggerPanel?: (props: { controller: FluxDebuggerKernel }) => React.ReactNode; // React 组件（内部用 hooks，必须以 JSX 渲染，禁止直接函数调用）
@@ -55,7 +55,23 @@ export function FluxDebuggerPanelMount() {
     controller: FluxDebuggerKernel;
   } | null>(null);
 
+  /** R3.1（plan 2719）：attach fail-closed 需 ERP bearer token——从 shell authStore 持久化读。 */
+  const readShellToken = (): string | null => {
+    try {
+      const raw = sessionStorage.getItem('auth:v2');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const token = parsed?.state?.token;
+      if (!token) return null;
+      return typeof token === 'string' ? token : (token.accessToken ?? null);
+    } catch {
+      return null;
+    }
+  };
+
   const mountPanel = () => {
+    const shellToken = readShellToken();
+    if (!shellToken) return; // 未登录（无 token）→ attach 必被拒，等轮询重试
     void loadModule().then((mod) => {
       if (!mod?.NopDebuggerPanel) return;
       const gatewayUrl = window.__NOP_DEBUGGER__?.gateway?.url;
@@ -64,7 +80,7 @@ export function FluxDebuggerPanelMount() {
         enabled: true,
         exposeAutomationApi: true,
         capturePerformance: false,
-        ...(gatewayUrl ? { gateway: { url: gatewayUrl } } : {}),
+        ...(gatewayUrl ? { gateway: { url: gatewayUrl, token: shellToken } } : {}),
       });
       mod.installNopDebuggerWindowFlag?.({ exposeAutomationApi: true });
       // R3.1 修复：NopDebuggerPanel 内部使用 hooks——必须以 JSX 组件渲染
@@ -80,7 +96,7 @@ export function FluxDebuggerPanelMount() {
     // R3.1（plan 2719）：E2E 经 spec 层在页面 boot 后置位 flag——有界轮询兜底
     const tryMount = () => {
       if (mounted) return;
-      if (isFluxDebuggerEnabled()) void mountPanel();
+      if (isFluxDebuggerEnabled()) void mountPanel(); // token 缺失时 mountPanel 内部静默重试
     };
     tryMount();
     const pollTimer = setInterval(tryMount, 1000);
