@@ -25,7 +25,7 @@ interface NopDebuggerFullModule {
     gateway?: { url: string };
   }) => FluxDebuggerKernel;
   installNopDebuggerWindowFlag?: (input: boolean | { exposeAutomationApi?: boolean }) => void;
-  NopDebuggerPanel?: (props: { controller: FluxDebuggerKernel }) => React.ReactNode;
+  NopDebuggerPanel?: (props: { controller: FluxDebuggerKernel }) => React.ReactNode; // React 组件（内部用 hooks，必须以 JSX 渲染，禁止直接函数调用）
 }
 
 declare global {
@@ -50,7 +50,10 @@ function loadModule(): Promise<NopDebuggerFullModule | null> {
 }
 
 export function FluxDebuggerPanelMount() {
-  const [panel, setPanel] = useState<React.ReactNode>(null);
+  const [mounted, setMounted] = useState<{
+    Panel: React.ComponentType<{ controller: FluxDebuggerKernel }>;
+    controller: FluxDebuggerKernel;
+  } | null>(null);
 
   useEffect(() => {
     if (!isFluxDebuggerEnabled()) return;
@@ -66,13 +69,24 @@ export function FluxDebuggerPanelMount() {
         ...(gatewayUrl ? { gateway: { url: gatewayUrl } } : {}),
       });
       mod.installNopDebuggerWindowFlag?.({ exposeAutomationApi: true });
-      if (!cancelled) setPanel(mod.NopDebuggerPanel({ controller }));
+      // R3.1 修复：NopDebuggerPanel 内部使用 hooks——必须以 JSX 组件渲染
+      //（直接函数调用会抛 React #321，面板静默空白）
+      if (!cancelled)
+        setMounted({
+          Panel: mod.NopDebuggerPanel as React.ComponentType<{ controller: FluxDebuggerKernel }>,
+          controller,
+        });
     });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  if (!panel) return null;
-  return <div data-testid="flux-debugger-panel-mount">{panel}</div>;
+  if (!mounted) return null;
+  const { Panel, controller } = mounted;
+  return (
+    <div data-testid="flux-debugger-panel-mount">
+      <Panel controller={controller} />
+    </div>
+  );
 }
