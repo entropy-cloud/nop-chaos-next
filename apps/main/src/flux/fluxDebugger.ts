@@ -57,7 +57,16 @@ export interface FluxDebuggerOptions {
 export function isFluxDebuggerEnabled(): boolean {
   if (typeof window === 'undefined') return false;
   const w = window as unknown as Record<string, unknown>;
-  return w[FLAG_KEY] === true;
+  if (w[FLAG_KEY] === true) return true;
+  // R3.1（nop-entropy plan 2719）：localStorage 变体——runner 的 ft.evaluate 可能运行在
+  // isolated world（共享 DOM/storage、不共享 JS 全局），window flag 对应用上下文不可见；
+  // localStorage 跨 world 共享，供 E2E 以持久形式置位。
+  try {
+    if (window.localStorage.getItem(FLAG_KEY) === 'true') return true;
+  } catch {
+    // storage 不可访问时仅按 window flag 判定
+  }
+  return false;
 }
 
 /**
