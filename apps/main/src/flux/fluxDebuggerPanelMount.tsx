@@ -55,11 +55,9 @@ export function FluxDebuggerPanelMount() {
     controller: FluxDebuggerKernel;
   } | null>(null);
 
-  useEffect(() => {
-    if (!isFluxDebuggerEnabled()) return;
-    let cancelled = false;
+  const mountPanel = () => {
     void loadModule().then((mod) => {
-      if (cancelled || !mod?.NopDebuggerPanel) return;
+      if (!mod?.NopDebuggerPanel) return;
       const gatewayUrl = window.__NOP_DEBUGGER__?.gateway?.url;
       const controller = mod.createNopDebugger({
         id: 'erp-main-recording',
@@ -71,16 +69,23 @@ export function FluxDebuggerPanelMount() {
       mod.installNopDebuggerWindowFlag?.({ exposeAutomationApi: true });
       // R3.1 修复：NopDebuggerPanel 内部使用 hooks——必须以 JSX 组件渲染
       //（直接函数调用会抛 React #321，面板静默空白）
-      if (!cancelled)
-        setMounted({
-          Panel: mod.NopDebuggerPanel as React.ComponentType<{ controller: FluxDebuggerKernel }>,
-          controller,
-        });
+      setMounted({
+        Panel: mod.NopDebuggerPanel as React.ComponentType<{ controller: FluxDebuggerKernel }>,
+        controller,
+      });
     });
-    return () => {
-      cancelled = true;
+  };
+
+  useEffect(() => {
+    // R3.1（plan 2719）：E2E 经 spec 层在页面 boot 后置位 flag——有界轮询兜底
+    const tryMount = () => {
+      if (mounted) return;
+      if (isFluxDebuggerEnabled()) void mountPanel();
     };
-  }, []);
+    tryMount();
+    const pollTimer = setInterval(tryMount, 1000);
+    return () => clearInterval(pollTimer);
+  }, [mounted]);
 
   if (!mounted) return null;
   const { Panel, controller } = mounted;
