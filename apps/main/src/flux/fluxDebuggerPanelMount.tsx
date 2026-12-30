@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { I18nextProvider } from 'react-i18next';
+import i18n from '../config/i18n';
 import { isFluxDebuggerEnabled, type FluxDebuggerKernel } from './fluxDebugger';
 
 /**
@@ -49,7 +52,31 @@ function loadModule(): Promise<NopDebuggerFullModule | null> {
   return modulePromise;
 }
 
-export function FluxDebuggerPanelMount() {
+export function mountFluxDebuggerPanel(): void {
+  const host = document.createElement('div');
+  host.setAttribute('data-testid', 'flux-debugger-panel-mount');
+  document.body.appendChild(host);
+  // R3.1 调试（plan 2719）：捕获面板首帧渲染异常
+  window.addEventListener('error', (e) => {
+    try {
+      localStorage.setItem('r31perr', String(e.message).slice(0, 200));
+      localStorage.setItem('r31pstack', String((e.error && e.error.stack) || '').slice(0, 900));
+    } catch {
+      /* 调试埋点失败静默 */
+    }
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    try {
+      localStorage.setItem('r31perr', 'REJ ' + String(e.reason).slice(0, 200));
+    } catch {
+      /* 调试埋点失败静默 */
+    }
+  });
+  const root = createRoot(host);
+  root.render(<FluxDebuggerPanelMount />);
+}
+
+function FluxDebuggerPanelMount() {
   const [mounted, setMounted] = useState<{
     Panel: React.ComponentType<{ controller: FluxDebuggerKernel }>;
     controller: FluxDebuggerKernel;
@@ -77,7 +104,6 @@ export function FluxDebuggerPanelMount() {
       const gatewayUrl = window.__NOP_DEBUGGER__?.gateway?.url;
       const controller = mod.createNopDebugger({
         id: 'erp-main-recording',
-        enabled: true,
         exposeAutomationApi: true,
         capturePerformance: false,
         ...(gatewayUrl ? { gateway: { url: gatewayUrl, token: shellToken } } : {}),
@@ -103,11 +129,18 @@ export function FluxDebuggerPanelMount() {
     return () => clearInterval(pollTimer);
   }, [mounted]);
 
-  if (!mounted) return null;
-  const { Panel, controller } = mounted;
-  return (
-    <div data-testid="flux-debugger-panel-mount">
-      <Panel controller={controller} />
-    </div>
-  );
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!mounted || !hostRef.current) return;
+    const root = createRoot(hostRef.current);
+    const { Panel, controller } = mounted;
+    root.render(
+      <I18nextProvider i18n={i18n}>
+        <Panel controller={controller} />
+      </I18nextProvider>,
+    );
+    return () => root.unmount();
+  }, [mounted]);
+
+  return <div ref={hostRef} data-testid="flux-debugger-panel-mount" />;
 }

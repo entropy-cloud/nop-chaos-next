@@ -128,6 +128,9 @@ async function enumerateViaEsbuildProbe(name) {
     target: 'es2022',
     outfile: outPath,
     logLevel: 'error',
+    // R3.1（plan 2719）调试：开发 React 产出完整错误文案与组件栈（验收后如需回滚，
+    // 改回 production 并重跑 build-nop-shared 即可）
+    define: { 'process.env.NODE_ENV': JSON.stringify(process.env.R31_REACT_DEV === '1' ? 'development' : 'production') },
     // The probe only needs the export clause — asset loaders are placeholders.
     loader: {
       '.ttf': 'dataurl',

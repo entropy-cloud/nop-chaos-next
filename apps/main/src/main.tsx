@@ -102,8 +102,11 @@ function renderBootstrapFallback(error: Error) {
 
 export async function bootstrap() {
   try {
+    console.error('[r31dbg] bootstrap: profile');
     resolveShellProfile();
+    console.error('[r31dbg] bootstrap: extensions begin');
     await bootstrapExtensions();
+    console.error('[r31dbg] bootstrap: extensions done, rendering');
     renderApp();
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown bootstrap error';
@@ -112,3 +115,5 @@ export async function bootstrap() {
 }
 
 void bootstrap();
+// R3.1（nop-entropy plan 2719）：面板 body 直挂独立 root——shell 树重挂载不影响
+import('./flux/fluxDebuggerPanelMount').then((m) => m.mountFluxDebuggerPanel());
